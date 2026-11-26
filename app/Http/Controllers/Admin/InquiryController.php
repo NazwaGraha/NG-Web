@@ -23,10 +23,10 @@ class InquiryController extends Controller
             $search = trim($request->get('q'));
             $query->where(function ($q) use ($search) {
                 $q->where('name', 'like', "%{$search}%")
-                  ->orWhere('whatsapp', 'like', "%{$search}%")
-                  ->orWhere('email', 'like', "%{$search}%")
-                  ->orWhere('service_name', 'like', "%{$search}%")
-                  ->orWhere('company_name', 'like', "%{$search}%");
+                    ->orWhere('whatsapp', 'like', "%{$search}%")
+                    ->orWhere('email', 'like', "%{$search}%")
+                    ->orWhere('service_name', 'like', "%{$search}%")
+                    ->orWhere('company_name', 'like', "%{$search}%");
             });
         }
 
@@ -47,7 +47,7 @@ class InquiryController extends Controller
         $inquiry->update(['status' => $validated['status']]);
 
         return redirect()->back()
-            ->with('success', 'Status prospek berhasil diperbarui menjadi ' . ucfirst($validated['status']));
+            ->with('success', 'Status prospek berhasil diperbarui menjadi '.ucfirst($validated['status']));
     }
 
     /**

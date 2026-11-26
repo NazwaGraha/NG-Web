@@ -44,6 +44,7 @@ class LandingPageTest extends TestCase
             ]);
         }
     }
+
     /**
      * Test homepage loads with 200 OK and contains essential SEO & GEO elements.
      */

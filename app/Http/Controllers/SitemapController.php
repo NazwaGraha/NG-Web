@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Models\Article;
-use App\Models\Service;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Schema;
 
@@ -81,18 +80,18 @@ class SitemapController extends Controller
             // graceful fallback
         }
 
-        $xml = '<?xml version="1.0" encoding="UTF-8"?>' . "\n";
-        $xml .= '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"' . "\n";
-        $xml .= '        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"' . "\n";
-        $xml .= '        xsi:schemaLocation="http://www.sitemaps.org/schemas/sitemap/0.9 http://www.sitemaps.org/schemas/sitemap/0.9/sitemap.xsd">' . "\n";
+        $xml = '<?xml version="1.0" encoding="UTF-8"?>'."\n";
+        $xml .= '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"'."\n";
+        $xml .= '        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"'."\n";
+        $xml .= '        xsi:schemaLocation="http://www.sitemaps.org/schemas/sitemap/0.9 http://www.sitemaps.org/schemas/sitemap/0.9/sitemap.xsd">'."\n";
 
         foreach ($urls as $u) {
-            $xml .= '  <url>' . "\n";
-            $xml .= '    <loc>' . htmlspecialchars($u['loc']) . '</loc>' . "\n";
-            $xml .= '    <lastmod>' . $u['lastmod'] . '</lastmod>' . "\n";
-            $xml .= '    <changefreq>' . $u['changefreq'] . '</changefreq>' . "\n";
-            $xml .= '    <priority>' . $u['priority'] . '</priority>' . "\n";
-            $xml .= '  </url>' . "\n";
+            $xml .= '  <url>'."\n";
+            $xml .= '    <loc>'.htmlspecialchars($u['loc']).'</loc>'."\n";
+            $xml .= '    <lastmod>'.$u['lastmod'].'</lastmod>'."\n";
+            $xml .= '    <changefreq>'.$u['changefreq'].'</changefreq>'."\n";
+            $xml .= '    <priority>'.$u['priority'].'</priority>'."\n";
+            $xml .= '  </url>'."\n";
         }
 
         $xml .= '</urlset>';

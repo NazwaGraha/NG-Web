@@ -12,10 +12,10 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('portfolios', function (Blueprint $table) {
-            if (!Schema::hasColumn('portfolios', 'client')) {
+            if (! Schema::hasColumn('portfolios', 'client')) {
                 $table->string('client')->nullable()->default('Klien NazwaGraha');
             }
-            if (!Schema::hasColumn('portfolios', 'badge')) {
+            if (! Schema::hasColumn('portfolios', 'badge')) {
                 $table->string('badge')->nullable();
             }
         });

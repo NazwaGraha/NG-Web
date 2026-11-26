@@ -8,7 +8,7 @@ use App\Models\Portfolio;
 use App\Models\Service;
 use App\Models\ServicePage;
 use App\Models\SiteSetting;
-use Illuminate\Http\Request;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Schema;
 
 class HomeController extends Controller
@@ -64,36 +64,36 @@ class HomeController extends Controller
             if (Schema::hasTable('service_pages')) {
                 $servicePage = ServicePage::where('slug', $slug)->first();
                 if ($servicePage) {
-                    if (!$servicePage->is_active && !auth()->check()) {
+                    if (! $servicePage->is_active && ! auth()->check()) {
                         return redirect()->route('home')->with('info', "Layanan '{$servicePage->service_title}' saat ini sedang diperbarui.");
                     }
 
-                    if (!empty($servicePage->meta_title)) {
+                    if (! empty($servicePage->meta_title)) {
                         $settings['meta_title'] = $servicePage->meta_title;
                     }
-                    if (!empty($servicePage->meta_description)) {
+                    if (! empty($servicePage->meta_description)) {
                         $settings['meta_description'] = $servicePage->meta_description;
                     }
 
-                    if (!empty($servicePage->pricing_packages) && is_array($servicePage->pricing_packages)) {
+                    if (! empty($servicePage->pricing_packages) && is_array($servicePage->pricing_packages)) {
                         $packages = collect($servicePage->pricing_packages)->map(function ($pkg, $i) {
                             return (object) [
-                                'id' => $pkg['id'] ?? ('pkg-' . ($i + 1)),
+                                'id' => $pkg['id'] ?? ('pkg-'.($i + 1)),
                                 'name' => $pkg['name'] ?? '',
                                 'price' => $pkg['price'] ?? '',
                                 'strike_price' => $pkg['strike_price'] ?? '',
                                 'billing_cycle' => $pkg['billing_cycle'] ?? '',
-                                'duration' => !empty($pkg['duration']) ? $pkg['duration'] : 'Sesuai Kesepakatan',
+                                'duration' => ! empty($pkg['duration']) ? $pkg['duration'] : 'Sesuai Kesepakatan',
                                 'badge' => $pkg['badge'] ?? '',
-                                'is_popular' => !empty($pkg['is_popular']) ? (bool) $pkg['is_popular'] : (!empty($pkg['badge']) && (str_contains(strtolower($pkg['badge']), 'populer') || str_contains(strtolower($pkg['badge']), 'laris') || str_contains(strtolower($pkg['badge']), 'rekomendasi') || str_contains(strtolower($pkg['badge']), 'best seller'))),
+                                'is_popular' => ! empty($pkg['is_popular']) ? (bool) $pkg['is_popular'] : (! empty($pkg['badge']) && (str_contains(strtolower($pkg['badge']), 'populer') || str_contains(strtolower($pkg['badge']), 'laris') || str_contains(strtolower($pkg['badge']), 'rekomendasi') || str_contains(strtolower($pkg['badge']), 'best seller'))),
                                 'target_audience' => $pkg['target_audience'] ?? '',
-                                'cta_text' => !empty($pkg['cta_text']) ? $pkg['cta_text'] : 'Pesan Sekarang ➔',
+                                'cta_text' => ! empty($pkg['cta_text']) ? $pkg['cta_text'] : 'Pesan Sekarang ➔',
                                 'features' => $pkg['features'] ?? [],
                             ];
                         })->all();
                     }
 
-                    if (!empty($servicePage->comparison_data) && is_array($servicePage->comparison_data)) {
+                    if (! empty($servicePage->comparison_data) && is_array($servicePage->comparison_data)) {
                         $comparisons = collect($servicePage->comparison_data)->map(function ($item) {
                             return [
                                 'feature' => $item['feature'] ?? '',
@@ -103,7 +103,7 @@ class HomeController extends Controller
                         })->all();
                     }
 
-                    if (!empty($servicePage->faq_items) && is_array($servicePage->faq_items)) {
+                    if (! empty($servicePage->faq_items) && is_array($servicePage->faq_items)) {
                         $faqs = collect($servicePage->faq_items)->map(function ($faq) {
                             return (object) [
                                 'question' => $faq['question'] ?? '',
@@ -142,7 +142,7 @@ class HomeController extends Controller
             // fallback
         }
 
-        if ($services->isEmpty() && !$hasDbServices) {
+        if ($services->isEmpty() && ! $hasDbServices) {
             $services = collect([
                 (object) [
                     'slug' => 'jasa-pembuatan-website-murah',
@@ -332,7 +332,7 @@ class HomeController extends Controller
         $schemaLocalBusiness = [
             '@context' => 'https://schema.org',
             '@type' => 'ProfessionalService',
-            '@id' => url('/') . '#localbusiness',
+            '@id' => url('/').'#localbusiness',
             'name' => 'NazwaGraha - Jasa Pembuatan Website Murah & Konsultan IT Murah',
             'alternateName' => ['NazwaGraha', 'Nazwa Graha IT Solution'],
             'url' => url('/'),
@@ -397,7 +397,7 @@ class HomeController extends Controller
                     'author' => [
                         '@type' => 'Person',
                         'name' => $t->name,
-                        'jobTitle' => $t->role . ', ' . $t->company,
+                        'jobTitle' => $t->role.', '.$t->company,
                     ],
                     'reviewBody' => $t->quote,
                     'reviewRating' => [
@@ -427,7 +427,7 @@ class HomeController extends Controller
         $schemaWebSite = [
             '@context' => 'https://schema.org',
             '@type' => 'WebSite',
-            '@id' => url('/') . '#website',
+            '@id' => url('/').'#website',
             'name' => 'NazwaGraha',
             'url' => url('/'),
             'potentialAction' => [
@@ -629,7 +629,7 @@ class HomeController extends Controller
         ];
 
         $servicePage = $this->resolveServicePage('jasa-pembuatan-website-murah', $settings, $packages, $comparisons, $faqs);
-        if ($servicePage instanceof \Illuminate\Http\RedirectResponse) {
+        if ($servicePage instanceof RedirectResponse) {
             return $servicePage;
         }
 
@@ -638,9 +638,9 @@ class HomeController extends Controller
             '@type' => 'ProfessionalService',
             'name' => 'NazwaGraha - Jasa Pembuatan Website Murah',
             'image' => asset('assets/images/hero-technology.webp'),
-            'telephone' => '+62' . ltrim($settings['phone'] ?? '081298506111', '0'),
+            'telephone' => '+62'.ltrim($settings['phone'] ?? '081298506111', '0'),
             'email' => $settings['email'] ?? 'nazwagraha@gmail.com',
-            'hasMap' => 'https://maps.google.com/?q=' . ($settings['geo_latitude'] ?? '-6.6698') . ',' . ($settings['geo_longitude'] ?? '106.8532'),
+            'hasMap' => 'https://maps.google.com/?q='.($settings['geo_latitude'] ?? '-6.6698').','.($settings['geo_longitude'] ?? '106.8532'),
             'priceRange' => 'Rp 499.000 - Rp 2.500.000',
             'address' => [
                 '@type' => 'PostalAddress',
@@ -893,7 +893,7 @@ class HomeController extends Controller
         ];
 
         $servicePage = $this->resolveServicePage('jasa-seo-murah', $settings, $packages, $comparisons, $faqs);
-        if ($servicePage instanceof \Illuminate\Http\RedirectResponse) {
+        if ($servicePage instanceof RedirectResponse) {
             return $servicePage;
         }
 
@@ -902,9 +902,9 @@ class HomeController extends Controller
             '@type' => 'ProfessionalService',
             'name' => 'NazwaGraha - Jasa SEO Murah Bergaransi',
             'image' => asset('assets/images/hero-technology.webp'),
-            'telephone' => '+62' . ltrim($settings['phone'] ?? '081298506111', '0'),
+            'telephone' => '+62'.ltrim($settings['phone'] ?? '081298506111', '0'),
             'email' => $settings['email'] ?? 'nazwagraha@gmail.com',
-            'hasMap' => 'https://maps.google.com/?q=' . ($settings['geo_latitude'] ?? '-6.6698') . ',' . ($settings['geo_longitude'] ?? '106.8532'),
+            'hasMap' => 'https://maps.google.com/?q='.($settings['geo_latitude'] ?? '-6.6698').','.($settings['geo_longitude'] ?? '106.8532'),
             'priceRange' => 'Rp 499.000 - Rp 2.750.000',
             'address' => [
                 '@type' => 'PostalAddress',
@@ -1156,7 +1156,7 @@ class HomeController extends Controller
         ];
 
         $servicePage = $this->resolveServicePage('instalasi-jaringan-lan', $settings, $packages, $comparisons, $faqs);
-        if ($servicePage instanceof \Illuminate\Http\RedirectResponse) {
+        if ($servicePage instanceof RedirectResponse) {
             return $servicePage;
         }
 
@@ -1165,9 +1165,9 @@ class HomeController extends Controller
             '@type' => 'ProfessionalService',
             'name' => 'NazwaGraha - Jasa Instalasi Jaringan LAN & Wi-Fi',
             'image' => asset('assets/images/hero-technology.webp'),
-            'telephone' => '+62' . ltrim($settings['phone'] ?? '081298506111', '0'),
+            'telephone' => '+62'.ltrim($settings['phone'] ?? '081298506111', '0'),
             'email' => $settings['email'] ?? 'nazwagraha@gmail.com',
-            'hasMap' => 'https://maps.google.com/?q=' . ($settings['geo_latitude'] ?? '-6.6698') . ',' . ($settings['geo_longitude'] ?? '106.8532'),
+            'hasMap' => 'https://maps.google.com/?q='.($settings['geo_latitude'] ?? '-6.6698').','.($settings['geo_longitude'] ?? '106.8532'),
             'priceRange' => 'Rp 650.000 - Rp 4.500.000',
             'address' => [
                 '@type' => 'PostalAddress',
@@ -1420,7 +1420,7 @@ class HomeController extends Controller
         ];
 
         $servicePage = $this->resolveServicePage('pengadaan-komputer', $settings, $packages, $comparisons, $faqs);
-        if ($servicePage instanceof \Illuminate\Http\RedirectResponse) {
+        if ($servicePage instanceof RedirectResponse) {
             return $servicePage;
         }
 
@@ -1429,9 +1429,9 @@ class HomeController extends Controller
             '@type' => 'ProfessionalService',
             'name' => 'NazwaGraha - Jasa Pengadaan Komputer & Hardware IT',
             'image' => asset('assets/images/hero-technology.webp'),
-            'telephone' => '+62' . ltrim($settings['phone'] ?? '081298506111', '0'),
+            'telephone' => '+62'.ltrim($settings['phone'] ?? '081298506111', '0'),
             'email' => $settings['email'] ?? 'nazwagraha@gmail.com',
-            'hasMap' => 'https://maps.google.com/?q=' . ($settings['geo_latitude'] ?? '-6.6698') . ',' . ($settings['geo_longitude'] ?? '106.8532'),
+            'hasMap' => 'https://maps.google.com/?q='.($settings['geo_latitude'] ?? '-6.6698').','.($settings['geo_longitude'] ?? '106.8532'),
             'priceRange' => 'Mulai Rp 3.850.000',
             'address' => [
                 '@type' => 'PostalAddress',
@@ -1675,7 +1675,7 @@ class HomeController extends Controller
         ];
 
         $servicePage = $this->resolveServicePage('konsultan-it-maintenance', $settings, $packages, $comparisons, $faqs);
-        if ($servicePage instanceof \Illuminate\Http\RedirectResponse) {
+        if ($servicePage instanceof RedirectResponse) {
             return $servicePage;
         }
 
@@ -1684,9 +1684,9 @@ class HomeController extends Controller
             '@type' => 'ProfessionalService',
             'name' => 'NazwaGraha - Jasa Konsultan IT & Maintenance Komputer',
             'image' => asset('assets/images/hero-technology.webp'),
-            'telephone' => '+62' . ltrim($settings['phone'] ?? '081298506111', '0'),
+            'telephone' => '+62'.ltrim($settings['phone'] ?? '081298506111', '0'),
             'email' => $settings['email'] ?? 'nazwagraha@gmail.com',
-            'hasMap' => 'https://maps.google.com/?q=' . ($settings['geo_latitude'] ?? '-6.6698') . ',' . ($settings['geo_longitude'] ?? '106.8532'),
+            'hasMap' => 'https://maps.google.com/?q='.($settings['geo_latitude'] ?? '-6.6698').','.($settings['geo_longitude'] ?? '106.8532'),
             'priceRange' => 'Mulai Rp 350.000',
             'address' => [
                 '@type' => 'PostalAddress',

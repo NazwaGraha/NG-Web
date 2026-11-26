@@ -154,12 +154,12 @@ class ContactController extends Controller
         // Clean WhatsApp number
         $cleanWa = preg_replace('/[^0-9]/', '', $validated['whatsapp']);
         if (str_starts_with($cleanWa, '0')) {
-            $cleanWa = '62' . substr($cleanWa, 1);
+            $cleanWa = '62'.substr($cleanWa, 1);
         }
 
-        $serviceChosen = !empty($validated['service_name']) ? $validated['service_name'] : 'Konsultasi Umum IT';
-        $fullMessage = !empty($validated['subject'])
-            ? "[Subjek: {$validated['subject']}]\n\n" . $validated['message']
+        $serviceChosen = ! empty($validated['service_name']) ? $validated['service_name'] : 'Konsultasi Umum IT';
+        $fullMessage = ! empty($validated['subject'])
+            ? "[Subjek: {$validated['subject']}]\n\n".$validated['message']
             : $validated['message'];
 
         // 1. Save to Database (Inquiries table)
@@ -177,7 +177,7 @@ class ContactController extends Controller
                 ]);
             }
         } catch (\Throwable $e) {
-            Log::error('Failed to save contact inquiry to database: ' . $e->getMessage());
+            Log::error('Failed to save contact inquiry to database: '.$e->getMessage());
         }
 
         // 2. Send email directly to NazwaGraha
@@ -196,13 +196,13 @@ class ContactController extends Controller
         try {
             Mail::to($targetEmail)->send(new ContactInquiryMail($inquiryData));
         } catch (\Throwable $e) {
-            Log::error('Failed to send contact inquiry email: ' . $e->getMessage());
+            Log::error('Failed to send contact inquiry email: '.$e->getMessage());
         }
 
         // 3. Prepare response
         $adminWa = '6281298506111';
         $waText = "Halo NazwaGraha, saya *{$validated['name']}* telah mengirimkan pertanyaan via halaman Contact Us website.\nLayanan: *{$serviceChosen}*\nEmail: {$validated['email']}\n\nPesan: {$validated['message']}";
-        $waUrl = "https://wa.me/{$adminWa}?text=" . rawurlencode($waText);
+        $waUrl = "https://wa.me/{$adminWa}?text=".rawurlencode($waText);
 
         $successMessage = "Terima kasih, {$validated['name']}! Pertanyaan Anda telah berhasil terkirim ke email tim NazwaGraha ({$targetEmail}). Kami akan segera menghubungi Anda kembali.";
 

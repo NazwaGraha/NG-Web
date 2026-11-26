@@ -11,7 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        if (!Schema::hasTable('service_pages')) {
+        if (! Schema::hasTable('service_pages')) {
             Schema::create('service_pages', function (Blueprint $table) {
                 $table->id();
                 $table->string('slug')->unique();

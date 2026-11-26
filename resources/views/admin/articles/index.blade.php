@@ -36,8 +36,14 @@
     </form>
   </div>
   <div class="col-md-4 text-right">
+    <form action="{{ route('admin.articles.generate_agent') }}" method="POST" style="display: inline-block; margin-right: 6px;">
+      @csrf
+      <button type="submit" class="btn btn-default" style="border-color: #F2801B; color: #EA580C; font-weight: 600;" onclick="this.innerHTML='<i class=\'fa fa-spinner fa-spin\'></i> NGP Agent Bekerja...'; this.disabled=true; this.form.submit();">
+        <i class="fa fa-magic fa-fw"></i> Buat Artikel via AI (Draft)
+      </button>
+    </form>
     <a href="{{ route('admin.articles.create') }}" class="btn btn-orange">
-      <i class="fa fa-plus-circle fa-fw"></i> Tulis Artikel Baru
+      <i class="fa fa-plus-circle fa-fw"></i> Tulis Manual
     </a>
   </div>
 </div>

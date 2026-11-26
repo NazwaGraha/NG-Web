@@ -24,7 +24,7 @@ Route::get('/pengadaan-komputer', [HomeController::class, 'hardwareService'])->n
 Route::get('/konsultan-it-maintenance', [HomeController::class, 'maintenanceService'])->name('services.maintenance');
 Route::get('/berita', [ArticleController::class, 'index'])->name('articles.index');
 Route::get('/berita/{slug}', function (string $slug) {
-    return redirect('/' . $slug, 301);
+    return redirect('/'.$slug, 301);
 });
 Route::post('/inquiry', [InquiryController::class, 'store'])->name('inquiry.store');
 
@@ -57,6 +57,7 @@ Route::prefix('admin')->middleware('auth')->name('admin.')->group(function () {
     Route::resource('categories', AdminCategoryController::class)->except(['create', 'show', 'edit']);
 
     // Articles Management
+    Route::post('/articles/generate-agent', [AdminArticleController::class, 'generateWithAgent'])->name('articles.generate_agent');
     Route::resource('articles', AdminArticleController::class);
 
     // Inquiries / Leads Management
@@ -81,4 +82,3 @@ Route::prefix('admin')->middleware('auth')->name('admin.')->group(function () {
 // Root-Level Article Detail Route (e.g. /{slug})
 // Placed at the end so all fixed system & admin routes take precedence
 Route::get('/{slug}', [ArticleController::class, 'show'])->name('articles.show');
-

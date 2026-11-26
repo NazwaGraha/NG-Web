@@ -45,11 +45,11 @@ class ServicePageController extends Controller
 
         // 1. Process Hero Badges (1 per line)
         $heroBadges = [];
-        if (!empty($validated['hero_badges_text'])) {
-            $lines = explode("\n", str_replace("\r", "", $validated['hero_badges_text']));
+        if (! empty($validated['hero_badges_text'])) {
+            $lines = explode("\n", str_replace("\r", '', $validated['hero_badges_text']));
             foreach ($lines as $line) {
                 $trimmed = trim($line);
-                if (!empty($trimmed)) {
+                if (! empty($trimmed)) {
                     $heroBadges[] = $trimmed;
                 }
             }
@@ -59,20 +59,20 @@ class ServicePageController extends Controller
         $pricingPackages = [];
         if ($request->has('packages') && is_array($request->packages)) {
             foreach ($request->packages as $i => $pkg) {
-                if (!empty($pkg['name'])) {
+                if (! empty($pkg['name'])) {
                     $features = [];
-                    if (!empty($pkg['features_text'])) {
-                        $fLines = explode("\n", str_replace("\r", "", $pkg['features_text']));
+                    if (! empty($pkg['features_text'])) {
+                        $fLines = explode("\n", str_replace("\r", '', $pkg['features_text']));
                         foreach ($fLines as $fl) {
                             $ftrim = trim($fl);
-                            if (!empty($ftrim)) {
+                            if (! empty($ftrim)) {
                                 $features[] = $ftrim;
                             }
                         }
                     }
 
                     $pricingPackages[] = [
-                        'id' => !empty($pkg['id']) ? $pkg['id'] : ('pkg-' . ($i + 1)),
+                        'id' => ! empty($pkg['id']) ? $pkg['id'] : ('pkg-'.($i + 1)),
                         'name' => $pkg['name'],
                         'price' => $pkg['price'] ?? 'Hubungi Kami',
                         'strike_price' => $pkg['strike_price'] ?? '',
@@ -80,8 +80,8 @@ class ServicePageController extends Controller
                         'duration' => $pkg['duration'] ?? 'Sesuai Kesepakatan',
                         'badge' => $pkg['badge'] ?? null,
                         'target_audience' => $pkg['target_audience'] ?? null,
-                        'cta_text' => !empty($pkg['cta_text']) ? $pkg['cta_text'] : 'Pesan Sekarang ➔',
-                        'is_popular' => !empty($pkg['is_popular']),
+                        'cta_text' => ! empty($pkg['cta_text']) ? $pkg['cta_text'] : 'Pesan Sekarang ➔',
+                        'is_popular' => ! empty($pkg['is_popular']),
                         'features' => $features,
                     ];
                 }
@@ -92,7 +92,7 @@ class ServicePageController extends Controller
         $comparisonData = [];
         if ($request->has('comparison') && is_array($request->comparison)) {
             foreach ($request->comparison as $cmp) {
-                if (!empty($cmp['feature'])) {
+                if (! empty($cmp['feature'])) {
                     $comparisonData[] = [
                         'feature' => $cmp['feature'],
                         'nazwagraha' => $cmp['nazwagraha'] ?? '',
@@ -107,7 +107,7 @@ class ServicePageController extends Controller
         if ($request->has('faq_q') && is_array($request->faq_q)) {
             foreach ($request->faq_q as $idx => $q) {
                 $ans = $request->faq_a[$idx] ?? '';
-                if (!empty(trim($q)) && !empty(trim($ans))) {
+                if (! empty(trim($q)) && ! empty(trim($ans))) {
                     $faqItems[] = [
                         'question' => trim($q),
                         'answer' => trim($ans),
@@ -122,10 +122,10 @@ class ServicePageController extends Controller
             'eyebrow' => $validated['eyebrow'] ?? null,
             'hero_h1' => $validated['hero_h1'],
             'hero_lead' => $validated['hero_lead'],
-            'hero_badges' => !empty($heroBadges) ? $heroBadges : $servicePage->hero_badges,
-            'pricing_packages' => !empty($pricingPackages) ? $pricingPackages : $servicePage->pricing_packages,
-            'comparison_data' => !empty($comparisonData) ? $comparisonData : $servicePage->comparison_data,
-            'faq_items' => !empty($faqItems) ? $faqItems : $servicePage->faq_items,
+            'hero_badges' => ! empty($heroBadges) ? $heroBadges : $servicePage->hero_badges,
+            'pricing_packages' => ! empty($pricingPackages) ? $pricingPackages : $servicePage->pricing_packages,
+            'comparison_data' => ! empty($comparisonData) ? $comparisonData : $servicePage->comparison_data,
+            'faq_items' => ! empty($faqItems) ? $faqItems : $servicePage->faq_items,
             'meta_title' => $validated['meta_title'] ?? null,
             'meta_description' => $validated['meta_description'] ?? null,
             'focus_keyword' => $validated['focus_keyword'] ?? null,
@@ -141,7 +141,7 @@ class ServicePageController extends Controller
      */
     public function toggleStatus(ServicePage $servicePage)
     {
-        $newStatus = !$servicePage->is_active;
+        $newStatus = ! $servicePage->is_active;
         $servicePage->update(['is_active' => $newStatus]);
 
         if ($newStatus) {

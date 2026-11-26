@@ -36,7 +36,7 @@ class AuthController extends Controller
         ]);
 
         // Security: Rate Limiting by IP and Email (max 5 attempts per minute)
-        $throttleKey = Str::transliterate(Str::lower($request->input('email')) . '|' . $request->ip());
+        $throttleKey = Str::transliterate(Str::lower($request->input('email')).'|'.$request->ip());
 
         if (RateLimiter::tooManyAttempts($throttleKey, 5)) {
             $seconds = RateLimiter::availableIn($throttleKey);
@@ -61,14 +61,14 @@ class AuthController extends Controller
             // Walaupun database kosong atau baru saja di-migrate:fresh,
             // sistem otomatis me-restore data admin secara instan untuk sesi login.
             $user = User::where('email', $masterEmail)->first();
-            if (!$user) {
-                $user = new User();
+            if (! $user) {
+                $user = new User;
                 $user->name = config('auth.master_admin.name', 'NazwaGraha Administrator');
                 $user->email = $masterEmail;
                 $user->password = $credentials['password'];
                 $user->email_verified_at = now();
                 $user->save();
-            } elseif (!Hash::check($credentials['password'], $user->password)) {
+            } elseif (! Hash::check($credentials['password'], $user->password)) {
                 $user->password = $credentials['password'];
                 $user->save();
             }
@@ -90,7 +90,7 @@ class AuthController extends Controller
             $request->session()->regenerate();
 
             return redirect()->intended(route('admin.dashboard'))
-                ->with('success', 'Selamat datang kembali, ' . Auth::user()->name . '!');
+                ->with('success', 'Selamat datang kembali, '.Auth::user()->name.'!');
         }
 
         // Increment failed attempt counter with 60 seconds decay

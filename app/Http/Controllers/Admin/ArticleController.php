@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Article;
 use App\Models\Category;
+use App\Services\NgpAgent\NgpAgentManager;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -47,6 +48,21 @@ class ArticleController extends Controller
         $categories = Category::orderBy('name')->get();
 
         return view('admin.articles.index', compact('articles', 'categories'));
+    }
+
+    /**
+     * Otomatis buat artikel baru menggunakan tim NGP Agent (Mode Draft / Opsi A).
+     */
+    public function generateWithAgent(NgpAgentManager $agentManager)
+    {
+        $result = $agentManager->produceArticle();
+
+        if ($result['success']) {
+            return redirect()->route('admin.articles.edit', $result['article']->id)
+                ->with('success', 'Berhasil! NGP Agent telah menyusun artikel baru ('.$result['word_count'].' kata) berstatus DRAFT. Silakan tinjau dan klik Terbitkan bila sudah siap.');
+        }
+
+        return back()->with('error', $result['message']);
     }
 
     /**

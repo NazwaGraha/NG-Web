@@ -30,9 +30,9 @@ class ContactInquiryMail extends Mailable
     {
         $senderName = $this->inquiryData['name'] ?? 'Pengunjung NazwaGraha';
         $senderEmail = $this->inquiryData['email'] ?? 'nazwagraha@gmail.com';
-        $subject = !empty($this->inquiryData['subject'])
-            ? '[Pertanyaan Web] ' . $this->inquiryData['subject']
-            : '[Pertanyaan Web] Pesan Baru dari ' . $senderName;
+        $subject = ! empty($this->inquiryData['subject'])
+            ? '[Pertanyaan Web] '.$this->inquiryData['subject']
+            : '[Pertanyaan Web] Pesan Baru dari '.$senderName;
 
         return new Envelope(
             subject: $subject,

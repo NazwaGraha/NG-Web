@@ -26,7 +26,7 @@ class InquiryController extends Controller
         // Clean WhatsApp number
         $cleanWa = preg_replace('/[^0-9]/', '', $validated['whatsapp']);
         if (str_starts_with($cleanWa, '0')) {
-            $cleanWa = '62' . substr($cleanWa, 1);
+            $cleanWa = '62'.substr($cleanWa, 1);
         }
 
         // Save to Database
@@ -54,7 +54,7 @@ class InquiryController extends Controller
             $settingWa = SiteSetting::get('whatsapp', '081298506111');
             $adminWa = preg_replace('/[^0-9]/', '', $settingWa);
             if (str_starts_with($adminWa, '0')) {
-                $adminWa = '62' . substr($adminWa, 1);
+                $adminWa = '62'.substr($adminWa, 1);
             }
         } catch (\Throwable $e) {
             $adminWa = '6281298506111';
@@ -62,12 +62,12 @@ class InquiryController extends Controller
 
         $serviceChosen = $validated['service_name'] ?? 'Jasa Pembuatan Website Murah / Konsultan IT Murah';
         $customerName = $validated['name'];
-        $notes = !empty($validated['message']) ? "\n*Kebutuhan:* " . $validated['message'] : '';
-        $company = !empty($validated['company_name']) ? "\n*Perusahaan / Usaha:* " . $validated['company_name'] : '';
-        $budget = !empty($validated['budget_range']) ? "\n*Estimasi Anggaran:* " . $validated['budget_range'] : '';
+        $notes = ! empty($validated['message']) ? "\n*Kebutuhan:* ".$validated['message'] : '';
+        $company = ! empty($validated['company_name']) ? "\n*Perusahaan / Usaha:* ".$validated['company_name'] : '';
+        $budget = ! empty($validated['budget_range']) ? "\n*Estimasi Anggaran:* ".$validated['budget_range'] : '';
 
         $waText = "Halo NazwaGraha, saya *{$customerName}*.\nSaya ingin konsultasi / order layanan: *{$serviceChosen}*{$company}{$budget}{$notes}\n\nMohon info rekomendasi dan penawaran terbaiknya. Terima kasih!";
-        $waUrl = "https://wa.me/{$adminWa}?text=" . rawurlencode($waText);
+        $waUrl = "https://wa.me/{$adminWa}?text=".rawurlencode($waText);
 
         if ($request->wantsJson() || $request->ajax()) {
             return response()->json([

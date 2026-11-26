@@ -11,7 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        if (!Schema::hasTable('site_settings')) {
+        if (! Schema::hasTable('site_settings')) {
             Schema::create('site_settings', function (Blueprint $table) {
                 $table->id();
                 $table->string('key')->unique();
@@ -21,7 +21,7 @@ return new class extends Migration
             });
         }
 
-        if (!Schema::hasTable('services')) {
+        if (! Schema::hasTable('services')) {
             Schema::create('services', function (Blueprint $table) {
                 $table->id();
                 $table->string('slug')->unique();
@@ -38,7 +38,7 @@ return new class extends Migration
             });
         }
 
-        if (!Schema::hasTable('portfolios')) {
+        if (! Schema::hasTable('portfolios')) {
             Schema::create('portfolios', function (Blueprint $table) {
                 $table->id();
                 $table->string('title');
@@ -53,7 +53,7 @@ return new class extends Migration
             });
         }
 
-        if (!Schema::hasTable('articles')) {
+        if (! Schema::hasTable('articles')) {
             Schema::create('articles', function (Blueprint $table) {
                 $table->id();
                 $table->string('title');
@@ -69,7 +69,7 @@ return new class extends Migration
             });
         }
 
-        if (!Schema::hasTable('faqs')) {
+        if (! Schema::hasTable('faqs')) {
             Schema::create('faqs', function (Blueprint $table) {
                 $table->id();
                 $table->string('question');
@@ -80,7 +80,7 @@ return new class extends Migration
             });
         }
 
-        if (!Schema::hasTable('inquiries')) {
+        if (! Schema::hasTable('inquiries')) {
             Schema::create('inquiries', function (Blueprint $table) {
                 $table->id();
                 $table->string('name');

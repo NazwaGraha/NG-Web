@@ -14,6 +14,7 @@ class SiteSetting extends Model
         try {
             return Cache::remember("site_setting_{$key}", 86400, function () use ($key, $default) {
                 $setting = static::where('key', $key)->first();
+
                 return $setting ? $setting->value : $default;
             });
         } catch (\Throwable $e) {

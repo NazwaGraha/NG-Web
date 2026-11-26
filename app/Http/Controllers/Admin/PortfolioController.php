@@ -21,9 +21,9 @@ class PortfolioController extends Controller
             $search = trim($request->get('search'));
             $query->where(function ($q) use ($search) {
                 $q->where('title', 'like', "%{$search}%")
-                  ->orWhere('category', 'like', "%{$search}%")
-                  ->orWhere('client', 'like', "%{$search}%")
-                  ->orWhere('description', 'like', "%{$search}%");
+                    ->orWhere('category', 'like', "%{$search}%")
+                    ->orWhere('client', 'like', "%{$search}%")
+                    ->orWhere('description', 'like', "%{$search}%");
             });
         }
 
@@ -69,7 +69,7 @@ class PortfolioController extends Controller
     public function create()
     {
         $nextSortOrder = (Portfolio::max('sort_order') ?? 0) + 1;
-        
+
         $presetCategories = [
             'WEBSITE COMPANY PROFILE KORPORAT',
             'WEBSITE LAYANAN MEDIS & SEO LOKAL CIAWI',
@@ -116,7 +116,7 @@ class PortfolioController extends Controller
             $slug = $baseSlug;
             $count = 1;
             while (Portfolio::where('slug', $slug)->exists()) {
-                $slug = $baseSlug . '-' . $count;
+                $slug = $baseSlug.'-'.$count;
                 $count++;
             }
             $validated['slug'] = $slug;
@@ -133,16 +133,16 @@ class PortfolioController extends Controller
         if ($request->hasFile('image_file')) {
             $file = $request->file('image_file');
             $extension = strtolower($file->getClientOriginalExtension());
-            $filename = time() . '_' . Str::slug(pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME)) . '.' . $extension;
+            $filename = time().'_'.Str::slug(pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME)).'.'.$extension;
 
             $destinationPath = public_path('assets/images/portfolios');
-            if (!file_exists($destinationPath)) {
+            if (! file_exists($destinationPath)) {
                 mkdir($destinationPath, 0755, true);
             }
 
             $file->move($destinationPath, $filename);
-            $validated['image'] = 'assets/images/portfolios/' . $filename;
-        } elseif (!empty($validated['image_url'])) {
+            $validated['image'] = 'assets/images/portfolios/'.$filename;
+        } elseif (! empty($validated['image_url'])) {
             $validated['image'] = $validated['image_url'];
         } else {
             $validated['image'] = 'assets/images/portfolio-1.webp';
@@ -193,7 +193,7 @@ class PortfolioController extends Controller
     {
         $validated = $request->validate([
             'title' => 'required|string|max:200',
-            'slug' => 'nullable|string|max:200|unique:portfolios,slug,' . $portfolio->id,
+            'slug' => 'nullable|string|max:200|unique:portfolios,slug,'.$portfolio->id,
             'category' => 'required|string|max:150',
             'client' => 'nullable|string|max:150',
             'badge' => 'nullable|string|max:100',
@@ -210,7 +210,7 @@ class PortfolioController extends Controller
             $slug = $baseSlug;
             $count = 1;
             while (Portfolio::where('slug', $slug)->where('id', '!=', $portfolio->id)->exists()) {
-                $slug = $baseSlug . '-' . $count;
+                $slug = $baseSlug.'-'.$count;
                 $count++;
             }
             $validated['slug'] = $slug;
@@ -226,16 +226,16 @@ class PortfolioController extends Controller
         if ($request->hasFile('image_file')) {
             $file = $request->file('image_file');
             $extension = strtolower($file->getClientOriginalExtension());
-            $filename = time() . '_' . Str::slug(pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME)) . '.' . $extension;
+            $filename = time().'_'.Str::slug(pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME)).'.'.$extension;
 
             $destinationPath = public_path('assets/images/portfolios');
-            if (!file_exists($destinationPath)) {
+            if (! file_exists($destinationPath)) {
                 mkdir($destinationPath, 0755, true);
             }
 
             $file->move($destinationPath, $filename);
-            $validated['image'] = 'assets/images/portfolios/' . $filename;
-        } elseif (!empty($validated['image_url'])) {
+            $validated['image'] = 'assets/images/portfolios/'.$filename;
+        } elseif (! empty($validated['image_url'])) {
             $validated['image'] = $validated['image_url'];
         }
 
@@ -267,7 +267,7 @@ class PortfolioController extends Controller
      */
     public function toggleStatus(Portfolio $portfolio)
     {
-        $portfolio->is_active = !$portfolio->is_active;
+        $portfolio->is_active = ! $portfolio->is_active;
         $portfolio->save();
 
         $statusLabel = $portfolio->is_active ? 'diaktifkan (tampil di halaman publik)' : 'dinonaktifkan (disembunyikan)';

@@ -36,6 +36,7 @@ class ServiceController extends Controller
     public function create()
     {
         $nextSortOrder = (Service::max('sort_order') ?? 0) + 1;
+
         return view('admin.services.create', compact('nextSortOrder'));
     }
 
@@ -57,15 +58,15 @@ class ServiceController extends Controller
             'is_active' => 'nullable|boolean',
         ]);
 
-        $slug = !empty($validated['slug']) ? Str::slug($validated['slug']) : Str::slug($validated['name']);
+        $slug = ! empty($validated['slug']) ? Str::slug($validated['slug']) : Str::slug($validated['name']);
 
         // Convert features_text (1 per line) to array
         $features = [];
-        if (!empty($validated['features_text'])) {
-            $lines = explode("\n", str_replace("\r", "", $validated['features_text']));
+        if (! empty($validated['features_text'])) {
+            $lines = explode("\n", str_replace("\r", '', $validated['features_text']));
             foreach ($lines as $line) {
                 $trimmed = trim($line);
-                if (!empty($trimmed)) {
+                if (! empty($trimmed)) {
                     $features[] = $trimmed;
                 }
             }
@@ -103,7 +104,7 @@ class ServiceController extends Controller
     {
         $validated = $request->validate([
             'name' => 'required|string|max:150',
-            'slug' => 'nullable|string|max:150|unique:services,slug,' . $service->id,
+            'slug' => 'nullable|string|max:150|unique:services,slug,'.$service->id,
             'badge' => 'nullable|string|max:50',
             'short_description' => 'required|string|max:500',
             'full_description' => 'nullable|string',
@@ -114,15 +115,15 @@ class ServiceController extends Controller
             'is_active' => 'nullable|boolean',
         ]);
 
-        $slug = !empty($validated['slug']) ? Str::slug($validated['slug']) : Str::slug($validated['name']);
+        $slug = ! empty($validated['slug']) ? Str::slug($validated['slug']) : Str::slug($validated['name']);
 
         // Convert features_text (1 per line) to array
         $features = [];
-        if (!empty($validated['features_text'])) {
-            $lines = explode("\n", str_replace("\r", "", $validated['features_text']));
+        if (! empty($validated['features_text'])) {
+            $lines = explode("\n", str_replace("\r", '', $validated['features_text']));
             foreach ($lines as $line) {
                 $trimmed = trim($line);
-                if (!empty($trimmed)) {
+                if (! empty($trimmed)) {
                     $features[] = $trimmed;
                 }
             }
@@ -150,7 +151,7 @@ class ServiceController extends Controller
      */
     public function toggleStatus(Service $service)
     {
-        $newStatus = !$service->is_active;
+        $newStatus = ! $service->is_active;
         $service->update(['is_active' => $newStatus]);
 
         if ($newStatus) {
