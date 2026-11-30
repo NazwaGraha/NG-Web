@@ -25,8 +25,6 @@ class Article extends Model
         'image_alt',
         'author',
         'reading_time',
-        'rating_value',
-        'review_count',
         'published_at',
         'is_published',
     ];
@@ -34,8 +32,6 @@ class Article extends Model
     protected $casts = [
         'published_at' => 'datetime',
         'is_published' => 'boolean',
-        'rating_value' => 'float',
-        'review_count' => 'integer',
         'faqs' => 'array',
     ];
 

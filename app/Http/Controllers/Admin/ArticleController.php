@@ -96,8 +96,6 @@ class ArticleController extends Controller
             'meta_title' => ['nullable', 'string', 'max:100'],
             'meta_description' => ['nullable', 'string', 'max:255'],
             'ai_summary' => ['nullable', 'string', 'max:1000'],
-            'rating_value' => ['nullable', 'numeric', 'min:1', 'max:5'],
-            'review_count' => ['nullable', 'integer', 'min:1'],
             'author' => ['nullable', 'string', 'max:100'],
             'reading_time' => ['nullable', 'string', 'max:50'],
             'publish_type' => ['nullable', 'string', 'in:immediate,schedule,draft'],
@@ -120,8 +118,6 @@ class ArticleController extends Controller
             }
         }
         $validated['faqs'] = ! empty($faqs) ? $faqs : null;
-        $validated['rating_value'] = ! empty($validated['rating_value']) ? (float) $validated['rating_value'] : 5.0;
-        $validated['review_count'] = ! empty($validated['review_count']) ? (int) $validated['review_count'] : 48;
 
         if (empty($validated['slug'])) {
             $validated['slug'] = Str::slug($validated['title']);
@@ -219,8 +215,6 @@ class ArticleController extends Controller
             'meta_title' => ['nullable', 'string', 'max:100'],
             'meta_description' => ['nullable', 'string', 'max:255'],
             'ai_summary' => ['nullable', 'string', 'max:1000'],
-            'rating_value' => ['nullable', 'numeric', 'min:1', 'max:5'],
-            'review_count' => ['nullable', 'integer', 'min:1'],
             'author' => ['nullable', 'string', 'max:100'],
             'reading_time' => ['nullable', 'string', 'max:50'],
             'publish_type' => ['nullable', 'string', 'in:immediate,schedule,draft'],
@@ -243,8 +237,6 @@ class ArticleController extends Controller
             }
         }
         $validated['faqs'] = ! empty($faqs) ? $faqs : null;
-        $validated['rating_value'] = ! empty($validated['rating_value']) ? (float) $validated['rating_value'] : 5.0;
-        $validated['review_count'] = ! empty($validated['review_count']) ? (int) $validated['review_count'] : 48;
 
         if (empty($validated['slug'])) {
             $validated['slug'] = Str::slug($validated['title']);

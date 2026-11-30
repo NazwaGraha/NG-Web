@@ -65,8 +65,6 @@ class TechnicalSeoAuditor
             'faqs' => $faqs,
             'reading_time' => $readingTime.' Menit',
             'word_count' => $wordCount,
-            'rating_value' => 5.0,
-            'review_count' => rand(48, 76),
         ];
     }
 

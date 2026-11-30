@@ -351,8 +351,6 @@ class AdminBackofficeTest extends TestCase
             'meta_title' => 'Jasa SEO Bogor & AI Search Ready 2027',
             'meta_description' => 'Tingkatkan peringkat website Anda di Google Search dan Google AI Overviews bersama NazwaGraha.',
             'ai_summary' => 'NazwaGraha menghadirkan optimasi SEO berbasis AI dan entitas semantik untuk menjamin visibilitas bisnis lokal di Bogor.',
-            'rating_value' => '5.0',
-            'review_count' => 48,
             'faq_questions' => [
                 'Berapa lama proses optimasi SEO?',
                 'Apakah NazwaGraha memberikan garansi ranking?',
@@ -371,8 +369,6 @@ class AdminBackofficeTest extends TestCase
             'focus_keyword' => 'jasa seo bogor',
             'secondary_keywords' => 'biaya seo murah bogor, konsultan seo ciawi',
             'lsi_keywords' => 'backlink berkualitas, technical seo, core web vitals, schema faq',
-            'rating_value' => 5.0,
-            'review_count' => 48,
         ]);
 
         $article = Article::where('slug', 'panduan-lengkap-seo-ai-search-2027-bogor')->first();
@@ -380,17 +376,14 @@ class AdminBackofficeTest extends TestCase
         $this->assertCount(2, $article->faqs);
         $this->assertEquals('Berapa lama proses optimasi SEO?', $article->faqs[0]['question']);
 
-        // Check public article detail page renders visual 5-star rating, AI summary, FAQ, and Schemas
+        // Check public article detail page renders AI summary, FAQ, and Schemas
         $publicResponse = $this->get('/panduan-lengkap-seo-ai-search-2027-bogor');
         $publicResponse->assertStatus(200);
-        $publicResponse->assertSee('5.0 (48+ Ulasan Terverifikasi)', false);
         $publicResponse->assertSee('AI Quick Summary & Key Takeaways', false);
         $publicResponse->assertSee('NazwaGraha menghadirkan optimasi SEO berbasis AI');
         $publicResponse->assertSee('Pertanyaan Seputar Panduan Ini (FAQ)');
         $publicResponse->assertSee('Berapa lama proses optimasi SEO?');
         $publicResponse->assertSee('FAQPage', false);
-        $publicResponse->assertSee('AggregateRating', false);
-        $publicResponse->assertSee('ratingValue', false);
     }
 
     /**

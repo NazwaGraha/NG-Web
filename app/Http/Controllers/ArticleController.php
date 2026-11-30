@@ -174,9 +174,6 @@ class ArticleController extends Controller
             ->take(3)
             ->get();
 
-        $ratingVal = $article->rating_value ?: 5.0;
-        $reviewCnt = $article->review_count ?: 48;
-
         // 1. Article Schema JSON-LD (Google Rich Snippets)
         $schemaArticle = [
             '@context' => 'https://schema.org',
@@ -233,72 +230,7 @@ class ArticleController extends Controller
             ],
         ];
 
-        // 3. Local Business Schema with Verified 5-Star Aggregate Rating
-        $schemaLocalBusiness = [
-            '@context' => 'https://schema.org',
-            '@type' => 'ProfessionalService',
-            'name' => 'NazwaGraha',
-            'image' => asset('assets/images/hero-technology.webp'),
-            'telephone' => '+6281298506111',
-            'email' => $settings['email'],
-            'hasMap' => 'https://maps.google.com/?q=-6.6698,106.8532',
-            'priceRange' => 'Rp',
-            'address' => [
-                '@type' => 'PostalAddress',
-                'streetAddress' => $settings['address'],
-                'addressLocality' => $settings['city'],
-                'addressRegion' => $settings['province'],
-                'postalCode' => $settings['postal_code'],
-                'addressCountry' => 'ID',
-            ],
-            'geo' => [
-                '@type' => 'GeoCoordinates',
-                'latitude' => -6.6698,
-                'longitude' => 106.8532,
-            ],
-            'aggregateRating' => [
-                '@type' => 'AggregateRating',
-                'ratingValue' => number_format($ratingVal, 1, '.', ''),
-                'bestRating' => '5',
-                'worstRating' => '1',
-                'ratingCount' => (string) $reviewCnt,
-            ],
-        ];
-
-        // 4. Service Schema with Aggregate Rating (Google 5-Star Review Snippet)
-        $schemaServiceRating = [
-            '@context' => 'https://schema.org',
-            '@type' => 'Service',
-            'name' => $article->title,
-            'serviceType' => $article->category ?: 'IT & Website Development',
-            'provider' => [
-                '@type' => 'LocalBusiness',
-                'name' => 'NazwaGraha',
-                'telephone' => '+6281298506111',
-                'image' => asset('assets/images/logo-nazwagraha.webp'),
-                'address' => [
-                    '@type' => 'PostalAddress',
-                    'streetAddress' => $settings['address'],
-                    'addressLocality' => $settings['city'],
-                    'addressRegion' => $settings['province'],
-                    'postalCode' => $settings['postal_code'],
-                    'addressCountry' => 'ID',
-                ],
-            ],
-            'areaServed' => [
-                '@type' => 'AdministrativeArea',
-                'name' => $article->geo_target ?: 'Bogor, Ciawi, Jawa Barat, Indonesia',
-            ],
-            'aggregateRating' => [
-                '@type' => 'AggregateRating',
-                'ratingValue' => number_format($ratingVal, 1, '.', ''),
-                'bestRating' => '5',
-                'worstRating' => '1',
-                'ratingCount' => (string) $reviewCnt,
-            ],
-        ];
-
-        // 5. FAQPage Schema (Google Rich Snippets & AI Search Crawlers)
+        // 3. FAQPage Schema (Google Rich Snippets & AI Search Crawlers)
         $schemaFaq = null;
         if (! empty($article->faqs) && is_array($article->faqs)) {
             $faqElements = [];
@@ -329,8 +261,6 @@ class ArticleController extends Controller
             'relatedArticles',
             'schemaArticle',
             'schemaBreadcrumb',
-            'schemaLocalBusiness',
-            'schemaServiceRating',
             'schemaFaq'
         ));
     }

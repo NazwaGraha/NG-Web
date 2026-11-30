@@ -590,14 +590,6 @@
   <script type="application/ld+json">
   {!! json_encode($schemaBreadcrumb, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT) !!}
   </script>
-  <script type="application/ld+json">
-  {!! json_encode($schemaLocalBusiness, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT) !!}
-  </script>
-  @if(!empty($schemaServiceRating))
-  <script type="application/ld+json">
-  {!! json_encode($schemaServiceRating, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT) !!}
-  </script>
-  @endif
   @if(!empty($schemaFaq))
   <script type="application/ld+json">
   {!! json_encode($schemaFaq, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT) !!}
@@ -694,10 +686,6 @@
               <span class="news-category" style="margin:0;">{{ $article->category }}</span>
               <span class="badge-reading-time">⏱ {{ $article->reading_time ?? '5 Menit Baca' }}</span>
               <span class="badge-geo-loc">📍 {{ $article->geo_target ?? 'Bogor, Ciawi' }}</span>
-              <div class="badge-rating-stars" style="display:inline-flex; align-items:center; gap:5px; background:#fffbeb; color:#b45309; border:1px solid #fde68a; padding:3px 10px; border-radius:20px; font-size:12px; font-weight:700;">
-                <span style="color:#f59e0b; letter-spacing:1px;">★★★★★</span>
-                <span>{{ number_format($article->rating_value ?? 5.0, 1) }} ({{ $article->review_count ?? 48 }}+ Ulasan Terverifikasi)</span>
-              </div>
             </div>
             <h1 style="font-size:clamp(22px,3.8vw,38px); line-height:1.25; color:#0f172a; margin:0 0 16px; font-weight:800;">
               {{ $article->title }}

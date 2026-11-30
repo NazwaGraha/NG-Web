@@ -49,8 +49,6 @@ class PublishingManager
             'image_alt' => $imageData['alt'],
             'author' => $author,
             'reading_time' => $metaData['reading_time'],
-            'rating_value' => $metaData['rating_value'],
-            'review_count' => $metaData['review_count'],
             'published_at' => now(),
             'is_published' => $isPublished,
         ]);

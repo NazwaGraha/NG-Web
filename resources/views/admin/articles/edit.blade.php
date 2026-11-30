@@ -206,31 +206,6 @@
             </small>
           </div>
 
-          <!-- Review Snippet & 5-Star Rating Settings -->
-          <div class="form-group" style="background: #fffbeb; border: 1px solid #fde68a; border-radius: 8px; padding: 14px;">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
-              <label style="color: #b45309; font-size: 13.5px; margin: 0;">
-                <i class="fa fa-star text-warning"></i> Review Snippet Bintang 5 (Google Rich Results)
-              </label>
-              <span class="label label-warning" style="font-size: 11px;">★★★★★ 5.0 / 5.0</span>
-            </div>
-            <div class="row">
-              <div class="col-md-6">
-                <label style="font-size: 12px; color: #78350f;">Skor Rating (Maks 5.0)</label>
-                <input type="number" step="0.1" min="1.0" max="5.0" name="rating_value" class="form-control input-sm" value="{{ old('rating_value', $article->rating_value ?? '5.0') }}">
-              </div>
-              <div class="col-md-6">
-                <label style="font-size: 12px; color: #78350f;">Jumlah Ulasan Klien Terverifikasi</label>
-                <input type="number" min="1" name="review_count" class="form-control input-sm" value="{{ old('review_count', $article->review_count ?? '48') }}">
-              </div>
-            </div>
-            <small class="text-muted" style="display: block; margin-top: 7px; color: #92400e;">
-              <i class="fa fa-check-circle text-success"></i> Otomatis memuat Schema <code>Service</code> & <code>LocalBusiness</code> dengan properti <code>aggregateRating</code> serta badge visual rating bintang 5 di artikel untuk memicu bintang kuning di hasil pencarian Google.
-            </small>
-          </div>
-
-          <hr style="margin: 14px 0 18px; border-color: #e2e8f0;">
-
           <!-- Dynamic FAQ Builder for Schema FAQPage -->
           @php
             $faqsData = old('faq_questions') ? [] : ($article->faqs ?: []);
