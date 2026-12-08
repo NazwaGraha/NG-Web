@@ -5,6 +5,7 @@ use App\Http\Controllers\Admin\AuthController as AdminAuthController;
 use App\Http\Controllers\Admin\CategoryController as AdminCategoryController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\InquiryController as AdminInquiryController;
+use App\Http\Controllers\Admin\NgpAgentController as AdminNgpAgentController;
 use App\Http\Controllers\Admin\PortfolioController as AdminPortfolioController;
 use App\Http\Controllers\Admin\ServiceController as AdminServiceController;
 use App\Http\Controllers\Admin\ServicePageController as AdminServicePageController;
@@ -59,7 +60,15 @@ Route::prefix('admin')->middleware('auth')->name('admin.')->group(function () {
     // Articles Management
     Route::post('/articles/generate-agent', [AdminArticleController::class, 'generateWithAgent'])->name('articles.generate_agent');
     Route::post('/articles/bulk-action', [AdminArticleController::class, 'bulkAction'])->name('articles.bulk_action');
+    Route::post('/articles/{article}/regenerate', [AdminArticleController::class, 'regenerateComponent'])->name('articles.regenerate');
     Route::resource('articles', AdminArticleController::class);
+
+    // NGP AI Agent Control Center (Dashboard, Config, Knowledge Base, Execution Logs)
+    Route::get('/ngp-agent', [AdminNgpAgentController::class, 'index'])->name('ngp_agent.index');
+    Route::post('/ngp-agent/config', [AdminNgpAgentController::class, 'updateConfig'])->name('ngp_agent.config.update');
+    Route::post('/ngp-agent/knowledge-base', [AdminNgpAgentController::class, 'updateKnowledgeBase'])->name('ngp_agent.kb.update');
+    Route::post('/ngp-agent/run', [AdminNgpAgentController::class, 'runNow'])->name('ngp_agent.run');
+    Route::post('/ngp-agent/logs/{log}/retry', [AdminNgpAgentController::class, 'retryLog'])->name('ngp_agent.logs.retry');
 
     // Inquiries / Leads Management
     Route::get('/inquiries', [AdminInquiryController::class, 'index'])->name('inquiries.index');

@@ -2,91 +2,350 @@
 
 namespace App\Services\NgpAgent;
 
+use App\Models\Article;
+use App\Models\NgpAgentLog;
 use App\Services\NgpAgent\Staff\CreativeArtDirector;
 use App\Services\NgpAgent\Staff\KeywordStrategist;
 use App\Services\NgpAgent\Staff\PublishingManager;
+use App\Services\NgpAgent\Staff\QualityControlAuditor;
 use App\Services\NgpAgent\Staff\SeniorContentWriter;
 use App\Services\NgpAgent\Staff\TechnicalSeoAuditor;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 
 class NgpAgentManager
 {
     public function __construct(
+        protected NgpAgentConfig $agentConfig,
         protected KeywordStrategist $strategist,
         protected SeniorContentWriter $writer,
         protected CreativeArtDirector $artDirector,
         protected TechnicalSeoAuditor $seoAuditor,
+        protected QualityControlAuditor $qcAuditor,
         protected PublishingManager $publisher
     ) {}
 
     /**
      * Jalankan siklus penuh produksi artikel otomatis oleh tim staff NGP Agent.
+     * DRAFT-ONLY POLICY: Artikel selalu disimpan sebagai Draft untuk ditinjau Admin.
      */
-    public function produceArticle(?string $customTopic = null, ?string $mode = null, bool $dryRun = false): array
-    {
-        if (! config('ngp_agent.enabled', true)) {
+    public function produceArticle(
+        ?string $customTopic = null,
+        ?string $mode = null,
+        bool $dryRun = false,
+        string $triggerSource = 'manual',
+        int $retryCount = 0
+    ): array {
+        if (! $this->agentConfig->isEnabled()) {
             return [
                 'success' => false,
                 'message' => 'NGP Agent sedang dinonaktifkan (NGP_AGENT_ENABLED=false).',
             ];
         }
 
-        // 1. Staff 1 (KeywordStrategist): Tentukan topik & target kata kunci
-        $topicData = $this->strategist->determineNextTopic($customTopic);
-
-        // 2. Staff 2 (SeniorContentWriter): Tulis artikel mendalam 100% sesuai judul (anti-melebar)
-        $contentHtml = $this->writer->writeArticle($topicData);
-
-        // 3. Staff 3 (CreativeArtDirector): Hasilkan visual storytelling sesuai isi artikel + Logo Resmi NGP
-        $slugTemp = Str::slug($topicData['title']);
-        $imageData = $this->artDirector->generateArticleImage(
-            $topicData['title'],
-            $topicData['category'],
-            $slugTemp,
-            $topicData,
-            $contentHtml
-        );
-
-        // 4. Staff 4 (TechnicalSeoAuditor): Audit SEO, GEO Direct Answer, dan Schema FAQ 100% sesuai judul & isi
-        $metaData = $this->seoAuditor->auditAndPackMetadata($topicData, $contentHtml);
-
-        // Jika dry run, kembalikan hasil tanpa menyimpan ke database
-        if ($dryRun) {
+        // Anti Double-Execution Lock (lewati lock hanya saat dry-run)
+        $lock = Cache::lock('ngp_agent_execution_lock', 600);
+        if (! $dryRun && ! $lock->get()) {
             return [
-                'success' => true,
-                'dry_run' => true,
-                'topic' => $topicData,
-                'word_count' => $metaData['word_count'],
-                'image' => $imageData,
-                'meta' => $metaData,
-                'preview_content' => substr(strip_tags($contentHtml), 0, 300).'...',
+                'success' => false,
+                'message' => 'NGP Agent sedang menjalankan produksi artikel lain. Mohon tunggu hingga proses selesai.',
             ];
         }
 
-        // 5. Staff 5 (PublishingManager): Simpan ke database (Default: Draft / Opsi A)
-        $article = $this->publisher->saveArticle(
-            $topicData,
-            $contentHtml,
-            $imageData,
-            $metaData,
-            $mode
-        );
+        $startedAt = microtime(true);
+        $agentLog = $this->startExecutionLog($triggerSource, $customTopic, $retryCount, $dryRun);
+        $currentStage = 'keyword_research';
 
-        Log::info('NGP Agent successfully produced article:', [
-            'id' => $article->id,
-            'title' => $article->title,
-            'status' => $article->is_published ? 'PUBLISHED' : 'DRAFT',
-            'words' => $metaData['word_count'],
+        try {
+            // 1. Keyword Research, Anti-Cannibalization, Search Intent & Outline
+            $this->updateLogStage($agentLog, $currentStage);
+            $topicData = $this->strategist->determineNextTopic($customTopic);
+            if ($agentLog) {
+                $agentLog->update(['topic' => Str::limit($topicData['title'], 250, '')]);
+            }
+
+            // 2. Penulisan Artikel Mendalam >= 2.500 Kata Berbasis Knowledge Base
+            $currentStage = 'content_generation';
+            $this->updateLogStage($agentLog, $currentStage);
+            $contentHtml = $this->writer->writeArticle($topicData);
+
+            // 3. SEO & GEO Metadata + References + Internal/External Links
+            $currentStage = 'seo_geo_metadata';
+            $this->updateLogStage($agentLog, $currentStage);
+            $metaData = $this->seoAuditor->auditAndPackMetadata($topicData, $contentHtml);
+
+            // 4. Featured Image Storytelling + Logo Resmi PT. Nazwa Graha Pratama + Image Verification
+            $currentStage = 'featured_image_generation';
+            $this->updateLogStage($agentLog, $currentStage);
+            $slugTemp = Str::slug($topicData['title']);
+            $imageData = $this->artDirector->generateArticleImage(
+                $topicData['title'],
+                $topicData['category'],
+                $slugTemp,
+                $topicData,
+                $contentHtml
+            );
+
+            // 5. Internal Quality Control Engine (QC 1 - QC 10)
+            $currentStage = 'quality_control';
+            $this->updateLogStage($agentLog, $currentStage);
+            $qcReport = $this->qcAuditor->evaluate($topicData, $contentHtml, $metaData, $imageData);
+
+            // Dry Run: kembalikan ringkasan tanpa menyimpan ke database
+            if ($dryRun) {
+                $durationMs = (int) round((microtime(true) - $startedAt) * 1000);
+                $this->finishExecutionLog($agentLog, 'completed', 'dry_run_done', $durationMs, null, null, [
+                    'word_count' => $metaData['word_count'],
+                    'qc_status' => $qcReport['status'],
+                    'qc_score' => $qcReport['internal_score'],
+                ]);
+
+                return [
+                    'success' => true,
+                    'dry_run' => true,
+                    'topic' => $topicData,
+                    'word_count' => $metaData['word_count'],
+                    'image' => $imageData,
+                    'meta' => $metaData,
+                    'qc' => $qcReport,
+                    'preview_content' => substr(strip_tags($contentHtml), 0, 300).'...',
+                ];
+            }
+
+            // 6. Simpan ke Database sebagai DRAFT (Strict Draft-Only Policy)
+            $currentStage = 'save_draft';
+            $this->updateLogStage($agentLog, $currentStage);
+            $article = $this->publisher->saveArticle(
+                $topicData,
+                $contentHtml,
+                $imageData,
+                $metaData,
+                'draft',
+                $qcReport
+            );
+
+            $durationMs = (int) round((microtime(true) - $startedAt) * 1000);
+            $logStatus = $qcReport['status'] === QualityControlAuditor::STATUS_PASSED ? 'completed' : 'needs_review';
+            $this->finishExecutionLog($agentLog, $logStatus, 'saved_as_draft', $durationMs, $article->id, null, [
+                'word_count' => $metaData['word_count'],
+                'qc_status' => $qcReport['status'],
+                'qc_score' => $qcReport['internal_score'],
+            ]);
+
+            Log::info('NGP Agent successfully produced draft article:', [
+                'id' => $article->id,
+                'title' => $article->title,
+                'status' => 'DRAFT',
+                'words' => $metaData['word_count'],
+                'qc_status' => $qcReport['status'],
+            ]);
+
+            return [
+                'success' => true,
+                'dry_run' => false,
+                'article' => $article,
+                'word_count' => $metaData['word_count'],
+                'qc' => $qcReport,
+                'status' => 'DRAFT',
+                'message' => 'Artikel berhasil dibuat oleh NGP Agent ('.$metaData['word_count'].' kata, QC: '.$qcReport['status'].') dan tersimpan sebagai DRAFT untuk ditinjau Admin.',
+            ];
+        } catch (\Throwable $e) {
+            $durationMs = (int) round((microtime(true) - $startedAt) * 1000);
+            $this->finishExecutionLog($agentLog, 'failed', $currentStage, $durationMs, null, $e->getMessage());
+            Log::error('NGP Agent execution failed at stage '.$currentStage.': '.$e->getMessage());
+
+            return [
+                'success' => false,
+                'stage' => $currentStage,
+                'message' => 'Gagal pada tahap '.$currentStage.': '.$e->getMessage(),
+            ];
+        } finally {
+            if (! $dryRun) {
+                $lock->release();
+            }
+        }
+    }
+
+    /**
+     * Generate ulang isi konten artikel existing (tanpa mengubah status publikasi).
+     */
+    public function regenerateArticleContent(Article $article): Article
+    {
+        $topicData = $this->strategist->determineNextTopic($article->title);
+        $topicData['category'] = $article->category ?: $topicData['category'];
+        $topicData['geo_target'] = $article->geo_target ?: $topicData['geo_target'];
+
+        $contentHtml = $this->writer->writeArticle($topicData);
+        $metaData = $this->seoAuditor->auditAndPackMetadata($topicData, $contentHtml);
+        $imageVerification = $this->artDirector->verifyImageAndLogo($article->image);
+        $imageData = [
+            'path' => $article->image,
+            'alt' => $article->image_alt ?: $article->title,
+            'verified' => $imageVerification['verified'],
+            'logo_verified' => $imageVerification['logo_verified'],
+            'verification_error' => $imageVerification['error'],
+        ];
+        $qcReport = $this->qcAuditor->evaluate($topicData, $contentHtml, $metaData, $imageData, $article->id);
+
+        $article->update([
+            'content' => $contentHtml,
+            'word_count' => $metaData['word_count'],
+            'reading_time' => $metaData['reading_time'],
+            'seo_quality_score' => $qcReport['internal_score'],
+            'quality_status' => $qcReport['status'],
+            'quality_report' => $qcReport,
         ]);
 
-        return [
-            'success' => true,
-            'dry_run' => false,
-            'article' => $article,
-            'word_count' => $metaData['word_count'],
-            'status' => $article->is_published ? 'PUBLISHED' : 'DRAFT',
-            'message' => 'Artikel berhasil dibuat oleh NGP Agent dan tersimpan sebagai '.($article->is_published ? 'PUBLISHED' : 'DRAFT (Opsi A: Siap Ditinjau di /admin)'),
+        return $article->fresh();
+    }
+
+    /**
+     * Generate ulang seluruh metadata SEO, GEO, Direct Answer, dan FAQ dari judul & isi artikel saat ini.
+     */
+    public function regenerateArticleMetadata(Article $article): Article
+    {
+        $topicData = $this->strategist->determineNextTopic($article->title);
+        $topicData['category'] = $article->category ?: $topicData['category'];
+        $topicData['geo_target'] = $article->geo_target ?: $topicData['geo_target'];
+
+        $metaData = $this->seoAuditor->auditAndPackMetadata($topicData, (string) $article->content);
+        $imageVerification = $this->artDirector->verifyImageAndLogo($article->image);
+        $imageData = [
+            'path' => $article->image,
+            'alt' => $article->image_alt ?: $article->title,
+            'verified' => $imageVerification['verified'],
+            'logo_verified' => $imageVerification['logo_verified'],
+            'verification_error' => $imageVerification['error'],
         ];
+        $qcReport = $this->qcAuditor->evaluate($topicData, (string) $article->content, $metaData, $imageData, $article->id);
+
+        $article->update([
+            'focus_keyword' => $metaData['focus_keyword'],
+            'search_intent' => $metaData['search_intent'],
+            'secondary_keywords' => $metaData['secondary_keywords'],
+            'lsi_keywords' => $metaData['lsi_keywords'],
+            'semantic_entities' => $metaData['semantic_entities'],
+            'meta_title' => $metaData['meta_title'],
+            'meta_description' => $metaData['meta_description'],
+            'excerpt' => $metaData['excerpt'],
+            'ai_summary' => $metaData['ai_summary'],
+            'faqs' => $metaData['faqs'],
+            'references' => $metaData['references'],
+            'internal_link_recommendations' => $metaData['internal_link_recommendations'],
+            'external_link_recommendations' => $metaData['external_link_recommendations'],
+            'geo_quality_assessment' => $metaData['geo_quality_assessment'],
+            'word_count' => $metaData['word_count'],
+            'reading_time' => $metaData['reading_time'],
+            'seo_quality_score' => $qcReport['internal_score'],
+            'quality_status' => $qcReport['status'],
+            'quality_report' => $qcReport,
+        ]);
+
+        return $article->fresh();
+    }
+
+    /**
+     * Generate ulang Featured Image storytelling dengan logo resmi PT. Nazwa Graha Pratama.
+     */
+    public function regenerateArticleImage(Article $article): Article
+    {
+        $topicData = $this->strategist->determineNextTopic($article->title);
+        $topicData['category'] = $article->category ?: $topicData['category'];
+        $topicData['geo_target'] = $article->geo_target ?: $topicData['geo_target'];
+
+        $imageData = $this->artDirector->generateArticleImage(
+            $article->title,
+            $topicData['category'],
+            $article->slug ?: Str::slug($article->title),
+            $topicData,
+            (string) $article->content
+        );
+
+        $metaData = [
+            'focus_keyword' => $article->focus_keyword,
+            'meta_title' => $article->meta_title,
+            'meta_description' => $article->meta_description,
+            'excerpt' => $article->excerpt,
+            'ai_summary' => $article->ai_summary,
+            'semantic_entities' => $article->semantic_entities ?: $article->lsi_keywords,
+            'faqs' => $article->faqs,
+        ];
+        $qcReport = $this->qcAuditor->evaluate($topicData, (string) $article->content, $metaData, $imageData, $article->id);
+
+        $article->update([
+            'image' => $imageData['path'],
+            'image_alt' => $imageData['alt'],
+            'image_title' => $imageData['image_title'] ?? $article->title,
+            'seo_quality_score' => $qcReport['internal_score'],
+            'quality_status' => $qcReport['status'],
+            'quality_report' => $qcReport,
+        ]);
+
+        return $article->fresh();
+    }
+
+    protected function startExecutionLog(string $triggerSource, ?string $topic, int $retryCount, bool $dryRun): ?NgpAgentLog
+    {
+        if ($dryRun) {
+            return null;
+        }
+
+        try {
+            if (! Schema::hasTable('ngp_agent_logs')) {
+                return null;
+            }
+
+            return NgpAgentLog::create([
+                'trigger_source' => $triggerSource,
+                'stage' => 'init',
+                'status' => 'running',
+                'retry_count' => $retryCount,
+                'topic' => $topic ? Str::limit($topic, 250, '') : null,
+                'started_at' => now(),
+            ]);
+        } catch (\Throwable $e) {
+            return null;
+        }
+    }
+
+    protected function updateLogStage(?NgpAgentLog $log, string $stage): void
+    {
+        if (! $log) {
+            return;
+        }
+        try {
+            $log->update(['stage' => $stage]);
+        } catch (\Throwable $e) {
+            // ignore
+        }
+    }
+
+    protected function finishExecutionLog(
+        ?NgpAgentLog $log,
+        string $status,
+        string $stage,
+        int $durationMs,
+        ?int $articleId = null,
+        ?string $errorMessage = null,
+        ?array $context = null
+    ): void {
+        if (! $log) {
+            return;
+        }
+        try {
+            $log->update([
+                'status' => $status,
+                'stage' => $stage,
+                'duration_ms' => $durationMs,
+                'article_id' => $articleId,
+                'error_message' => $errorMessage,
+                'context' => $context,
+                'finished_at' => now(),
+            ]);
+        } catch (\Throwable $e) {
+            // ignore
+        }
     }
 }

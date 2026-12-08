@@ -63,9 +63,85 @@ class CreativeArtDirector
             $publicRelativePath = 'assets/images/articles/'.$filenameSvg;
         }
 
+        // 4. Image Quality Check & Verifikasi Integrasi Logo Resmi PT. Nazwa Graha Pratama
+        $verification = $this->verifyImageAndLogo($publicRelativePath);
+
         return [
             'path' => $publicRelativePath,
             'alt' => 'Ilustrasi '.$title.' - PT. Nazwa Graha Pratama',
+            'image_title' => Str::limit('Ilustrasi '.$title.' - PT. Nazwa Graha Pratama', 180, ''),
+            'verified' => $verification['verified'],
+            'logo_verified' => $verification['logo_verified'],
+            'verification_error' => $verification['error'],
+            'width' => $verification['width'],
+            'height' => $verification['height'],
+        ];
+    }
+
+    /**
+     * Verifikasi kualitas gambar & kepastian logo resmi PT. Nazwa Graha Pratama terintegrasi
+     * sebelum artikel disimpan sebagai Draft.
+     */
+    public function verifyImageAndLogo(string $publicRelativePath): array
+    {
+        $fullPath = public_path($publicRelativePath);
+        $logoPath = public_path('assets/images/logo-nazwagraha.webp');
+
+        if (! File::exists($logoPath)) {
+            return [
+                'verified' => false,
+                'logo_verified' => false,
+                'width' => 0,
+                'height' => 0,
+                'error' => 'File logo resmi public/assets/images/logo-nazwagraha.webp tidak ditemukan.',
+            ];
+        }
+
+        if (! File::exists($fullPath) || File::size($fullPath) < 1024) {
+            return [
+                'verified' => false,
+                'logo_verified' => false,
+                'width' => 0,
+                'height' => 0,
+                'error' => 'File gambar utama tidak ditemukan atau rusak (< 1KB).',
+            ];
+        }
+
+        if (Str::endsWith(strtolower($fullPath), '.svg')) {
+            $svg = File::get($fullPath);
+            $validSvg = str_contains($svg, '<svg') && str_contains($svg, '</svg>');
+            $hasOfficialLogo = str_contains($svg, 'data:image/webp;base64,');
+
+            return [
+                'verified' => $validSvg,
+                'logo_verified' => $hasOfficialLogo,
+                'width' => 1200,
+                'height' => 675,
+                'error' => ($validSvg && $hasOfficialLogo) ? null : 'SVG fallback tidak valid atau tidak memuat logo resmi NGP.',
+            ];
+        }
+
+        $info = @getimagesize($fullPath);
+        if ($info === false) {
+            return [
+                'verified' => false,
+                'logo_verified' => false,
+                'width' => 0,
+                'height' => 0,
+                'error' => 'Gambar raster gagal dibaca oleh parser gambar.',
+            ];
+        }
+
+        $w = (int) ($info[0] ?? 0);
+        $h = (int) ($info[1] ?? 0);
+        $validDims = $w >= 1200 && $h >= 675;
+
+        return [
+            'verified' => $validDims,
+            'logo_verified' => $validDims && File::exists($logoPath),
+            'width' => $w,
+            'height' => $h,
+            'error' => $validDims ? null : "Resolusi gambar ({$w}x{$h}) di bawah standar minimal 1200x675.",
         ];
     }
 

@@ -3,10 +3,14 @@
 namespace App\Services\NgpAgent\Staff;
 
 use App\Models\Article;
+use App\Services\NgpAgent\NgpAgentConfig;
 use Illuminate\Support\Str;
 
 class KeywordStrategist
 {
+    public function __construct(
+        protected NgpAgentConfig $agentConfig
+    ) {}
     /**
      * Bank Topik Layanan Utama PT. Nazwa Graha Pratama (NGP).
      * Setiap judul memiliki focus_keyword, sub-fokus (angle), secondary keywords,
@@ -651,34 +655,53 @@ class KeywordStrategist
     ];
 
     /**
-     * Tentukan topik berikutnya yang belum pernah ditulis atau berdasarkan topik kustom.
+     * Tentukan topik berikutnya yang belum pernah ditulis, bebas kanibalisasi keyword,
+     * mematuhi blacklist keyword, serta dilengkapi search_intent & outline terstruktur.
      */
     public function determineNextTopic(?string $customTopic = null): array
     {
         if ($customTopic) {
-            return $this->buildCustomTopicPayload($customTopic);
+            return $this->enrichTopicBrief($this->buildCustomTopicPayload($customTopic));
         }
 
-        // Ambil semua judul artikel yang sudah ada di database untuk mencegah duplikasi
-        $existingTitles = Article::pluck('title')->toArray();
+        $config = $this->agentConfig->all();
+        $blacklist = array_map('strtolower', $config['blacklist_keywords'] ?? []);
+        $allowedCategories = array_map('strtoupper', $config['service_focus'] ?? []);
 
-        // Cari topik dari pilar layanan yang belum pernah dipakai
+        // Ambil judul & focus_keyword existing untuk mencegah duplikasi & keyword cannibalization
+        $existingArticles = Article::query()->get(['title', 'focus_keyword']);
+        $existingTitles = $existingArticles->pluck('title')->filter()->toArray();
+        $existingKeywords = $existingArticles->pluck('focus_keyword')->filter()->map(fn ($k) => strtolower(trim($k)))->toArray();
+
         foreach ($this->serviceTopicPillars as $pillar) {
+            if (! empty($allowedCategories) && ! in_array(strtoupper($pillar['category']), $allowedCategories, true)) {
+                continue;
+            }
+
             foreach ($pillar['topics'] as $topic) {
                 $candidateTitle = $topic['title'];
-                $isUsed = false;
+                $candidateKw = strtolower(trim($topic['focus_keyword']));
+
+                if ($this->hitsBlacklist($candidateTitle.' '.$candidateKw, $blacklist)) {
+                    continue;
+                }
+
+                $isDuplicate = false;
                 foreach ($existingTitles as $usedTitle) {
                     similar_text(strtolower($candidateTitle), strtolower($usedTitle), $percent);
                     if ($percent > 75) {
-                        $isUsed = true;
+                        $isDuplicate = true;
                         break;
                     }
                 }
+                if (! $isDuplicate && in_array($candidateKw, $existingKeywords, true)) {
+                    $isDuplicate = true;
+                }
 
-                if (! $isUsed) {
+                if (! $isDuplicate) {
                     $randomGeo = $pillar['geo_targets'][array_rand($pillar['geo_targets'])];
 
-                    return [
+                    return $this->enrichTopicBrief([
                         'title' => $candidateTitle,
                         'service_slug' => $pillar['service_slug'],
                         'category' => $pillar['category'],
@@ -690,7 +713,7 @@ class KeywordStrategist
                         'geo_target' => $randomGeo.', Bogor, Jawa Barat',
                         'field_problem_highlight' => $topic['field_problem'],
                         'visual_scene_hint' => $topic['visual_scene'],
-                    ];
+                    ]);
                 }
             }
         }
@@ -702,7 +725,7 @@ class KeywordStrategist
         $year = date('Y');
         $freshTitle = 'Panduan '.Str::title($baseTopic['focus_keyword']).' di '.$randomGeo.' '.$year.': Strategi Tepat, Biaya Transparan & Bergaransi';
 
-        return [
+        return $this->enrichTopicBrief([
             'title' => $freshTitle,
             'service_slug' => $randomPillar['service_slug'],
             'category' => $randomPillar['category'],
@@ -714,7 +737,49 @@ class KeywordStrategist
             'geo_target' => $randomGeo.', Bogor, Jawa Barat',
             'field_problem_highlight' => $baseTopic['field_problem'],
             'visual_scene_hint' => $baseTopic['visual_scene'],
+        ]);
+    }
+
+    /**
+     * Lengkapi payload topik dengan Search Intent, Topic Cluster, Batasan Pembahasan, dan Outline.
+     */
+    protected function enrichTopicBrief(array $topic): array
+    {
+        $lower = strtolower($topic['title'].' '.$topic['focus_keyword']);
+        $intent = 'informational';
+        if (Str::contains($lower, ['jasa', 'harga', 'biaya', 'paket', 'pengadaan', 'supplier', 'vendor', 'tarif'])) {
+            $intent = 'transactional';
+        } elseif (Str::contains($lower, ['terbaik', 'perbandingan', 'vs', 'rekomendasi', 'audit', 'strategi', 'solusi', 'memilih'])) {
+            $intent = 'commercial';
+        }
+
+        $topic['search_intent'] = $intent;
+        $topic['topic_cluster'] = $topic['category'];
+        $topic['content_boundaries'] = 'Fokus penuh pada ruang lingkup judul "'.$topic['title'].'" (kategori '.$topic['category'].'). Dilarang melebar ke layanan lain yang tidak relevan.';
+        $topic['outline'] = [
+            'Ringkasan Inti & Jawaban Langsung (Direct Answer / TL;DR)',
+            'Pendahuluan & Tantangan Nyata Terkait '.$topic['focus_keyword'],
+            'Analisis Teknis & Prinsip Utama Sesuai Judul',
+            'Panduan Evaluasi, Standar Kualitas & Checklist Praktis',
+            'Perbandingan Opsi, Faktor Biaya & Pertimbangan Investasi',
+            'Alur Implementasi & Manajemen Risiko',
+            'Peran Layanan PT. Nazwa Graha Pratama & Langkah Konsultasi',
+            'Kesimpulan & Ringkasan Aksi',
         ];
+
+        return $topic;
+    }
+
+    protected function hitsBlacklist(string $text, array $blacklist): bool
+    {
+        $lower = strtolower($text);
+        foreach ($blacklist as $term) {
+            if ($term !== '' && str_contains($lower, $term)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**

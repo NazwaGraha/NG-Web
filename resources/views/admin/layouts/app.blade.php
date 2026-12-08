@@ -242,6 +242,11 @@
                   <i class="fa fa-tags fa-fw"></i> Kategori Artikel
                 </a>
               </li>
+              <li>
+                <a href="{{ route('admin.ngp_agent.index') }}" class="{{ request()->routeIs('admin.ngp_agent.*') ? 'active' : '' }}">
+                  <i class="fa fa-magic fa-fw" style="color: #f47712;"></i> NGP AI Agent
+                </a>
+              </li>
             </ul>
           </li>
 

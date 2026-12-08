@@ -22,6 +22,17 @@ class SiteSetting extends Model
         }
     }
 
+    public static function set(string $key, mixed $value, string $group = 'general'): void
+    {
+        $stored = is_array($value) ? json_encode($value, JSON_UNESCAPED_UNICODE) : (string) $value;
+        static::updateOrCreate(
+            ['key' => $key],
+            ['value' => $stored, 'group' => $group]
+        );
+        Cache::forget("site_setting_{$key}");
+        Cache::forget('site_settings_all');
+    }
+
     public static function allKeyed(): array
     {
         try {

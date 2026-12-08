@@ -406,9 +406,87 @@
           </div>
         </div>
       </div>
+
+      <!-- NGP Agent Quality Control & Regenerate Tools -->
+      <div class="panel panel-default" style="border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.04); border-top: 3px solid #f47712;">
+        <div class="panel-heading" style="font-weight: 700;">
+          <i class="fa fa-shield fa-fw text-warning"></i> Quality Control &amp; Regenerate NGP Agent
+        </div>
+        <div class="panel-body">
+          @php
+            $qcStatus = $article->quality_status ?? 'BELUM DIAUDIT';
+            $qcBadgeClass = match($qcStatus) {
+                'PASSED' => 'label-success',
+                'NEEDS_HUMAN_REVIEW' => 'label-info',
+                'NEEDS_REVISION' => 'label-warning',
+                'FAILED' => 'label-danger',
+                default => 'label-default',
+            };
+            $qcChecks = $article->quality_report['checks'] ?? [];
+          @endphp
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+            <span class="label {{ $qcBadgeClass }}" style="font-size:11px; padding:4px 8px;">QC: {{ $qcStatus }}</span>
+            <span style="font-size:12px; font-weight:700; color:#0f172a;">
+              Skor Internal: {{ $article->seo_quality_score ?? '-' }}/100
+            </span>
+          </div>
+          <p class="text-muted" style="font-size:11px; margin-bottom:10px;">
+            Jumlah kata: <strong>{{ $article->word_count ?? str_word_count(strip_tags($article->content)) }}</strong> • Intent: <strong>{{ strtoupper($article->search_intent ?? '-') }}</strong><br>
+            <em>Catatan: Skor kualitas ini adalah evaluasi internal NGP Agent, bukan skor resmi Google.</em>
+          </p>
+
+          @if(!empty($qcChecks))
+            <ul style="list-style:none; padding:0; margin:0 0 12px; font-size:11.5px; max-height:170px; overflow-y:auto;">
+              @foreach($qcChecks as $chk)
+                <li style="margin-bottom:5px; color: {{ !empty($chk['passed']) ? '#15803d' : '#b91c1c' }};">
+                  <i class="fa {{ !empty($chk['passed']) ? 'fa-check-circle' : 'fa-exclamation-triangle' }}"></i>
+                  <strong>{{ $chk['label'] ?? '' }}</strong>: {{ $chk['message'] ?? '' }}
+                </li>
+              @endforeach
+            </ul>
+          @endif
+
+          @if(!empty($article->references) && is_array($article->references))
+            <div style="margin-bottom:12px; padding-top:8px; border-top:1px solid #e2e8f0;">
+              <strong style="font-size:12px; display:block; margin-bottom:4px;">Referensi Sumber:</strong>
+              <ul style="padding-left:16px; margin:0; font-size:11.5px;">
+                @foreach($article->references as $ref)
+                  <li><a href="{{ $ref['url'] ?? '#' }}" target="_blank" rel="noopener">{{ $ref['source'] ?? 'Sumber' }} — {{ $ref['title'] ?? '' }}</a></li>
+                @endforeach
+              </ul>
+            </div>
+          @endif
+
+          <div style="padding-top:10px; border-top:1px solid #e2e8f0; display:grid; gap:6px;">
+            <button type="button" class="btn btn-xs btn-default btn-block" onclick="submitRegenerateComponent('content')">
+              <i class="fa fa-refresh fa-fw"></i> Regenerate Konten (2.500+ Kata)
+            </button>
+            <button type="button" class="btn btn-xs btn-info btn-block" onclick="submitRegenerateComponent('metadata')">
+              <i class="fa fa-tags fa-fw"></i> Regenerate Metadata SEO/GEO &amp; FAQ
+            </button>
+            <button type="button" class="btn btn-xs btn-warning btn-block" onclick="submitRegenerateComponent('image')">
+              <i class="fa fa-image fa-fw"></i> Regenerate Gambar + Logo NGP
+            </button>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 </form>
+
+<!-- Standalone Hidden Form for Regenerate Actions (no nested forms) -->
+<form id="regenerateComponentForm" action="{{ route('admin.articles.regenerate', $article->id) }}" method="POST" style="display:none;">
+  @csrf
+  <input type="hidden" name="component" id="regenerateComponentInput" value="">
+</form>
+<script>
+  function submitRegenerateComponent(comp) {
+    var labels = { content: 'Konten Artikel', metadata: 'Metadata SEO/GEO & FAQ', image: 'Featured Image + Logo NGP' };
+    if (!confirm('Generate ulang ' + (labels[comp] || comp) + ' untuk artikel ini? Status terbit tidak akan berubah.')) return;
+    document.getElementById('regenerateComponentInput').value = comp;
+    document.getElementById('regenerateComponentForm').submit();
+  }
+</script>
 @endsection
 
 @section('scripts')

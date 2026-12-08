@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Jobs\RunNgpAgentJob;
 use App\Services\NgpAgent\NgpAgentManager;
 use Illuminate\Console\Command;
 
@@ -12,13 +13,15 @@ class RunNgpAgentCommand extends Command
      */
     protected $signature = 'ngp:run-agent 
                             {--topic= : Topik kustom yang ingin ditulis} 
-                            {--mode= : Mode penerbitan (draft atau published)} 
+                            {--mode=draft : Mode penerbitan (Draft-Only Policy: selalu disimpan sebagai Draft)} 
+                            {--queue : Jalankan melalui Laravel Queue Job dengan mekanisme retry}
+                            {--source=manual_cli : Sumber pemicu eksekusi (scheduler, manual_cli, retry)}
                             {--dry-run : Uji coba penulisan tanpa menyimpan ke database}';
 
     /**
      * The console command description.
      */
-    protected $description = 'Jalankan NGP AI Agent untuk memproduksi artikel bisnis SEO/GEO 2.500+ kata lengkap dengan visual';
+    protected $description = 'Jalankan NGP AI Agent untuk memproduksi artikel SEO/GEO 2.500+ kata + logo resmi (Draft-Only)';
 
     /**
      * Execute the console command.
@@ -29,20 +32,28 @@ class RunNgpAgentCommand extends Command
         $this->info('🤖 Memulai Siklus NGP Agent (Autonomous Marketing Team)');
         $this->info('====================================================');
 
-        $customTopic = $this->option('topic');
-        $mode = $this->option('mode') ?: config('ngp_agent.publish_mode', 'draft');
+        $customTopic = $this->option('topic') ?: null;
         $isDryRun = (bool) $this->option('dry-run');
+        $useQueue = (bool) $this->option('queue');
+        $source = (string) ($this->option('source') ?: 'manual_cli');
 
-        $this->line('• Mode Penerbitan : <fg=yellow>'.strtoupper($mode).($mode === 'draft' ? ' (Opsi A: Review Mode)' : '').'</>');
-        $this->line('• Dry Run         : '.($isDryRun ? '<fg=cyan>YA</>' : '<fg=green>TIDAK</>'));
+        if ($useQueue && ! $isDryRun) {
+            RunNgpAgentJob::dispatch($customTopic, $source);
+            $this->info('✅ Job RunNgpAgentJob berhasil dikirim ke antrean (Queue) dengan Draft-Only Policy.');
+
+            return self::SUCCESS;
+        }
+
+        $this->line('• Kebijakan Terbit : <fg=yellow>DRAFT-ONLY (Wajib Review Admin)</>');
+        $this->line('• Dry Run          : '.($isDryRun ? '<fg=cyan>YA</>' : '<fg=green>TIDAK</>'));
         if ($customTopic) {
-            $this->line('• Topik Kustom    : <fg=magenta>'.$customTopic.'</>');
+            $this->line('• Topik Kustom     : <fg=magenta>'.$customTopic.'</>');
         }
 
         $this->newLine();
-        $this->info('⏳ Sedang memproses (Strategist -> Writer -> Art Director -> SEO Auditor -> Publisher)...');
+        $this->info('⏳ Memproses (KB -> Keyword -> Writer 2500+ -> SEO/GEO -> Image+Logo -> 10-Stage QC -> Draft)...');
 
-        $result = $agentManager->produceArticle($customTopic, $mode, $isDryRun);
+        $result = $agentManager->produceArticle($customTopic, 'draft', $isDryRun, $source);
 
         if (! $result['success']) {
             $this->error('❌ Gagal: '.$result['message']);
@@ -57,9 +68,10 @@ class RunNgpAgentCommand extends Command
 
         if ($isDryRun) {
             $this->line('• Judul           : <fg=green>'.$result['topic']['title'].'</>');
-            $this->line('• Target Keyword  : <fg=yellow>'.$result['topic']['focus_keyword'].'</>');
+            $this->line('• Target Keyword  : <fg=yellow>'.$result['meta']['focus_keyword'].'</>');
             $this->line('• Target Wilayah  : '.$result['topic']['geo_target']);
-            $this->line('• Estimasi Kata   : <fg=cyan>'.$result['word_count'].' kata</>');
+            $this->line('• Jumlah Kata     : <fg=cyan>'.$result['word_count'].' kata</>');
+            $this->line('• QC Status       : <fg=green>'.($result['qc']['status'] ?? 'N/A').' (Skor Internal: '.($result['qc']['internal_score'] ?? 0).'/100)</>');
             $this->line('• File Gambar     : '.$result['image']['path']);
             $this->newLine();
             $this->line('Cuplikan Awal Konten:');
@@ -72,10 +84,11 @@ class RunNgpAgentCommand extends Command
             $this->line('• Kategori        : '.$article->category);
             $this->line('• Target GEO      : '.$article->geo_target);
             $this->line('• Jumlah Kata     : <fg=cyan>'.$result['word_count'].' kata</>');
-            $this->line('• Status DB       : <fg=yellow>'.$result['status'].'</>');
+            $this->line('• Status DB       : <fg=yellow>DRAFT (Menunggu Persetujuan Admin)</>');
+            $this->line('• QC Internal     : <fg=green>'.$article->quality_status.' ('.$article->seo_quality_score.'/100)</>');
             $this->line('• Path Gambar     : '.$article->image);
             $this->newLine();
-            $this->info('👉 Artikel dapat ditinjau dan diedit oleh Admin di: '.url('/admin/articles/'.$article->id.'/edit'));
+            $this->info('👉 Artikel dapat ditinjau dan disetujui Admin di: '.url('/admin/articles/'.$article->id.'/edit'));
         }
 
         $this->newLine();

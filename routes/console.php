@@ -1,5 +1,6 @@
 <?php
 
+use App\Services\NgpAgent\NgpAgentConfig;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Schedule;
@@ -10,15 +11,26 @@ Artisan::command('inspire', function () {
 
 /*
 |--------------------------------------------------------------------------
-| NGP Agent Daily Production Schedule
+| NGP Agent Daily Production Schedule (Timezone: Asia/Jakarta)
 |--------------------------------------------------------------------------
 |
-| Menjalankan NGP Agent setiap hari pada pukul 06:00 pagi untuk menghasilkan
-| 1 artikel bisnis baru berkualitas tinggi (>2.500 kata) lengkap dengan visual,
-| SEO & GEO metadata, dan disimpan dalam status DRAFT untuk ditinjau pemilik.
+| Menjalankan NGP Agent secara otomatis 1x setiap hari berdasarkan jadwal
+| yang dikonfigurasi di Backoffice (default 06:00 WIB / Asia/Jakarta).
+| DRAFT-ONLY POLICY: Seluruh artikel tersimpan sebagai Draft untuk Admin.
 |
 */
-Schedule::command('ngp:run-agent --mode=draft')
-    ->dailyAt('06:00')
-    ->withoutOverlapping()
+$ngpDailyTime = '06:00';
+$ngpTimezone = 'Asia/Jakarta';
+try {
+    $ngpCfg = app(NgpAgentConfig::class);
+    $ngpDailyTime = $ngpCfg->dailyTime();
+    $ngpTimezone = $ngpCfg->timezone();
+} catch (\Throwable $e) {
+    // Fallback aman sebelum tabel site_settings tersedia
+}
+
+Schedule::command('ngp:run-agent --mode=draft --source=scheduler')
+    ->dailyAt($ngpDailyTime)
+    ->timezone($ngpTimezone)
+    ->withoutOverlapping(30)
     ->appendOutputTo(storage_path('logs/ngp-agent.log'));

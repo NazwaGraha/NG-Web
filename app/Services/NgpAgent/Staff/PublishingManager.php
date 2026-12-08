@@ -8,17 +8,19 @@ use Illuminate\Support\Str;
 class PublishingManager
 {
     /**
-     * Simpan artikel ke database sesuai Opsi A (Mode Draft / Review oleh Admin).
+     * Simpan artikel ke database dengan ATURAN WAJIB DRAFT-ONLY POLICY.
+     * NGP Agent DILARANG KERAS melakukan auto-publish; seluruh publikasi wajib disetujui Admin.
      */
     public function saveArticle(
         array $topicData,
         string $contentHtml,
         array $imageData,
         array $metaData,
-        ?string $overrideMode = null
+        ?string $overrideMode = null,
+        ?array $qcReport = null
     ): Article {
-        $mode = $overrideMode ?: config('ngp_agent.publish_mode', 'draft');
-        $isPublished = ($mode === 'published');
+        // STRICT DRAFT-ONLY POLICY: Selalu false, tanpa pengecualian!
+        $isPublished = false;
 
         // Buat slug unik
         $baseSlug = Str::slug($topicData['title']);
@@ -28,9 +30,8 @@ class PublishingManager
             $slug = $baseSlug.'-'.(++$counter);
         }
 
-        $author = config('ngp_agent.content.author_default', 'Tim Ahli IT Nazwa Graha Pratama');
+        $author = config('ngp_agent.content.author_default', 'Tim Ahli IT PT. Nazwa Graha Pratama');
 
-        // Simpan ke database menggunakan Eloquent standar Laravel
         return Article::create([
             'title' => $topicData['title'],
             'slug' => $slug,
@@ -38,6 +39,8 @@ class PublishingManager
             'focus_keyword' => $metaData['focus_keyword'] ?? $topicData['focus_keyword'],
             'secondary_keywords' => $metaData['secondary_keywords'],
             'lsi_keywords' => $metaData['lsi_keywords'],
+            'semantic_entities' => $metaData['semantic_entities'] ?? $metaData['lsi_keywords'],
+            'search_intent' => $metaData['search_intent'] ?? ($topicData['search_intent'] ?? 'commercial'),
             'geo_target' => $topicData['geo_target'],
             'category' => $topicData['category'],
             'excerpt' => $metaData['excerpt'],
@@ -45,11 +48,21 @@ class PublishingManager
             'ai_summary' => $metaData['ai_summary'],
             'content' => $contentHtml,
             'faqs' => $metaData['faqs'],
+            'references' => $metaData['references'] ?? null,
+            'internal_link_recommendations' => $metaData['internal_link_recommendations'] ?? null,
+            'external_link_recommendations' => $metaData['external_link_recommendations'] ?? null,
             'image' => $imageData['path'],
             'image_alt' => $imageData['alt'],
+            'image_title' => $imageData['image_title'] ?? ($metaData['image_title'] ?? $topicData['title']),
             'author' => $author,
             'reading_time' => $metaData['reading_time'],
-            'published_at' => now(),
+            'word_count' => $metaData['word_count'] ?? str_word_count(strip_tags($contentHtml)),
+            'seo_quality_score' => $qcReport['internal_score'] ?? null,
+            'geo_quality_assessment' => $metaData['geo_quality_assessment'] ?? null,
+            'quality_status' => $qcReport['status'] ?? QualityControlAuditor::STATUS_NEEDS_HUMAN_REVIEW,
+            'quality_report' => $qcReport,
+            'generated_by_agent' => true,
+            'published_at' => null,
             'is_published' => $isPublished,
         ]);
     }

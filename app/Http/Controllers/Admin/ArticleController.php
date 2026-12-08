@@ -51,19 +51,50 @@ class ArticleController extends Controller
     }
 
     /**
-     * Otomatis buat artikel baru menggunakan tim NGP Agent (Mode Draft / Opsi A).
+     * Otomatis buat artikel baru menggunakan tim NGP Agent (Strict Draft-Only Policy).
      */
     public function generateWithAgent(Request $request, NgpAgentManager $agentManager)
     {
         $customTopic = trim((string) $request->input('topic', '')) ?: null;
-        $result = $agentManager->produceArticle($customTopic);
+        $result = $agentManager->produceArticle($customTopic, 'draft', false, 'manual_web');
 
         if ($result['success']) {
             return redirect()->route('admin.articles.edit', $result['article']->id)
-                ->with('success', 'Berhasil! NGP Agent telah menyusun artikel baru ('.$result['word_count'].' kata) berstatus DRAFT. Silakan tinjau dan klik Terbitkan bila sudah siap.');
+                ->with('success', $result['message']);
         }
 
         return back()->with('error', $result['message']);
+    }
+
+    /**
+     * Generate ulang komponen spesifik artikel (content, metadata, atau image) tanpa mengubah status terbit.
+     */
+    public function regenerateComponent(Request $request, Article $article, NgpAgentManager $agentManager)
+    {
+        $validated = $request->validate([
+            'component' => ['required', 'string', 'in:content,metadata,image'],
+        ]);
+
+        $component = $validated['component'];
+
+        if ($component === 'content') {
+            $updated = $agentManager->regenerateArticleContent($article);
+
+            return redirect()->route('admin.articles.edit', $article->id)
+                ->with('success', 'Konten artikel berhasil di-generate ulang ('.$updated->word_count.' kata, QC: '.$updated->quality_status.').');
+        }
+
+        if ($component === 'metadata') {
+            $updated = $agentManager->regenerateArticleMetadata($article);
+
+            return redirect()->route('admin.articles.edit', $article->id)
+                ->with('success', 'Metadata SEO, GEO Direct Answer, & FAQ berhasil di-generate ulang (QC: '.$updated->quality_status.').');
+        }
+
+        $updated = $agentManager->regenerateArticleImage($article);
+
+        return redirect()->route('admin.articles.edit', $article->id)
+            ->with('success', 'Featured Image storytelling dengan logo resmi PT. Nazwa Graha Pratama berhasil di-generate ulang (QC: '.$updated->quality_status.').');
     }
 
     /**

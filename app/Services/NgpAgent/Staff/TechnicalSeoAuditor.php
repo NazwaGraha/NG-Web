@@ -2,6 +2,7 @@
 
 namespace App\Services\NgpAgent\Staff;
 
+use App\Models\Article;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
@@ -83,18 +84,121 @@ class TechnicalSeoAuditor
         // 9. Estimasi Waktu Baca (Rata-rata 200 kata/menit)
         $readingTime = max(5, (int) ceil($wordCount / 200));
 
+        // 10. Output Terstruktur Tambahan (Search Intent, Semantic Entities, References, Internal/External Links, GEO Assessment)
+        $searchIntent = $topicData['search_intent'] ?? 'commercial';
+        $semanticEntities = ! empty($aiMeta['semantic_entities'])
+            ? $this->normalizeKeywordList($aiMeta['semantic_entities'], 10)
+            : $lsiKeywords;
+        $references = $this->buildVerifiedReferences($topicData['category'] ?? 'WEBSITE');
+        $internalLinks = $this->buildInternalLinkRecommendations($topicData['category'] ?? 'WEBSITE', $title);
+        $externalLinks = array_map(fn ($r) => [
+            'title' => $r['title'],
+            'url' => $r['url'],
+            'anchor' => $r['source'],
+        ], $references);
+        $imageTitle = Str::limit('Ilustrasi '.$title.' - PT. Nazwa Graha Pratama', 180, '');
+
+        $geoAssessment = [
+            'has_direct_answer' => mb_strlen($aiSummary) >= 80,
+            'has_semantic_entities' => ! empty($semanticEntities),
+            'faq_count' => count($faqs),
+            'has_credible_references' => count($references) >= 2,
+            'readiness' => (mb_strlen($aiSummary) >= 80 && count($faqs) >= 3 && ! empty($semanticEntities)) ? 'READY' : 'NEEDS_IMPROVEMENT',
+            'note' => 'Penilaian kesiapan struktur GEO internal; keputusan kutipan di Google AI Overviews/SearchGPT sepenuhnya dikendalikan masing-masing platform.',
+        ];
+
         return [
             'focus_keyword' => $finalFocus,
+            'search_intent' => $searchIntent,
             'meta_title' => $metaTitle,
             'meta_description' => $metaDescription,
             'excerpt' => $excerpt,
             'ai_summary' => $aiSummary,
             'secondary_keywords' => $secondaryKeywords,
             'lsi_keywords' => $lsiKeywords,
+            'semantic_entities' => $semanticEntities,
             'faqs' => $faqs,
+            'references' => $references,
+            'internal_link_recommendations' => $internalLinks,
+            'external_link_recommendations' => $externalLinks,
+            'image_title' => $imageTitle,
+            'geo_quality_assessment' => $geoAssessment,
             'reading_time' => $readingTime.' Menit Baca',
             'word_count' => $wordCount,
         ];
+    }
+
+    /**
+     * Daftar sumber referensi resmi & kredibel per kategori (tanpa sumber fiktif).
+     */
+    protected function buildVerifiedReferences(string $category): array
+    {
+        return match ($category) {
+            'SEO & DIGITAL' => [
+                ['source' => 'Google Search Central', 'title' => 'Creating Helpful, Reliable, People-First Content', 'url' => 'https://developers.google.com/search/docs/fundamentals/creating-helpful-content'],
+                ['source' => 'Schema.org', 'title' => 'Structured Data Documentation (BlogPosting, FAQPage, LocalBusiness)', 'url' => 'https://schema.org/'],
+                ['source' => 'Google Search Central', 'title' => 'Intro to How Structured Data Markup Works', 'url' => 'https://developers.google.com/search/docs/appearance/structured-data/intro-structured-data'],
+            ],
+            'INFRASTRUKTUR IT' => [
+                ['source' => 'IEEE Standards Association', 'title' => 'IEEE 802.3 Ethernet Standards', 'url' => 'https://standards.ieee.org/'],
+                ['source' => 'MikroTik Documentation', 'title' => 'RouterOS Bandwidth Management & VLAN Guide', 'url' => 'https://help.mikrotik.com/'],
+                ['source' => 'NIST CSRC', 'title' => 'Network Security & Infrastructure Guidelines', 'url' => 'https://csrc.nist.gov/'],
+            ],
+            'HARDWARE PC' => [
+                ['source' => 'SNIA', 'title' => 'RAID Storage & Data Redundancy Reference', 'url' => 'https://www.snia.org/'],
+                ['source' => 'NIST CSRC', 'title' => 'Hardware Asset Protection & Availability Guidelines', 'url' => 'https://csrc.nist.gov/'],
+                ['source' => 'CISA', 'title' => 'Data Backup & Hardware Resilience Best Practices', 'url' => 'https://www.cisa.gov/stopransomware'],
+            ],
+            'KONSULTAN IT' => [
+                ['source' => 'CISA', 'title' => 'StopRansomware Guide & 3-2-1 Backup Strategy', 'url' => 'https://www.cisa.gov/stopransomware'],
+                ['source' => 'NIST', 'title' => 'NIST Cybersecurity Framework', 'url' => 'https://www.nist.gov/cyberframework'],
+                ['source' => 'BSSN', 'title' => 'Pedoman Umum Keamanan Siber Nasional', 'url' => 'https://www.bssn.go.id/'],
+            ],
+            default => [
+                ['source' => 'Google Search Central', 'title' => 'Understanding Core Web Vitals and Google Search Results', 'url' => 'https://developers.google.com/search/docs/appearance/core-web-vitals'],
+                ['source' => 'W3C', 'title' => 'Web Standards & Accessibility Guidelines', 'url' => 'https://www.w3.org/'],
+                ['source' => 'Laravel Official Docs', 'title' => 'Laravel Security Best Practices', 'url' => 'https://laravel.com/docs'],
+            ],
+        };
+    }
+
+    /**
+     * Rekomendasi internal linking ke halaman layanan resmi & artikel terkait di database.
+     */
+    protected function buildInternalLinkRecommendations(string $category, string $currentTitle): array
+    {
+        $serviceMap = [
+            'WEBSITE' => ['url' => '/jasa-pembuatan-website-murah', 'anchor' => 'Jasa Pembuatan Website Murah PT. Nazwa Graha Pratama'],
+            'SEO & DIGITAL' => ['url' => '/jasa-seo-murah', 'anchor' => 'Jasa SEO Murah & Optimasi Pencarian NazwaGraha'],
+            'INFRASTRUKTUR IT' => ['url' => '/instalasi-jaringan-lan', 'anchor' => 'Jasa Instalasi Jaringan LAN & Wi-Fi Kantor'],
+            'HARDWARE PC' => ['url' => '/pengadaan-komputer', 'anchor' => 'Pengadaan Komputer Kantor & Hardware IT Resmi'],
+            'KONSULTAN IT' => ['url' => '/konsultan-it-maintenance', 'anchor' => 'Layanan Konsultan IT & Maintenance Kantor'],
+        ];
+
+        $links = [
+            $serviceMap[$category] ?? $serviceMap['WEBSITE'],
+            ['url' => '/contact-us', 'anchor' => 'Hubungi Tim Konsultan PT. Nazwa Graha Pratama'],
+        ];
+
+        try {
+            $related = Article::published()
+                ->where('title', '!=', $currentTitle)
+                ->where('category', $category)
+                ->latest('published_at')
+                ->take(3)
+                ->get(['title', 'slug']);
+
+            foreach ($related as $rel) {
+                $links[] = [
+                    'url' => '/'.$rel->slug,
+                    'anchor' => $rel->title,
+                ];
+            }
+        } catch (\Throwable $e) {
+            // Skip jika tabel belum siap
+        }
+
+        return $links;
     }
 
     /**
@@ -282,6 +386,11 @@ PROMPT;
             ' Konsultasi gratis via WA 0812-9850-6111.',
             ' Solusi bergaransi resmi di '.$shortGeo.'.',
             ' Cek rincian lengkapnya di sini.',
+            ' Konsultasi gratis!',
+            ' Cek sekarang!',
+            ' Info lengkap.',
+            ' Hubungi NGP.',
+            ' Mulai kini.',
         ];
 
         $result = rtrim($clean, '. ').'.';
