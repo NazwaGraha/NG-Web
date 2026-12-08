@@ -1033,6 +1033,17 @@ HTML;
 <h3>E. Transparansi Komunikasi dengan Mitra Konsultan IT</h3>
 <p>Hubungan kerja sama jangka panjang dengan mitra seperti <strong>{$company}</strong> akan berjalan paling efektif apabila dibangun di atas komunikasi yang terbuka. Sampaikan secara jujur target bisnis, kendala anggaran, maupun rencana ekspansi perusahaan Anda. Dengan memahami konteks bisnis secara utuh, tim konsultan dapat menyusun rekomendasi teknis yang proporsional, hemat biaya, dan benar-benar mendukung pertumbuhan omzet serta efisiensi operasional perusahaan Anda di wilayah {$geo}.</p>
 
+<h3>F. Checklist Keputusan Akhir untuk Manajemen &amp; Pemilik Usaha</h3>
+<p>Sebelum menandatangani surat perintah kerja atau melakukan pembayaran uang muka untuk layanan <strong>{$focus}</strong>, pastikan lima hal mendasar berikut sudah terkonfirmasi secara tertulis agar pelaksanaan berjalan mulus tanpa kesalahpahaman:</p>
+<ol>
+  <li><strong>Kejelasan Hasil Akhir (Deliverables):</strong> Seluruh rincian pekerjaan, spesifikasi teknis, jumlah halaman atau titik perangkat, serta batas waktu pengerjaan tercantum rapi di dalam dokumen penawaran resmi.</li>
+  <li><strong>Transparansi Struktur Biaya &amp; Pemeliharaan Lanjutan:</strong> Tidak ada biaya tersembunyi di luar kesepakatan, dan estimasi biaya pemeliharaan atau perpanjangan tahunan sudah dijelaskan terbuka sejak awal diskusi.</li>
+  <li><strong>Kepastian Hak Kepemilikan &amp; Akses Penuh:</strong> Seluruh aset digital, dokumentasi konfigurasi, nomor seri perangkat, dan kredensial utama tercatat atas nama perusahaan Anda sebagai pemilik sah.</li>
+  <li><strong>Prosedur Dukungan Teknis &amp; Garansi Pasca Serah Terima:</strong> Tersedia saluran komunikasi resmi yang responsif apabila staf Anda memerlukan bantuan operasional atau penyesuaian minor setelah serah terima.</li>
+  <li><strong>Kesesuaian dengan Tujuan Bisnis di {$geo}:</strong> Setiap komponen yang dibeli atau dibangun benar-benar menjawab permasalahan operasional utama perusahaan dan mendukung pertumbuhan pelanggan secara nyata.</li>
+</ol>
+<p>Dengan menjadikan daftar periksa di atas sebagai standar baku perusahaan setiap kali menjalankan inisiatif teknologi, manajemen dapat mengambil keputusan secara objektif, meminimalkan risiko pemborosan anggaran, serta memastikan setiap rupiah yang dikeluarkan untuk <strong>{$focus}</strong> memberikan dampak positif jangka panjang bagi daya saing bisnis Anda.</p>
+
 <h2 id="referensi-standar-kredibel">12. Referensi &amp; Pedoman Standar Industri Terpercaya</h2>
 <p>Seluruh prinsip teknis dalam panduan <strong>{$title}</strong> ini disusun dengan mengacu pada dokumentasi resmi dan praktik terbaik industri yang dapat diverifikasi secara terbuka:</p>
 <ul>

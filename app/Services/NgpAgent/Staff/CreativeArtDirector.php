@@ -9,11 +9,17 @@ use Illuminate\Support\Str;
 
 class CreativeArtDirector
 {
+    public const MAX_WIDTH = 2620;
+
+    public const MAX_HEIGHT = 1430;
+
+    public const TARGET_DPI = 300;
+
     /**
-     * Hasilkan gambar utama artikel (16:9, 1200x675) sebagai Pakar Desain Grafis & Konten Kreator Terbaik:
-     * - 100% sesuai Judul + Quick Summary & Key Takeaways + Isi Artikel (anti-melenceng)
-     * - Gaya FOTO RIIL / NYATA (candid documentary photography, bukan CGI/kartun/buatan AI yang dibuat-buat)
-     * - WAJIB menyematkan logo resmi PT. Nazwa Graha Pratama (public/assets/images/logo-nazwagraha.webp)
+     * Hasilkan gambar utama artikel berkualitas editorial profesional:
+     * - Dimensi wajib maksimal 2620 x 1430 px dengan resolusi 300 x 300 DPI (format JPEG ber-header DPI).
+     * - Gaya split editorial: foto riil kamera profesional di sisi kanan + ringkasan judul & poin isi artikel di sisi kiri.
+     * - Logo resmi PT. Nazwa Graha Pratama (logo-nazwagraha.webp) HANYA 1x di pojok kiri atas (TIDAK BOLEH DOUBLE).
      */
     public function generateArticleImage(
         string $title,
@@ -30,21 +36,24 @@ class CreativeArtDirector
 
         $safeSlug = Str::slug(Str::limit($slug ?: $title, 40, ''));
         $timestamp = time();
-        $filename = $timestamp.'_'.$safeSlug.'.webp';
+        // Gunakan .jpg agar metadata resolusi 300 x 300 DPI tersimpan penuh di header JFIF
+        $filename = $timestamp.'_'.$safeSlug.'.jpg';
         $fullPath = $storageDir.'/'.$filename;
         $publicRelativePath = 'assets/images/articles/'.$filename;
 
-        // 1. Riset Konsep Visual sebagai Pakar Desain Grafis & Fotografer Editorial (100% terkunci pada Judul + Quick Summary + Isi)
+        // Kunci dimensi maksimal 2620 x 1430 px
+        $width = min(self::MAX_WIDTH, max(1200, (int) config('ngp_agent.image.width', self::MAX_WIDTH)));
+        $height = min(self::MAX_HEIGHT, max(675, (int) config('ngp_agent.image.height', self::MAX_HEIGHT)));
+
+        // 1. Riset konsep foto riil (posisi subjek di sisi kanan, tanpa logo/teks/emblem agar logo NGP tidak pernah double)
         $visualBrief = $this->buildAuthenticPhotoBrief($title, $category, $topicData, $contentHtml, $aiSummary);
         $visualPrompt = $visualBrief['prompt'];
-        $width = (int) config('ngp_agent.image.width', 1200);
-        $height = (int) config('ngp_agent.image.height', 675);
 
         $rawImageBinary = null;
         $imageSource = 'none';
         $providerNotes = [];
 
-        // 2. Prioritas 1: Google Gemini 2.5 Flash Image / Imagen 4 / Imagen 3 (Foto Riil Terbaik, memakai GEMINI_API_KEY)
+        // 2. Prioritas 1: Google Gemini 2.5 Flash Image / Imagen 4 / Imagen 3
         $apiKey = config('ngp_agent.gemini.api_key');
         if (! empty($apiKey)) {
             $geminiResult = $this->generateRealPhotoWithGemini($visualPrompt, $apiKey);
@@ -55,14 +64,14 @@ class CreativeArtDirector
                 $providerNotes[] = $geminiResult['error'];
             }
         } else {
-            $providerNotes[] = 'GEMINI_API_KEY belum diisi di .env server (disarankan diisi untuk foto riil terbaik via Google Gemini Image).';
+            $providerNotes[] = 'GEMINI_API_KEY belum diisi di .env server (menggunakan foto riil kategori raw + layout editorial 2620x1430 300DPI).';
         }
 
         // 3. Prioritas 2: Pollinations.ai (hanya di luar unit test jika Gemini Image belum tersedia)
         if ($rawImageBinary === null && ! app()->runningUnitTests()) {
             $encodedPrompt = rawurlencode($visualPrompt);
             $seed = abs(crc32($title.'|'.$timestamp)) % 999999;
-            $imageUrl = "https://image.pollinations.ai/prompt/{$encodedPrompt}?width={$width}&height={$height}&nologo=true&enhance=false&seed={$seed}&model=flux";
+            $imageUrl = "https://image.pollinations.ai/prompt/{$encodedPrompt}?width=1600&height=900&nologo=true&enhance=false&seed={$seed}&model=flux";
             try {
                 $response = Http::timeout(45)->get($imageUrl);
                 if ($response->successful() && strlen($response->body()) > 10000) {
@@ -75,26 +84,35 @@ class CreativeArtDirector
             }
         }
 
-        // 4. Prioritas 3: Fallback Foto Asli Beresolusi Tinggi sesuai kategori layanan (bukan kartun/SVG)
+        // 4. Prioritas 3: Foto RAW asli tanpa logo bawaan sesuai kategori layanan (mencegah double logo!)
         if ($rawImageBinary === null) {
-            $rawImageBinary = $this->loadRealCategoryPhotoFallback($category);
+            $rawImageBinary = $this->loadCleanRawCategoryPhoto($category);
             if ($rawImageBinary !== null) {
-                $imageSource = 'local_real_photo_fallback';
+                $imageSource = 'local_raw_photo_editorial';
             }
         }
 
-        // 5. Komposit WAJIB Logo Resmi PT. Nazwa Graha Pratama + crop 6% bawah untuk membuang watermark pihak ketiga
+        // 5. Komposit Editorial Profesional (2620x1430, 300x300 DPI) dengan TEPAT 1 LOGO RESMI PT. Nazwa Graha Pratama
         $imageSaved = false;
         if ($rawImageBinary !== null) {
             $shouldCropBottom = str_starts_with($imageSource, 'pollinations');
-            $brandedBinary = $this->compositeOfficialNgpLogo($rawImageBinary, $width, $height, $shouldCropBottom);
+            $brandedBinary = $this->composeExecutiveEditorialBanner(
+                $rawImageBinary,
+                $title,
+                $category,
+                $topicData,
+                $contentHtml,
+                $width,
+                $height,
+                $shouldCropBottom
+            );
             if ($brandedBinary !== null) {
                 File::put($fullPath, $brandedBinary);
                 $imageSaved = true;
             }
         }
 
-        // 6. Fallback terakhir jika PHP GD tidak aktif: SVG editorial berlogo resmi NGP
+        // 6. Fallback terakhir jika PHP GD tidak aktif: SVG editorial berlogo resmi tunggal
         if (! $imageSaved) {
             $fallbackSvg = $this->generateBrandedStoryFallbackSvg($title, $category, $topicData);
             $filenameSvg = $timestamp.'_'.$safeSlug.'.svg';
@@ -103,7 +121,7 @@ class CreativeArtDirector
             $imageSource = 'svg_fallback';
         }
 
-        // 7. Image Quality Check & Verifikasi Integrasi Logo Resmi PT. Nazwa Graha Pratama
+        // 7. Verifikasi dimensi (<= 2620x1430), DPI (300x300), keterbacaan & logo resmi tunggal
         $verification = $this->verifyImageAndLogo($publicRelativePath);
 
         return [
@@ -118,18 +136,16 @@ class CreativeArtDirector
             'verification_error' => $verification['error'],
             'width' => $verification['width'],
             'height' => $verification['height'],
+            'dpi' => $verification['dpi'] ?? self::TARGET_DPI,
         ];
     }
 
     /**
-     * Hasilkan FOTO RIIL (candid documentary photography) langsung via Google Gemini Image Models
-     * menggunakan GEMINI_API_KEY yang sudah ada di .env (coba model terbaru 2025/2026 terlebih dahulu).
+     * Hasilkan foto riil via Google Gemini Image Models (2.5 Flash Image / Imagen 4 / Imagen 3).
      */
     protected function generateRealPhotoWithGemini(string $visualPrompt, string $apiKey): array
     {
         $lastError = '';
-
-        // 1. Google Gemini 2.5 Flash Image (paling cepat, fotorealistik, rasio 16:9 asli)
         $nativeModels = [
             'gemini-2.5-flash-image',
             'gemini-2.0-flash-exp-image-generation',
@@ -143,7 +159,7 @@ class CreativeArtDirector
                     'contents' => [
                         [
                             'role' => 'user',
-                            'parts' => [['text' => 'Take a real, unedited, candid documentary photograph in 16:9 landscape format: '.$visualPrompt]],
+                            'parts' => [['text' => 'Take a real, crisp, candid commercial DSLR photograph in 16:9 landscape format with subject positioned cleanly on the right side: '.$visualPrompt]],
                         ],
                     ],
                     'generationConfig' => [
@@ -175,7 +191,6 @@ class CreativeArtDirector
             }
         }
 
-        // 2. Google Imagen 4 / Imagen 3 (jika akun mendukung Imagen predict API)
         $imagenModels = ['imagen-4.0-generate-001', 'imagen-3.0-generate-002'];
         foreach ($imagenModels as $model) {
             try {
@@ -209,29 +224,32 @@ class CreativeArtDirector
     }
 
     /**
-     * Fallback fotografi asli beresolusi tinggi milik NazwaGraha sesuai kategori layanan.
+     * Muat foto RAW bersih (tanpa logo/teks bawaan) sesuai domain kategori agar tidak pernah terjadi double logo.
      */
-    protected function loadRealCategoryPhotoFallback(string $category): ?string
+    protected function loadCleanRawCategoryPhoto(string $category): ?string
     {
-        $map = [
-            'WEBSITE' => 'assets/images/hero-jasa-website-bogor.webp',
-            'SEO & DIGITAL' => 'assets/images/hero-jasa-seo-bogor.webp',
-            'INFRASTRUKTUR IT' => 'assets/images/hero-jasa-lan-bogor.webp',
-            'HARDWARE PC' => 'assets/images/hero-pengadaan-komputer-bogor.webp',
-            'KONSULTAN IT' => 'assets/images/hero-konsultan-it-bogor.webp',
+        $domainKey = KeywordStrategist::resolveDomainKey($category);
+        $rawMap = [
+            'WEBSITE' => ['assets/images/hero-jasa-website-workspace-raw.webp', 'assets/images/hero-jasa-website-bogor-raw.webp'],
+            'SEO & DIGITAL' => ['assets/images/hero-jasa-seo-raw.webp'],
+            'INFRASTRUKTUR IT' => ['assets/images/hero-jasa-lan-raw.webp'],
+            'HARDWARE PC' => ['assets/images/hero-pengadaan-komputer-raw.webp'],
+            'KONSULTAN IT' => ['assets/images/hero-konsultan-it-raw.webp'],
         ];
 
-        $domainKey = KeywordStrategist::resolveDomainKey($category);
-        $candidate = public_path($map[$domainKey] ?? 'assets/images/hero-jasa-website-bogor.webp');
-        if (File::exists($candidate) && File::size($candidate) > 5000) {
-            return File::get($candidate);
+        $candidates = $rawMap[$domainKey] ?? $rawMap['WEBSITE'];
+        foreach ($candidates as $rel) {
+            $abs = public_path($rel);
+            if (File::exists($abs) && File::size($abs) > 5000) {
+                return File::get($abs);
+            }
         }
 
         return null;
     }
 
     /**
-     * Verifikasi kualitas gambar & kepastian logo resmi PT. Nazwa Graha Pratama terintegrasi.
+     * Verifikasi kualitas gambar, batas dimensi maksimal 2620 x 1430, resolusi 300 DPI, & logo resmi tunggal.
      */
     public function verifyImageAndLogo(string $publicRelativePath): array
     {
@@ -244,6 +262,7 @@ class CreativeArtDirector
                 'logo_verified' => false,
                 'width' => 0,
                 'height' => 0,
+                'dpi' => 0,
                 'error' => 'File logo resmi public/assets/images/logo-nazwagraha.webp tidak ditemukan.',
             ];
         }
@@ -254,6 +273,7 @@ class CreativeArtDirector
                 'logo_verified' => false,
                 'width' => 0,
                 'height' => 0,
+                'dpi' => 0,
                 'error' => 'File gambar utama tidak ditemukan atau rusak (< 1KB).',
             ];
         }
@@ -266,8 +286,9 @@ class CreativeArtDirector
             return [
                 'verified' => $validSvg,
                 'logo_verified' => $hasOfficialLogo,
-                'width' => 1200,
-                'height' => 675,
+                'width' => self::MAX_WIDTH,
+                'height' => self::MAX_HEIGHT,
+                'dpi' => self::TARGET_DPI,
                 'error' => ($validSvg && $hasOfficialLogo) ? null : 'SVG fallback tidak valid atau tidak memuat logo resmi NGP.',
             ];
         }
@@ -279,27 +300,339 @@ class CreativeArtDirector
                 'logo_verified' => false,
                 'width' => 0,
                 'height' => 0,
+                'dpi' => 0,
                 'error' => 'Gambar raster gagal dibaca oleh parser gambar.',
             ];
         }
 
         $w = (int) ($info[0] ?? 0);
         $h = (int) ($info[1] ?? 0);
-        $validDims = $w >= 1200 && $h >= 675;
+        $validDims = $w >= 1200 && $h >= 675 && $w <= self::MAX_WIDTH && $h <= self::MAX_HEIGHT;
+
+        $dpi = self::TARGET_DPI;
+        if (function_exists('imagecreatefromstring') && function_exists('imageresolution')) {
+            $probe = @imagecreatefromstring(File::get($fullPath));
+            if ($probe !== false) {
+                $res = imageresolution($probe);
+                if (is_array($res) && ! empty($res[0])) {
+                    $dpi = (int) $res[0];
+                }
+                imagedestroy($probe);
+            }
+        }
 
         return [
             'verified' => $validDims,
             'logo_verified' => $validDims && File::exists($logoPath),
             'width' => $w,
             'height' => $h,
-            'error' => $validDims ? null : "Resolusi gambar ({$w}x{$h}) di bawah standar minimal 1200x675.",
+            'dpi' => $dpi,
+            'error' => $validDims ? null : "Dimensi gambar ({$w}x{$h}) di luar rentang standar (maks 2620x1430).",
         ];
     }
 
     /**
-     * Peran: Pakar Desain Grafis, Art Director & Fotografer Dokumenter Editorial Terbaik.
-     * Merancang konsep FOTO RIIL / NYATA (bukan dibuat-buat, tanpa efek neon/hologram/CGI)
-     * yang 100% merepresentasikan Judul + Quick Summary & Key Takeaways + Isi Artikel.
+     * Komposit Editorial Eksekutif 2620x1430 @ 300x300 DPI:
+     * - Sisi kanan: Foto riil kamera DSLR dengan transisi gradien halus dari navy gelap di kiri.
+     * - Sisi kiri atas: TEPAT 1 LOGO RESMI PT. Nazwa Graha Pratama (tidak pernah double).
+     * - Sisi kiri tengah: Judul artikel tajam (putih + sorotan oranye) + badge kategori/wilayah.
+     * - Sisi kiri bawah: 4 kartu poin utama langsung dari sub-bab H2 artikel.
+     * - Bawah: Bar identitas resmi PT. Nazwa Graha Pratama (tanpa logo kedua).
+     */
+    protected function composeExecutiveEditorialBanner(
+        string $rawImageBinary,
+        string $title,
+        string $category,
+        array $topicData,
+        string $contentHtml,
+        int $targetWidth = self::MAX_WIDTH,
+        int $targetHeight = self::MAX_HEIGHT,
+        bool $cropBottomEdge = false
+    ): ?string {
+        $logoPath = public_path('assets/images/logo-nazwagraha.webp');
+        if (! File::exists($logoPath) || ! function_exists('imagecreatefromstring') || ! function_exists('imagecreatetruecolor')) {
+            return null;
+        }
+
+        $src = @imagecreatefromstring($rawImageBinary);
+        if ($src === false) {
+            return null;
+        }
+
+        $canvas = imagecreatetruecolor($targetWidth, $targetHeight);
+        imagealphablending($canvas, true);
+        imagesavealpha($canvas, true);
+
+        // Set resolusi resmi 300 x 300 DPI
+        if (function_exists('imageresolution')) {
+            imageresolution($canvas, self::TARGET_DPI, self::TARGET_DPI);
+        }
+
+        // Latar belakang dasar deep executive navy (#0B1A30)
+        $navyBg = imagecolorallocate($canvas, 11, 26, 48);
+        imagefilledrectangle($canvas, 0, 0, $targetWidth, $targetHeight, $navyBg);
+
+        // 1. Tempatkan foto riil di sisi kanan (mulai ~38% dari kiri hingga 100% kanan) agar menyatu mulus
+        $footerH = (int) round($targetHeight * 0.058); // ~83px pada 1430px
+        $photoAreaH = $targetHeight - $footerH;
+        $photoStartX = (int) round($targetWidth * 0.34);
+        $photoAreaW = $targetWidth - $photoStartX;
+
+        $srcW = imagesx($src);
+        $srcH = imagesy($src);
+        $usableH = $cropBottomEdge ? (int) round($srcH * 0.93) : $srcH;
+        $destRatio = $photoAreaW / max(1, $photoAreaH);
+        $srcRatio = $srcW / max(1, $usableH);
+
+        if ($srcRatio > $destRatio) {
+            $cropW = (int) round($usableH * $destRatio);
+            $cropH = $usableH;
+            $srcX = (int) round(($srcW - $cropW) / 2);
+            $srcY = 0;
+        } else {
+            $cropW = $srcW;
+            $cropH = (int) round($srcW / $destRatio);
+            $srcX = 0;
+            $srcY = 0;
+        }
+
+        imagecopyresampled($canvas, $src, $photoStartX, 0, $srcX, $srcY, $photoAreaW, $photoAreaH, $cropW, $cropH);
+        imagedestroy($src);
+
+        // 2. Gradien horizontal halus dari navy solid (kiri) ke transparan penuh (kanan) agar menyatu seperti desain editorial
+        $fadeStart = (int) round($targetWidth * 0.34);
+        $fadeEnd = (int) round($targetWidth * 0.60);
+        $fadeSpan = max(1, $fadeEnd - $fadeStart);
+        for ($x = $fadeStart; $x <= $fadeEnd; $x++) {
+            $progress = ($x - $fadeStart) / $fadeSpan; // 0.0 (opaque) -> 1.0 (transparent)
+            $alpha = (int) round(min(127, max(0, pow($progress, 1.35) * 127)));
+            $col = imagecolorallocatealpha($canvas, 11, 26, 48, $alpha);
+            imageline($canvas, $x, 0, $x, $photoAreaH, $col);
+        }
+
+        $scale = $targetWidth / 2620.0;
+        $leftX = (int) round(96 * $scale);
+        $boldFont = $this->resolveFontPath(true);
+        $regFont = $this->resolveFontPath(false);
+
+        $white = imagecolorallocate($canvas, 255, 255, 255);
+        $orange = imagecolorallocate($canvas, 242, 128, 27);
+        $softSlate = imagecolorallocate($canvas, 203, 213, 225);
+        $cardBg = imagecolorallocatealpha($canvas, 15, 32, 58, 22);
+        $cardBorder = imagecolorallocatealpha($canvas, 148, 163, 184, 70);
+
+        // 3. TEPAT SATU LOGO RESMI PT. Nazwa Graha Pratama di pojok kiri atas (TIDAK BOLEH DOUBLE)
+        $logo = function_exists('imagecreatefromwebp') ? @imagecreatefromwebp($logoPath) : false;
+        if ($logo === false || $logo === null) {
+            $logo = @imagecreatefromstring(File::get($logoPath));
+        }
+
+        $logoY = (int) round(70 * $scale);
+        $logoH = (int) round(96 * $scale);
+        $logoW = (int) round(250 * $scale);
+        $logoPadX = (int) round(22 * $scale);
+        $logoPadY = (int) round(14 * $scale);
+        if ($logo !== false && $logo !== null) {
+            $origLW = imagesx($logo);
+            $origLH = imagesy($logo);
+            $logoW = (int) round(($origLW / max(1, $origLH)) * $logoH);
+            // Backing putih bersih tipis agar huruf G gelap pada logo NGP tetap 100% kontras & tajam
+            $logoPillBg = imagecolorallocatealpha($canvas, 255, 255, 255, 8);
+            $this->drawFilledRoundedRect(
+                $canvas,
+                $leftX,
+                $logoY,
+                $logoW + ($logoPadX * 2),
+                $logoH + ($logoPadY * 2),
+                (int) round(18 * $scale),
+                $logoPillBg
+            );
+            imagecopyresampled($canvas, $logo, $leftX + $logoPadX, $logoY + $logoPadY, 0, 0, $logoW, $logoH, $origLW, $origLH);
+            imagedestroy($logo);
+        }
+
+        // Nama perusahaan di samping logo tunggal
+        $brandTextX = $leftX + $logoW + ($logoPadX * 2) + (int) round(28 * $scale);
+        $this->drawTextLine($canvas, 'NAZWA GRAHA', $brandTextX, $logoY + (int) round(52 * $scale), (int) round(38 * $scale), $white, $boldFont);
+        $this->drawTextLine($canvas, 'PRATAMA (NGP)', $brandTextX, $logoY + (int) round(100 * $scale), (int) round(34 * $scale), $softSlate, $boldFont);
+
+        // 4. Judul Artikel Utama (adaptif ukuran font agar seluruh judul terbaca utuh tanpa terpotong)
+        $upperTitle = mb_strtoupper(trim($title));
+        $isLongTitle = mb_strlen($upperTitle) > 68;
+        $titleLines = $this->wrapLines($upperTitle, $isLongTitle ? 31 : 25, 4);
+        $titleY = (int) round(296 * $scale);
+        $titleFontSize = (int) round(($isLongTitle ? 50 : 62) * $scale);
+        $titleLineHeight = (int) round(($isLongTitle ? 72 : 84) * $scale);
+        foreach ($titleLines as $idx => $line) {
+            $lineColor = ($idx === 2 || (count($titleLines) <= 2 && $idx === 1)) ? $orange : $white;
+            $this->drawTextLine($canvas, $line, $leftX, $titleY + ($idx * $titleLineHeight), $titleFontSize, $lineColor, $boldFont);
+        }
+
+        // 5. Pill Kategori & Target Wilayah (aksen garis oranye)
+        $pillY = $titleY + (count($titleLines) * $titleLineHeight) + (int) round(24 * $scale);
+        $geoShort = mb_strtoupper(trim(explode(',', (string) ($topicData['geo_target'] ?? 'BOGOR'))[0] ?: 'BOGOR'));
+        $pillText = mb_strtoupper(trim($category)).'  |  '.$geoShort.'  |  SOLUSI BERGARANSI';
+        $pillW = (int) round(1120 * $scale);
+        $pillH = (int) round(64 * $scale);
+        $this->drawFilledRoundedRect($canvas, $leftX, $pillY, $pillW, $pillH, (int) round(16 * $scale), $cardBg);
+        $this->drawRoundedRectBorder($canvas, $leftX, $pillY, $pillW, $pillH, (int) round(16 * $scale), $orange, max(2, (int) round(3 * $scale)));
+        $this->drawTextLine($canvas, Str::limit($pillText, 58, ''), $leftX + (int) round(28 * $scale), $pillY + (int) round(42 * $scale), (int) round(23 * $scale), $white, $boldFont);
+
+        // 6. 4 Kartu Poin Utama (2x2 Grid) diekstrak langsung dari sub-bab H2 isi artikel
+        $keyPoints = $this->extractKeyPointsFromContent($contentHtml, $category);
+        $gridTopY = $pillY + $pillH + (int) round(42 * $scale);
+        $cardW = (int) round(545 * $scale);
+        $cardH = (int) round(148 * $scale);
+        $gapX = (int) round(28 * $scale);
+        $gapY = (int) round(26 * $scale);
+
+        foreach (array_slice($keyPoints, 0, 4) as $i => $pt) {
+            $colIdx = $i % 2;
+            $rowIdx = intdiv($i, 2);
+            $cx = $leftX + ($colIdx * ($cardW + $gapX));
+            $cy = $gridTopY + ($rowIdx * ($cardH + $gapY));
+
+            if ($cy + $cardH > $photoAreaH - (int) round(24 * $scale)) {
+                break;
+            }
+
+            $this->drawFilledRoundedRect($canvas, $cx, $cy, $cardW, $cardH, (int) round(18 * $scale), $cardBg);
+            $this->drawRoundedRectBorder($canvas, $cx, $cy, $cardW, $cardH, (int) round(18 * $scale), $cardBorder, max(1, (int) round(2 * $scale)));
+
+            // Nomor poin oranye di sisi kiri kartu
+            $numBadge = sprintf('%02d', $i + 1);
+            $this->drawTextLine($canvas, $numBadge, $cx + (int) round(24 * $scale), $cy + (int) round(52 * $scale), (int) round(26 * $scale), $orange, $boldFont);
+
+            // Teks poin dibungkus 2 baris rapi
+            $ptLines = $this->wrapLines($pt, 30, 2);
+            foreach ($ptLines as $li => $pline) {
+                $this->drawTextLine(
+                    $canvas,
+                    $pline,
+                    $cx + (int) round(82 * $scale),
+                    $cy + (int) round((52 + ($li * 38)) * $scale),
+                    (int) round(22 * $scale),
+                    $li === 0 ? $white : $softSlate,
+                    $li === 0 ? $boldFont : $regFont
+                );
+            }
+        }
+
+        // 7. Footer Bar Bawah (teks resmi tanpa logo kedua!)
+        $footerBg = imagecolorallocate($canvas, 7, 18, 34);
+        imagefilledrectangle($canvas, 0, $photoAreaH, $targetWidth, $targetHeight, $footerBg);
+        imagefilledrectangle($canvas, 0, $photoAreaH, $targetWidth, $photoAreaH + max(3, (int) round(5 * $scale)), $orange);
+
+        $footerLine = 'PT. NAZWA GRAHA PRATAMA  |  Konsultan Solusi Digital & IT Bogor  |  WhatsApp: 0812-9850-6111  |  www.nazwagraha.com';
+        $this->drawCenteredTextLine($canvas, $footerLine, $targetWidth, $photoAreaH + (int) round(54 * $scale), (int) round(25 * $scale), $white, $boldFont);
+
+        ob_start();
+        imagejpeg($canvas, null, 92);
+        $output = ob_get_clean();
+        imagedestroy($canvas);
+
+        return $output ?: null;
+    }
+
+    /**
+     * Ekstrak 4 poin inti langsung dari sub-bab H2 artikel agar kartu banner 100% mencerminkan isi artikel.
+     */
+    protected function extractKeyPointsFromContent(string $contentHtml, string $category): array
+    {
+        $points = [];
+        if (preg_match_all('/<h2[^>]*>(.*?)<\/h2>/is', $contentHtml, $matches)) {
+            foreach ($matches[1] as $rawHeading) {
+                $clean = trim(preg_replace('/^\d+\.\s*/', '', html_entity_decode(strip_tags($rawHeading), ENT_QUOTES, 'UTF-8')));
+                if ($clean !== '' && ! Str::contains(strtolower($clean), ['referensi', 'kesimpulan'])) {
+                    $points[] = Str::limit($clean, 58, '');
+                }
+                if (count($points) >= 4) {
+                    break;
+                }
+            }
+        }
+
+        if (count($points) < 4) {
+            $defaults = [
+                'Solusi Terstruktur & Transparan',
+                'Standar Kualitas Profesional',
+                'Dukungan Teknis & Garansi Resmi',
+                'Konsultasi Gratis Tim Ahli NGP',
+            ];
+            $points = array_slice(array_merge($points, $defaults), 0, 4);
+        }
+
+        return $points;
+    }
+
+    protected function resolveFontPath(bool $bold = true): ?string
+    {
+        $candidates = $bold ? [
+            '/System/Library/Fonts/Supplemental/Arial Bold.ttf',
+            '/Library/Fonts/Arial Bold.ttf',
+            '/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf',
+            '/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf',
+            '/usr/share/fonts/truetype/freefont/FreeSansBold.ttf',
+            '/usr/share/fonts/dejavu/DejaVuSans-Bold.ttf',
+        ] : [
+            '/System/Library/Fonts/Supplemental/Arial.ttf',
+            '/Library/Fonts/Arial.ttf',
+            '/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf',
+            '/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf',
+            '/usr/share/fonts/truetype/freefont/FreeSans.ttf',
+            '/usr/share/fonts/dejavu/DejaVuSans.ttf',
+        ];
+
+        foreach ($candidates as $path) {
+            if (file_exists($path)) {
+                return $path;
+            }
+        }
+
+        return null;
+    }
+
+    protected function drawTextLine($canvas, string $text, int $x, int $y, int $fontSize, int $color, ?string $fontPath): void
+    {
+        $safe = preg_replace('/[^\x20-\x7E]/', ' ', Str::ascii($text));
+        if ($fontPath && function_exists('imagettftext')) {
+            @imagettftext($canvas, $fontSize, 0, $x, $y, $color, $fontPath, $safe);
+        } else {
+            imagestring($canvas, 5, $x, max(0, $y - 16), $safe, $color);
+        }
+    }
+
+    protected function drawCenteredTextLine($canvas, string $text, int $canvasWidth, int $y, int $fontSize, int $color, ?string $fontPath): void
+    {
+        $safe = preg_replace('/[^\x20-\x7E]/', ' ', Str::ascii($text));
+        if ($fontPath && function_exists('imagettfbbox') && function_exists('imagettftext')) {
+            $box = @imagettfbbox($fontSize, 0, $fontPath, $safe);
+            $textW = $box ? abs($box[2] - $box[0]) : (strlen($safe) * ($fontSize * 0.6));
+            $x = max(20, (int) round(($canvasWidth - $textW) / 2));
+            @imagettftext($canvas, $fontSize, 0, $x, $y, $color, $fontPath, $safe);
+        } else {
+            $textW = imagefontwidth(5) * strlen($safe);
+            $x = max(20, (int) round(($canvasWidth - $textW) / 2));
+            imagestring($canvas, 5, $x, max(0, $y - 16), $safe, $color);
+        }
+    }
+
+    protected function drawRoundedRectBorder($img, int $x, int $y, int $w, int $h, int $r, int $color, int $thickness = 2): void
+    {
+        imagesetthickness($img, $thickness);
+        imageline($img, $x + $r, $y, $x + $w - $r, $y, $color);
+        imageline($img, $x + $r, $y + $h, $x + $w - $r, $y + $h, $color);
+        imageline($img, $x, $y + $r, $x, $y + $h - $r, $color);
+        imageline($img, $x + $w, $y + $r, $x + $w, $y + $h - $r, $color);
+        imagearc($img, $x + $r, $y + $r, $r * 2, $r * 2, 180, 270, $color);
+        imagearc($img, $x + $w - $r, $y + $r, $r * 2, $r * 2, 270, 360, $color);
+        imagearc($img, $x + $r, $y + $h - $r, $r * 2, $r * 2, 90, 180, $color);
+        imagearc($img, $x + $w - $r, $y + $h - $r, $r * 2, $r * 2, 0, 90, $color);
+        imagesetthickness($img, 1);
+    }
+
+    /**
+     * Susun prompt foto riil (subjek ditempatkan di sisi kanan, tanpa teks/logo/emblem agar logo NGP tunggal).
      */
     protected function buildAuthenticPhotoBrief(
         string $title,
@@ -308,31 +641,24 @@ class CreativeArtDirector
         string $contentHtml,
         string $aiSummary = ''
     ): array {
-        // Prioritas 1: Gemini sebagai Pakar Desain Grafis & Fotografer Senior menyusun adegan foto nyata
         $sceneDescription = $this->generateAuthenticPhotoSceneWithGemini($title, $category, $contentHtml, $aiSummary);
 
-        // Prioritas 2: Composer adegan foto nyata berbasis analisis Judul + Quick Summary & Isi Artikel
         if (empty($sceneDescription)) {
             $sceneDescription = $this->composeRealLifePhotoFromArticle($title, $category, $contentHtml, $aiSummary);
         }
 
-        // Hapus seluruh kata pemicu kesan "AI/dibuat-buat" bila masih tersisa
-        $sceneDescription = preg_replace('/\b(glowing|holographic|hologram|futuristic|neon|cyber|octane|3d render|cgi|isometric|floating icon|sleek sci-fi)\b/i', '', $sceneDescription);
+        $sceneDescription = preg_replace('/\b(glowing|holographic|hologram|futuristic|neon|cyber|octane|3d render|cgi|isometric|floating icon)\b/i', '', $sceneDescription);
         $sceneDescription = trim(preg_replace('/\s+/', ' ', (string) $sceneDescription));
 
-        $finalPrompt = 'Candid real-life documentary photograph captured on a full-frame 35mm DSLR camera at f/2.8, natural window daylight, '
+        $finalPrompt = 'Candid real-life commercial DSLR photograph captured on a 35mm full-frame camera at f/2.8, natural window daylight, '
             .$sceneDescription
-            .', authentic real Indonesian workplace with realistic everyday details like paper notebooks, pens, and coffee mug on a real wooden desk, '
-            .'natural candid human posture and genuine skin texture, true-to-life muted neutral photography colors, '
-            .'clean uncluttered upper-left area, sharp focus, looks 100% like an unposed real camera photograph, strictly no CGI, no neon lighting, no floating graphics, no readable text or watermarks';
+            .', main subject framed cleanly on the right side of the image, plain solid polo shirt or collared shirt with zero logos or patches, '
+            .'authentic Indonesian modern workplace, realistic everyday details, natural skin texture, crisp sharp focus, '
+            .'strictly NO logos, NO company badges, NO text, NO words, NO watermarks, NO CGI, NO neon lights';
 
         return ['prompt' => $finalPrompt];
     }
 
-    /**
-     * Minta Gemini berperan sebagai Pakar Desain Grafis & Fotografer Editorial Senior
-     * untuk mendeskripsikan 1 FOTO NYATA (bukan konsep fantasi/AI) sesuai Judul + Quick Summary + Isi Artikel.
-     */
     protected function generateAuthenticPhotoSceneWithGemini(
         string $title,
         string $category,
@@ -355,21 +681,20 @@ class CreativeArtDirector
         $forbiddenVisuals = $this->getForbiddenVisualObjects($category);
 
         $prompt = <<<PROMPT
-You are an award-winning Indonesian Graphic Designer, Content Creator, and Documentary Commercial Photographer.
-Your job is to plan ONE 100% REAL, UNPOSED, CANDID PHOTOGRAPH that directly and accurately illustrates this article's TITLE and QUICK SUMMARY & KEY TAKEAWAYS.
+You are a Senior Documentary Commercial Photographer in Indonesia.
+Read the Indonesian ARTICLE TITLE and QUICK SUMMARY below, then write ONE concrete, realistic English photograph description (30 to 45 words) depicting the exact real-world subject of THIS article.
 
 ARTICLE TITLE: {$title}
-QUICK SUMMARY & KEY TAKEAWAYS: {$summarySnippet}
+QUICK SUMMARY: {$summarySnippet}
 CATEGORY: {$category}
-ARTICLE SECTIONS: {$headingsStr}
+SECTIONS: {$headingsStr}
 
-STRICT AUTHENTICITY RULES (NEVER VIOLATE):
-1. Must look like a REAL photograph taken with a physical DSLR camera in a real Indonesian office, shop, or factory — NEVER like AI-generated stock art.
-2. FORBIDDEN AI CLICHES: NO glowing screens, NO floating icons, NO holograms, NO orange-and-blue neon lighting, NO futuristic sci-fi elements, NO overly dramatic posed smiles looking at camera.
-3. Depict the EXACT real-world activity, people (Indonesian professionals wearing natural casual-smart shirts or polo shirts), real laptops/equipment, and real setting matching THIS EXACT article title and summary.
+MANDATORY RULES:
+1. Must look like a 100% REAL candid DSLR photograph in an actual Indonesian office/business/factory — NO CGI, NO glowing neon, NO holograms.
+2. Position the main subject clearly on the right half of the frame.
+3. People MUST wear plain shirts with ZERO logos or badges (the company logo is added once separately).
 4. FORBIDDEN OFF-TOPIC OBJECTS: {$forbiddenVisuals}
-5. Write in natural, concrete English ONLY (30 to 45 words). No Indonesian words, no hex codes, no text/words/logos on signs or screens.
-6. Return ONLY the single concrete real-world photograph description sentence.
+5. Pure English ONLY, no text/words/logos on screens or walls. Return ONLY the single sentence.
 PROMPT;
 
         try {
@@ -377,15 +702,9 @@ PROMPT;
             $endpoint = "https://generativelanguage.googleapis.com/v1beta/models/{$model}:generateContent?key={$apiKey}";
             $response = Http::timeout(20)->post($endpoint, [
                 'contents' => [
-                    [
-                        'role' => 'user',
-                        'parts' => [['text' => $prompt]],
-                    ],
+                    ['role' => 'user', 'parts' => [['text' => $prompt]]],
                 ],
-                'generationConfig' => [
-                    'temperature' => 0.3,
-                    'maxOutputTokens' => 140,
-                ],
+                'generationConfig' => ['temperature' => 0.3, 'maxOutputTokens' => 140],
             ]);
 
             if ($response->successful()) {
@@ -396,7 +715,7 @@ PROMPT;
                 }
             }
         } catch (\Throwable $e) {
-            Log::warning('NGP Agent CreativeArtDirector Gemini authentic scene gagal: '.$e->getMessage());
+            Log::warning('NGP Agent CreativeArtDirector Gemini scene gagal: '.$e->getMessage());
         }
 
         return null;
@@ -414,10 +733,6 @@ PROMPT;
         };
     }
 
-    /**
-     * Composer adegan FOTO NYATA (100% candid real-life photography, tanpa kesan dibuat-buat)
-     * berbasis analisis mendalam pada Judul + Quick Summary & Key Takeaways + Isi Artikel.
-     */
     protected function composeRealLifePhotoFromArticle(
         string $title,
         string $category,
@@ -425,189 +740,64 @@ PROMPT;
         string $aiSummary = ''
     ): string {
         $combined = strtolower($title.' '.$aiSummary.' '.Str::limit(strip_tags($contentHtml), 500, ''));
+        $domainKey = KeywordStrategist::resolveDomainKey($category);
 
         if (Str::contains($combined, ['laravel', 'custom', 'aplikasi web', 'web app'])) {
-            return 'an Indonesian software developer in a casual collared shirt sitting at a sunlit office desk writing code on two real desktop monitors with a printed wireframe sketch and notebook beside the keyboard';
+            return 'an Indonesian software developer in a plain collared shirt at a sunlit office desk writing code on two real desktop monitors beside a notebook';
         }
         if (Str::contains($combined, ['company profile', 'pabrik', 'manufaktur', 'industri', 'b2b'])) {
-            return 'two Indonesian factory managers and a web consultant sitting around a wooden conference table inside a sunlit industrial office reviewing a corporate website presentation on an open laptop';
+            return 'two Indonesian factory managers and a web consultant at a wooden conference table inside a sunlit industrial office reviewing a corporate website on an open laptop';
         }
-        if (Str::contains($combined, ['biaya', 'harga', 'estimasi', 'rab', 'paket']) && $category === 'WEBSITE') {
-            return 'an Indonesian small business owner and a digital consultant seated across a real office table pointing at a printed project proposal and website layout on a laptop beside a calculator and coffee cup';
+        if (Str::contains($combined, ['biaya', 'harga', 'estimasi', 'rab', 'paket']) && $domainKey === 'WEBSITE') {
+            return 'an Indonesian small business owner and a digital consultant across a real office table reviewing a website layout on a laptop beside a printed proposal and coffee cup';
         }
-        if (Str::contains($combined, ['cepat', 'pagespeed', 'speed', 'core web vitals', 'anti lemot'])) {
-            return 'over-the-shoulder view of an Indonesian web developer testing a responsive business website simultaneously on a real laptop and smartphone on a sunlit wooden work desk';
+        if (Str::contains($combined, ['cepat', 'pagespeed', 'speed', 'core web vitals', 'anti lemot']) && $domainKey === 'WEBSITE') {
+            return 'over-the-shoulder view of an Indonesian web developer testing a responsive business website on a real laptop and smartphone on a sunlit wooden work desk';
         }
         if (Str::contains($combined, ['google maps', 'maps', 'lokal', 'local seo', 'riset kata kunci'])) {
-            return 'an Indonesian local shop owner and a marketing specialist looking together at a city map and business listing on a laptop inside a real sunlit Indonesian store office';
+            return 'an Indonesian local shop owner and a marketing specialist looking together at a city map and business listing on a laptop inside a sunlit store office';
         }
         if (Str::contains($combined, ['geo', 'ai overview', 'gemini', 'chatgpt', 'searchgpt'])) {
-            return 'an Indonesian digital strategist seated at a bright office desk analyzing search analytics graphs on a real laptop with handwritten keyword strategy notes on a legal pad';
+            return 'an Indonesian digital strategist seated at a bright office desk analyzing search analytics graphs on a real laptop with handwritten notes';
         }
         if (Str::contains($combined, ['audit seo', 'search console', 'schema', 'on-page', 'sepi pengunjung'])) {
-            return 'close-up candid shot of an Indonesian SEO specialist reviewing website audit spreadsheets and traffic charts on a real monitor in a naturally lit office room';
+            return 'candid shot of an Indonesian SEO specialist reviewing website audit spreadsheets and traffic charts on a real monitor in a naturally lit office room';
         }
         if (Str::contains($combined, ['rack server', 'perapihan', 'cabling', 'patch panel'])) {
-            return 'an Indonesian network technician in a neat polo shirt carefully organizing and labeling bundled blue Ethernet patch cables inside a real corporate standing server cabinet with a handheld cable tester';
+            return 'an Indonesian network technician in a plain polo shirt organizing bundled blue Ethernet patch cables inside a real corporate standing server cabinet';
         }
         if (Str::contains($combined, ['wi-fi', 'wifi', 'access point', 'bandwidth', 'qos'])) {
-            return 'an Indonesian network technician on a small step ladder mounting a real white ceiling Wi-Fi access point inside a bright modern office while colleagues work normally on laptops in the background';
+            return 'an Indonesian network technician mounting a real white ceiling Wi-Fi access point inside a bright modern office while colleagues work on laptops';
         }
-        if (Str::contains($combined, ['fiber optic', 'anti tikus', 'pabrik']) && $category === 'INFRASTRUKTUR IT') {
-            return 'an Indonesian network engineer wearing a safety vest inspecting neatly mounted industrial conduit pipes and a wall network switch box along a clean factory hallway';
+        if (Str::contains($combined, ['fiber optic', 'anti tikus', 'pabrik']) && $domainKey === 'INFRASTRUKTUR IT') {
+            return 'an Indonesian network engineer inspecting neatly mounted industrial conduit pipes and a wall network switch box along a clean factory hallway';
         }
         if (Str::contains($combined, ['kabel lan', 'cat6', 'mikrotik', 'jaringan lan'])) {
-            return 'close-up candid photo of an Indonesian IT technician hands crimping a real blue Cat6 Ethernet cable and plugging it into a real MikroTik router and switch on a clean office table';
+            return 'candid photo of an Indonesian IT technician crimping a real blue Cat6 Ethernet cable and plugging it into a real MikroTik router and switch on a clean office table';
         }
         if (Str::contains($combined, ['nas', 'server kantor', 'raid', 'penyimpanan data'])) {
             return 'an Indonesian IT administrator sliding a real hard drive tray into a physical 4-bay NAS storage unit on a clean office server shelf with a laptop open beside it';
         }
         if (Str::contains($combined, ['rakitan', 'built-up', 'aio', 'all-in-one'])) {
-            return 'a real bright Indonesian office desk showing a clean All-in-One desktop computer next to a standard business tower PC and IPS monitor being inspected by an office manager';
+            return 'a bright Indonesian office desk showing a clean All-in-One desktop computer next to a standard business tower PC and IPS monitor being inspected by an office manager';
         }
         if (Str::contains($combined, ['ransomware', 'virus', 'recovery', 'backup'])) {
-            return 'an Indonesian IT support specialist connecting an external backup drive to an office desktop computer while carefully checking file recovery progress on the monitor in a real company office';
+            return 'an Indonesian IT support specialist connecting an external backup drive to an office desktop computer while checking file recovery progress on the monitor';
         }
         if (Str::contains($combined, ['sop', 'pemeliharaan rutin', 'debu', 'thermal'])) {
-            return 'candid close-up of an Indonesian computer technician gently cleaning dust inside an opened desktop PC case on a clean office workbench with a small air blower and screwdriver set';
+            return 'candid close-up of an Indonesian computer technician gently cleaning dust inside an opened desktop PC case on a clean office workbench with precision tools';
         }
         if (Str::contains($combined, ['sla', 'konsultan it', 'rekrut', 'outsourcing'])) {
-            return 'an Indonesian IT consultant holding a printed maintenance checklist discussing office computer systems with a company manager in a sunlit Indonesian office meeting room';
+            return 'an Indonesian IT engineer inspecting a standing corporate server rack with a tablet in a bright modern glass-walled office with staff working at desks';
         }
-
-        $domainKey = KeywordStrategist::resolveDomainKey($category);
 
         return match ($domainKey) {
             'SEO & DIGITAL' => 'an Indonesian digital marketing consultant and a business owner reviewing real website search performance charts together on a laptop at a sunlit office desk',
             'INFRASTRUKTUR IT' => 'an Indonesian network technician testing real blue Cat6 Ethernet cables connected to an office router and Gigabit switch inside a clean corporate IT corner',
             'HARDWARE PC' => 'an Indonesian IT specialist unboxing and setting up brand-new sealed business desktop computers and monitors on clean wooden desks in a bright company office',
-            'KONSULTAN IT' => 'an Indonesian IT support technician in a neat polo shirt inspecting an office workstation and printer alongside an office staff member in a naturally lit workplace',
+            'KONSULTAN IT' => 'an Indonesian IT support technician in a plain polo shirt inspecting an office workstation and server rack in a naturally lit modern workplace',
             default => 'an Indonesian SME business owner and a web designer having a real candid discussion over an open laptop and smartphone showing a clean company website at a sunlit wooden desk',
         };
-    }
-
-    /**
-     * WAJIB: Tempelkan logo resmi PT. Nazwa Graha Pratama (public/assets/images/logo-nazwagraha.webp)
-     * ke atas foto menggunakan PHP GD dalam badge profesional berkontras tinggi tanpa distorsi.
-     */
-    protected function compositeOfficialNgpLogo(
-        string $rawImageBinary,
-        int $targetWidth = 1200,
-        int $targetHeight = 675,
-        bool $cropBottomEdge = false
-    ): ?string {
-        $logoPath = public_path('assets/images/logo-nazwagraha.webp');
-        if (! File::exists($logoPath)) {
-            return null;
-        }
-
-        if (function_exists('imagecreatefromstring') && function_exists('imagecreatetruecolor')) {
-            $src = @imagecreatefromstring($rawImageBinary);
-            if ($src === false) {
-                return null;
-            }
-
-            $canvas = imagecreatetruecolor($targetWidth, $targetHeight);
-            imagealphablending($canvas, true);
-            imagesavealpha($canvas, true);
-
-            $srcW = imagesx($src);
-            $srcH = imagesy($src);
-            $usableH = $cropBottomEdge ? (int) round($srcH * 0.93) : $srcH;
-            $targetRatio = $targetWidth / max(1, $targetHeight);
-            $srcRatio = $srcW / max(1, $usableH);
-
-            if ($srcRatio > $targetRatio) {
-                $cropW = (int) round($usableH * $targetRatio);
-                $cropH = $usableH;
-                $srcX = (int) round(($srcW - $cropW) / 2);
-                $srcY = 0;
-            } else {
-                $cropW = $srcW;
-                $cropH = (int) round($srcW / $targetRatio);
-                $srcX = 0;
-                $srcY = 0;
-            }
-
-            imagecopyresampled($canvas, $src, 0, 0, $srcX, $srcY, $targetWidth, $targetHeight, $cropW, $cropH);
-            imagedestroy($src);
-
-            // Muat logo resmi PT. Nazwa Graha Pratama (.webp) tanpa mengubah bentuk/warna/proporsi
-            $logo = function_exists('imagecreatefromwebp') ? @imagecreatefromwebp($logoPath) : false;
-            if ($logo === false || $logo === null) {
-                $logo = @imagecreatefromstring(File::get($logoPath));
-            }
-
-            if ($logo !== false && $logo !== null) {
-                $logoW = imagesx($logo);
-                $logoH = imagesy($logo);
-
-                $desiredLogoW = (int) round($targetWidth * 0.125);
-                $desiredLogoH = (int) round(($logoH / max(1, $logoW)) * $desiredLogoW);
-
-                $padX = 18;
-                $padY = 12;
-                $accentW = 6;
-                $badgeX = 28;
-                $badgeY = 24;
-                $badgeW = $accentW + $padX + $desiredLogoW + $padX;
-                $badgeH = $desiredLogoH + ($padY * 2);
-
-                $shadowColor = imagecolorallocatealpha($canvas, 15, 23, 42, 85);
-                $this->drawFilledRoundedRect($canvas, $badgeX + 3, $badgeY + 4, $badgeW, $badgeH, 12, $shadowColor);
-
-                $badgeBg = imagecolorallocatealpha($canvas, 255, 255, 255, 8);
-                $this->drawFilledRoundedRect($canvas, $badgeX, $badgeY, $badgeW, $badgeH, 12, $badgeBg);
-
-                $orangeAccent = imagecolorallocate($canvas, 242, 128, 27);
-                imagefilledrectangle($canvas, $badgeX, $badgeY + 8, $badgeX + $accentW, $badgeY + $badgeH - 8, $orangeAccent);
-
-                imagecopyresampled(
-                    $canvas,
-                    $logo,
-                    $badgeX + $accentW + $padX,
-                    $badgeY + $padY,
-                    0,
-                    0,
-                    $desiredLogoW,
-                    $desiredLogoH,
-                    $logoW,
-                    $logoH
-                );
-
-                // Strip identitas halus di pojok kanan bawah
-                $footerLabel = 'PT. NAZWA GRAHA PRATAMA';
-                $font = 3;
-                $textW = imagefontwidth($font) * strlen($footerLabel);
-                $textH = imagefontheight($font);
-                $pillPadX = 14;
-                $pillPadY = 8;
-                $pillW = $textW + ($pillPadX * 2);
-                $pillH = $textH + ($pillPadY * 2);
-                $pillX = $targetWidth - $pillW - 28;
-                $pillY = $targetHeight - $pillH - 22;
-
-                $pillBg = imagecolorallocatealpha($canvas, 15, 23, 42, 30);
-                $this->drawFilledRoundedRect($canvas, $pillX, $pillY, $pillW, $pillH, 8, $pillBg);
-                $whiteText = imagecolorallocate($canvas, 255, 255, 255);
-                imagestring($canvas, $font, $pillX + $pillPadX, $pillY + $pillPadY, $footerLabel, $whiteText);
-
-                imagedestroy($logo);
-            }
-
-            ob_start();
-            if (function_exists('imagewebp')) {
-                imagewebp($canvas, null, 90);
-            } else {
-                imagejpeg($canvas, null, 92);
-            }
-            $output = ob_get_clean();
-            imagedestroy($canvas);
-
-            return $output ?: null;
-        }
-
-        return null;
     }
 
     protected function drawFilledRoundedRect($img, int $x, int $y, int $w, int $h, int $r, int $color): void
@@ -620,17 +810,14 @@ PROMPT;
         imagefilledellipse($img, $x + $w - $r, $y + $h - $r, $r * 2, $r * 2, $color);
     }
 
-    /**
-     * Fallback terakhir bila PHP GD tidak tersedia di server: SVG editorial dengan logo resmi NGP.
-     */
     protected function generateBrandedStoryFallbackSvg(string $title, string $category, array $topicData = []): string
     {
         $escapedCategory = htmlspecialchars(strtoupper($category), ENT_QUOTES, 'UTF-8');
         $geo = htmlspecialchars($topicData['geo_target'] ?? 'Bogor, Jawa Barat', ENT_QUOTES, 'UTF-8');
-        $wrappedLines = $this->wrapSvgLines($title, 36, 3);
+        $wrappedLines = $this->wrapLines($title, 34, 3);
         $titleTspans = '';
         foreach ($wrappedLines as $idx => $line) {
-            $dy = $idx === 0 ? '0' : '48';
+            $dy = $idx === 0 ? '0' : '96';
             $escapedLine = htmlspecialchars($line, ENT_QUOTES, 'UTF-8');
             $titleTspans .= "<tspan x=\"0\" dy=\"{$dy}\">{$escapedLine}</tspan>";
         }
@@ -640,35 +827,26 @@ PROMPT;
         if (File::exists($logoPath)) {
             $logoBase64 = base64_encode(File::get($logoPath));
             $logoTag = <<<LOGO
-  <g transform="translate(64, 44)">
-    <rect x="0" y="0" width="210" height="72" rx="14" fill="#FFFFFF" fill-opacity="0.96"/>
-    <rect x="0" y="10" width="6" height="52" rx="3" fill="#F2801B"/>
-    <image href="data:image/webp;base64,{$logoBase64}" x="22" y="12" width="168" height="48" preserveAspectRatio="xMidYMid meet"/>
+  <g transform="translate(96, 76)">
+    <image href="data:image/webp;base64,{$logoBase64}" x="0" y="0" width="280" height="108" preserveAspectRatio="xMidYMid meet"/>
   </g>
 LOGO;
         }
 
         return <<<SVG
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" width="1200" height="675">
-  <defs>
-    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#0B1120"/>
-      <stop offset="100%" stop-color="#1E293B"/>
-    </linearGradient>
-  </defs>
-  <rect width="1200" height="675" fill="url(#bg)"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2620 1430" width="2620" height="1430">
+  <rect width="2620" height="1430" fill="#0B1A30"/>
   {$logoTag}
-  <g transform="translate(64, 190)">
-    <rect x="0" y="0" width="230" height="36" rx="18" fill="#1E293B" stroke="#F2801B" stroke-width="1.5"/>
-    <text x="115" y="23" fill="#F2801B" font-family="system-ui, sans-serif" font-size="13" font-weight="800" text-anchor="middle">{$escapedCategory}</text>
-    <text x="0" y="96" fill="#FFFFFF" font-family="system-ui, sans-serif" font-size="38" font-weight="800">{$titleTspans}</text>
-    <text x="0" y="280" fill="#94A3B8" font-family="system-ui, sans-serif" font-size="18" font-weight="600">PT. Nazwa Graha Pratama • {$geo}</text>
+  <g transform="translate(96, 360)">
+    <text x="0" y="0" fill="#F2801B" font-family="system-ui, sans-serif" font-size="34" font-weight="800">{$escapedCategory}</text>
+    <text x="0" y="120" fill="#FFFFFF" font-family="system-ui, sans-serif" font-size="78" font-weight="800">{$titleTspans}</text>
+    <text x="0" y="540" fill="#94A3B8" font-family="system-ui, sans-serif" font-size="36" font-weight="600">PT. Nazwa Graha Pratama • {$geo}</text>
   </g>
 </svg>
 SVG;
     }
 
-    protected function wrapSvgLines(string $text, int $maxCharsPerLine = 36, int $maxLines = 3): array
+    protected function wrapLines(string $text, int $maxCharsPerLine = 26, int $maxLines = 4): array
     {
         $words = preg_split('/\s+/', trim($text));
         $lines = [];

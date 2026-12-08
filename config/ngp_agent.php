@@ -64,9 +64,12 @@ return [
     |
     */
     'image' => [
-        'provider' => 'pollinations',
-        'width' => 1200,
-        'height' => 675, // Rasio 16:9 ideal untuk SEO thumbnail
+        'provider' => 'gemini_imagen',
+        'width' => 2620,
+        'height' => 1430, // Dimensi maksimal wajib 2620 x 1430 (300 x 300 DPI)
+        'max_width' => 2620,
+        'max_height' => 1430,
+        'dpi' => 300,
         'save_path' => 'public/assets/images/articles',
     ],
 ];
