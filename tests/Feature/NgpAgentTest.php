@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Jobs\RunNgpAgentJob;
 use App\Models\Article;
+use App\Models\Category;
 use App\Models\NgpAgentLog;
 use App\Models\User;
 use App\Services\NgpAgent\CompanyKnowledgeBase;
@@ -266,5 +267,28 @@ class NgpAgentTest extends TestCase
                 'action' => 'delete',
             ])->assertRedirect();
         $this->assertDatabaseMissing('articles', ['id' => $article->id]);
+    }
+
+    /**
+     * Test NGP Agent rotates randomly across categories table without repeating the same category back-to-back.
+     */
+    public function test_ngp_agent_rotates_randomly_across_categories_table_without_consecutive_repeat(): void
+    {
+        Category::query()->delete();
+        Category::create(['name' => 'Pembuatan Website', 'slug' => 'pembuatan-website']);
+        Category::create(['name' => 'Jaringan LAN & Server', 'slug' => 'jaringan-lan-server']);
+        Category::create(['name' => 'Pengadaan Hardware IT', 'slug' => 'pengadaan-hardware-it']);
+
+        $picked = [];
+        for ($i = 0; $i < 3; $i++) {
+            $this->artisan('ngp:run-agent', ['--mode' => 'draft'])->assertExitCode(0);
+            $latest = Article::latest('id')->first();
+            $picked[] = $latest->category;
+        }
+
+        // Semua 3 kategori di tabel categories harus terpilih bergantian tanpa pengulangan dalam 1 siklus
+        $this->assertCount(3, array_unique($picked), 'NGP Agent harus bergantian memilih semua kategori dari tabel categories: '.implode(', ', $picked));
+        $this->assertNotEquals($picked[0], $picked[1]);
+        $this->assertNotEquals($picked[1], $picked[2]);
     }
 }

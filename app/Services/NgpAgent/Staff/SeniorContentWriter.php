@@ -51,7 +51,7 @@ class SeniorContentWriter
      */
     protected function resolveServiceUrl(string $category): string
     {
-        return match ($category) {
+        return match (KeywordStrategist::resolveDomainKey($category)) {
             'SEO & DIGITAL' => '/jasa-seo-murah',
             'INFRASTRUKTUR IT' => '/instalasi-jaringan-lan',
             'HARDWARE PC' => '/pengadaan-komputer',
@@ -209,7 +209,7 @@ PROMPT;
 
     protected function getForbiddenOffTopicsByCategory(string $category): string
     {
-        return match ($category) {
+        return match (KeywordStrategist::resolveDomainKey($category)) {
             'WEBSITE' => 'JANGAN membahas kabel LAN, tikus plafon, router Mikrotik, kipas PC berdebu, grounding petir, atau pengadaan PC kantor. Fokus 100% pada website, desain, kecepatan web, keamanan web, SEO dasar web, dan konversi.',
             'SEO & DIGITAL' => 'JANGAN membahas penarikan kabel LAN, rakitan komputer, power supply, atau pembersihan debu PC. Fokus 100% pada SEO, riset kata kunci, Google Search Console, Google Business Profile, Schema Markup, dan GEO AI.',
             'INFRASTRUKTUR IT' => 'JANGAN membahas jasa pembuatan website, WordPress, atau pengadaan PC desain grafis. Fokus 100% pada jaringan LAN Cat6, Fiber Optic, Mikrotik, Wi-Fi Access Point, QoS bandwidth, dan rack server.',
@@ -251,7 +251,9 @@ PROMPT;
     {
         $kb = $this->knowledgeBase->load();
 
-        $coreHtml = match ($topicData['category']) {
+        $domainKey = $topicData['domain_key'] ?? KeywordStrategist::resolveDomainKey($topicData['category'] ?? 'WEBSITE');
+
+        $coreHtml = match ($domainKey) {
             'SEO & DIGITAL' => $this->buildSeoArticle($topicData, $kb),
             'INFRASTRUKTUR IT' => $this->buildNetworkArticle($topicData, $kb),
             'HARDWARE PC' => $this->buildHardwareArticle($topicData, $kb),
@@ -1013,7 +1015,25 @@ HTML;
 <h3>Standar Dokumentasi &amp; Serah Terima Aset Perusahaan</h3>
 <p>Salah satu kebiasaan terbaik yang selalu diterapkan <strong>{$company}</strong> pada setiap proyek <strong>{$focus}</strong> di {$geo} adalah penyusunan dokumen serah terima yang rapi dan mudah dipahami oleh pihak manajemen. Dokumen ini memuat ringkasan spesifikasi akhir, daftar akun atau akses administratif yang menjadi milik penuh perusahaan, panduan operasional singkat untuk staf pengguna harian, jadwal pemeliharaan preventif yang disarankan, serta jalur kontak dukungan teknis resmi apabila dibutuhkan di masa mendatang. Dengan dokumentasi yang tertib, operasional bisnis Anda tetap aman dan terjaga meskipun suatu saat terjadi rotasi staf internal di perusahaan.</p>
 
-<h2 id="referensi-standar-kredibel">11. Referensi &amp; Pedoman Standar Industri Terpercaya</h2>
+<h2 id="audit-kesiapan-dan-tata-kelola">11. Panduan Audit Kesiapan &amp; Tata Kelola Jangka Panjang untuk {$focus}</h2>
+<p>Banyak organisasi di {$geo} berhasil menyelesaikan tahap implementasi awal, namun mengalami penurunan kualitas setelah enam hingga dua belas bulan karena tidak memiliki standar tata kelola internal. Untuk memastikan investasi <strong>{$focus}</strong> tetap memberikan manfaat maksimal secara berkelanjutan, manajemen perlu menetapkan kerangka evaluasi lintas aspek yang sederhana namun disiplin.</p>
+
+<h3>A. Pemetaan Kebutuhan Teknis dan Non-Teknis Sebelum Eksekusi</h3>
+<p>Sebelum proyek <strong>{$focus}</strong> dimulai, lakukan pertemuan singkat antara pimpinan usaha, perwakilan pengguna harian, dan tim teknis. Catat kendala paling mendesak yang menghambat pekerjaan saat ini, target perbaikan yang ingin dicapai dalam tiga bulan pertama, serta batasan anggaran yang realistis. Semakin jelas rumusan kebutuhan di awal, semakin kecil risiko pekerjaan ulang yang membuang waktu dan biaya. Hindari keputusan impulsif yang hanya mengikuti tren tanpa menilai kesesuaiannya dengan alur kerja perusahaan Anda di {$geo}.</p>
+
+<h3>B. Standar Pengujian Kualitas Sebelum Serah Terima Resmi</h3>
+<p>Setiap tahapan pengerjaan wajib melalui proses verifikasi bersama (<em>User Acceptance Verification</em>) sebelum dinyatakan selesai. Jangan ragu meminta simulasi penggunaan nyata pada skenario jam sibuk, pemeriksaan kelengkapan akses administratif, serta pengujian skenario pemulihan jika terjadi kendala. Apabila seluruh hasil uji telah dicatat dalam berita acara serah terima, perusahaan memiliki acuan objektif untuk menilai kinerja sistem maupun mitra pelaksana.</p>
+
+<h3>C. Pelatihan Singkat Pengguna &amp; Kebiasaan Kerja Aman</h3>
+<p>Teknologi terbaik sekalipun tidak akan optimal apabila staf yang mengoperasikannya setiap hari tidak memahami prosedur dasar penggunaan dan keamanan. Sediakan sesi orientasi singkat selama satu hingga dua jam bagi tim terkait untuk membahas alur kerja standar, cara melaporkan gangguan dengan informasi yang lengkap, serta larangan dasar yang menjaga stabilitas sistem. Kebiasaan sederhana seperti mengelola kata sandi secara aman, tidak memasang aplikasi tidak resmi, dan rutin memeriksa notifikasi sistem mampu mencegah sebagian besar gangguan operasional harian.</p>
+
+<h3>D. Jadwal Tinjauan Berkala &amp; Skalabilitas Pertumbuhan Bisnis</h3>
+<p>Seiring bertambahnya jumlah pelanggan, karyawan, maupun cabang layanan di {$geo}, kapasitas sistem yang dahulu memadai perlahan akan mencapai batasnya. Jadwalkan tinjauan menyeluruh setiap enam bulan sekali untuk mengevaluasi beban penggunaan terkini, efektivitas biaya operasional, serta peluang peningkatan fitur atau kapasitas. Melalui pendekatan proaktif ini, perusahaan Anda selalu siap menangkap peluang pasar baru tanpa terhambat masalah teknis mendadak di saat krusial.</p>
+
+<h3>E. Transparansi Komunikasi dengan Mitra Konsultan IT</h3>
+<p>Hubungan kerja sama jangka panjang dengan mitra seperti <strong>{$company}</strong> akan berjalan paling efektif apabila dibangun di atas komunikasi yang terbuka. Sampaikan secara jujur target bisnis, kendala anggaran, maupun rencana ekspansi perusahaan Anda. Dengan memahami konteks bisnis secara utuh, tim konsultan dapat menyusun rekomendasi teknis yang proporsional, hemat biaya, dan benar-benar mendukung pertumbuhan omzet serta efisiensi operasional perusahaan Anda di wilayah {$geo}.</p>
+
+<h2 id="referensi-standar-kredibel">12. Referensi &amp; Pedoman Standar Industri Terpercaya</h2>
 <p>Seluruh prinsip teknis dalam panduan <strong>{$title}</strong> ini disusun dengan mengacu pada dokumentasi resmi dan praktik terbaik industri yang dapat diverifikasi secara terbuka:</p>
 <ul>
   <li>{$domainPack['ref_1']}</li>
@@ -1021,7 +1041,7 @@ HTML;
   <li>{$domainPack['ref_3']}</li>
 </ul>
 
-<h2 id="kesimpulan-panduan">12. Kesimpulan &amp; Langkah Selanjutnya</h2>
+<h2 id="kesimpulan-panduan">13. Kesimpulan &amp; Langkah Selanjutnya</h2>
 <p>Keberhasilan penerapan <strong>{$focus}</strong> di wilayah <strong>{$geo}</strong> ditentukan oleh ketepatan perencanaan sejak awal, disiplin penerapan standar teknis, serta pemilihan mitra kerja yang transparan dan bertanggung jawab. Dengan menghindari pendekatan coba-coba dan berpegang pada checklist evaluasi di atas, perusahaan Anda dapat membangun fondasi teknologi yang stabil, aman, dan benar-benar mendorong pertumbuhan bisnis.</p>
 <p>Apabila Anda membutuhkan diskusi teknis, audit awal, atau penyusunan estimasi anggaran yang disesuaikan dengan kondisi bisnis Anda saat ini, tim <strong>{$company}</strong> siap membantu secara terbuka melalui halaman <a href="{$serviceUrl}">layanan resmi kami</a> maupun saluran WhatsApp resmi perusahaan.</p>
 HTML;
@@ -1029,7 +1049,7 @@ HTML;
 
     protected function getDomainDeepDivePack(string $category, string $focus, string $geo, string $company): array
     {
-        return match ($category) {
+        return match (KeywordStrategist::resolveDomainKey($category)) {
             'SEO & DIGITAL' => [
                 'umkm' => "Untuk UMKM dan usaha jasa lokal di {$geo}, prioritas utama {$focus} adalah membangun fondasi Google Business Profile yang lengkap, merapikan halaman layanan inti agar jelas memuat wilayah cakupan, serta mempublikasikan artikel edukatif yang menjawab pertanyaan paling sering diajukan calon pembeli sebelum transaksi.",
                 'midsize' => "Perusahaan menengah dengan beberapa lini layanan perlu menyusun arsitektur topic cluster yang terpisah jelas antar kategori layanan, menautkan artikel pendukung ke halaman konversi utama, serta rutin memantau laporan Google Search Console untuk mencegah halaman saling bersaing pada kata kunci yang sama.",

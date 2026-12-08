@@ -3,7 +3,9 @@
 namespace App\Services\NgpAgent\Staff;
 
 use App\Models\Article;
+use App\Models\Category;
 use App\Services\NgpAgent\NgpAgentConfig;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 
 class KeywordStrategist
@@ -655,8 +657,36 @@ class KeywordStrategist
     ];
 
     /**
-     * Tentukan topik berikutnya yang belum pernah ditulis, bebas kanibalisasi keyword,
-     * mematuhi blacklist keyword, serta dilengkapi search_intent & outline terstruktur.
+     * Petakan nama kategori bebas dari tabel `categories` (misal "Pembuatan Website",
+     * "Jaringan LAN & Server", "Pengadaan Hardware IT") ke domain kunci internal.
+     */
+    public static function resolveDomainKey(string $categoryName): string
+    {
+        $lower = strtolower(trim($categoryName));
+
+        if (Str::contains($lower, ['seo', 'digital', 'marketing', 'google', 'maps', 'geo', 'sosial'])) {
+            return 'SEO & DIGITAL';
+        }
+        if (Str::contains($lower, ['lan', 'jaringan', 'network', 'wifi', 'wi-fi', 'infrastruktur', 'kabel', 'mikrotik', 'rack', 'fiber'])) {
+            return 'INFRASTRUKTUR IT';
+        }
+        if (Str::contains($lower, ['hardware', 'komputer', 'pc', 'laptop', 'pengadaan', 'perangkat', 'nas'])) {
+            return 'HARDWARE PC';
+        }
+        if (Str::contains($lower, ['konsultan', 'maintenance', 'perawatan', 'service', 'servis', 'support', 'keamanan', 'cyber', 'backup'])) {
+            return 'KONSULTAN IT';
+        }
+        if (Str::contains($lower, ['web', 'website', 'laravel', 'aplikasi', 'toko online', 'company profile'])) {
+            return 'WEBSITE';
+        }
+
+        return 'WEBSITE';
+    }
+
+    /**
+     * Tentukan topik berikutnya secara RANDOM BERGANTIAN berdasarkan tabel Kategori Artikel (`categories`),
+     * mencegah kategori yang sama muncul berturut-turut, bebas kanibalisasi keyword, mematuhi blacklist,
+     * serta dilengkapi search_intent & outline terstruktur.
      */
     public function determineNextTopic(?string $customTopic = null): array
     {
@@ -666,19 +696,32 @@ class KeywordStrategist
 
         $config = $this->agentConfig->all();
         $blacklist = array_map('strtolower', $config['blacklist_keywords'] ?? []);
-        $allowedCategories = array_map('strtoupper', $config['service_focus'] ?? []);
 
         // Ambil judul & focus_keyword existing untuk mencegah duplikasi & keyword cannibalization
-        $existingArticles = Article::query()->get(['title', 'focus_keyword']);
+        $existingArticles = Article::query()->orderByDesc('id')->get(['title', 'focus_keyword', 'category']);
         $existingTitles = $existingArticles->pluck('title')->filter()->toArray();
         $existingKeywords = $existingArticles->pluck('focus_keyword')->filter()->map(fn ($k) => strtolower(trim($k)))->toArray();
 
-        foreach ($this->serviceTopicPillars as $pillar) {
-            if (! empty($allowedCategories) && ! in_array(strtoupper($pillar['category']), $allowedCategories, true)) {
-                continue;
-            }
+        // 1. Pilih kategori secara RANDOM BERGANTIAN dari tabel `categories` (anti kategori sama berturut-turut)
+        $selectedCategoryRecord = $this->pickNextRotatingCategory($existingArticles);
+        $selectedCategoryName = $selectedCategoryRecord['name'];
+        $domainKey = self::resolveDomainKey($selectedCategoryName);
 
-            foreach ($pillar['topics'] as $topic) {
+        // 2. Cari pilar layanan yang cocok dengan domainKey kategori terpilih
+        $matchingPillar = null;
+        foreach ($this->serviceTopicPillars as $pillar) {
+            if (strtoupper($pillar['category']) === $domainKey) {
+                $matchingPillar = $pillar;
+                break;
+            }
+        }
+
+        if ($matchingPillar !== null) {
+            // Acak urutan topik dalam kategori terpilih agar variatif
+            $candidateTopics = $matchingPillar['topics'];
+            shuffle($candidateTopics);
+
+            foreach ($candidateTopics as $topic) {
                 $candidateTitle = $topic['title'];
                 $candidateKw = strtolower(trim($topic['focus_keyword']));
 
@@ -699,12 +742,13 @@ class KeywordStrategist
                 }
 
                 if (! $isDuplicate) {
-                    $randomGeo = $pillar['geo_targets'][array_rand($pillar['geo_targets'])];
+                    $randomGeo = $matchingPillar['geo_targets'][array_rand($matchingPillar['geo_targets'])];
 
                     return $this->enrichTopicBrief([
                         'title' => $candidateTitle,
-                        'service_slug' => $pillar['service_slug'],
-                        'category' => $pillar['category'],
+                        'service_slug' => $matchingPillar['service_slug'],
+                        'category' => $selectedCategoryName,
+                        'domain_key' => $domainKey,
                         'focus_keyword' => $topic['focus_keyword'],
                         'topic_angle' => $topic['topic_angle'],
                         'target_audience' => $topic['target_audience'],
@@ -716,28 +760,111 @@ class KeywordStrategist
                     ]);
                 }
             }
+
+            // Jika seluruh preset di kategori ini sudah terpakai, buat variasi judul segar khusus untuk kategori ini
+            $baseTopic = $matchingPillar['topics'][array_rand($matchingPillar['topics'])];
+            $randomGeo = $matchingPillar['geo_targets'][array_rand($matchingPillar['geo_targets'])];
+            $year = date('Y');
+            $freshTitle = 'Panduan '.Str::title($selectedCategoryName).' di '.$randomGeo.' '.$year.': Strategi Tepat, Biaya Transparan & Bergaransi';
+
+            return $this->enrichTopicBrief([
+                'title' => $freshTitle,
+                'service_slug' => $matchingPillar['service_slug'],
+                'category' => $selectedCategoryName,
+                'domain_key' => $domainKey,
+                'focus_keyword' => strtolower($baseTopic['focus_keyword'].' '.$randomGeo),
+                'topic_angle' => $baseTopic['topic_angle'].' khusus untuk kategori '.$selectedCategoryName.' di wilayah '.$randomGeo,
+                'target_audience' => $baseTopic['target_audience'],
+                'secondary_keywords_seed' => $baseTopic['secondary_keywords'],
+                'lsi_entities_seed' => $baseTopic['lsi_entities'],
+                'geo_target' => $randomGeo.', Bogor, Jawa Barat',
+                'field_problem_highlight' => $baseTopic['field_problem'],
+                'visual_scene_hint' => null,
+            ]);
         }
 
-        // Jika semua judul preset sudah terpakai, buat variasi baru yang spesifik & fokus pada salah satu topik
-        $randomPillar = $this->serviceTopicPillars[array_rand($this->serviceTopicPillars)];
-        $baseTopic = $randomPillar['topics'][array_rand($randomPillar['topics'])];
-        $randomGeo = $randomPillar['geo_targets'][array_rand($randomPillar['geo_targets'])];
-        $year = date('Y');
-        $freshTitle = 'Panduan '.Str::title($baseTopic['focus_keyword']).' di '.$randomGeo.' '.$year.': Strategi Tepat, Biaya Transparan & Bergaransi';
+        // 3. Jika Admin menambahkan kategori kustom baru di tabel `categories`, buat topik fokus untuk kategori tersebut
+        return $this->enrichTopicBrief($this->buildCustomTopicPayload(
+            'Panduan Lengkap '.$selectedCategoryName.' untuk Bisnis di Bogor '.date('Y').': Solusi Profesional & Transparan',
+            $selectedCategoryName
+        ));
+    }
 
-        return $this->enrichTopicBrief([
-            'title' => $freshTitle,
-            'service_slug' => $randomPillar['service_slug'],
-            'category' => $randomPillar['category'],
-            'focus_keyword' => strtolower($baseTopic['focus_keyword'].' '.$randomGeo),
-            'topic_angle' => $baseTopic['topic_angle'].' khusus untuk wilayah '.$randomGeo,
-            'target_audience' => $baseTopic['target_audience'],
-            'secondary_keywords_seed' => $baseTopic['secondary_keywords'],
-            'lsi_entities_seed' => $baseTopic['lsi_entities'],
-            'geo_target' => $randomGeo.', Bogor, Jawa Barat',
-            'field_problem_highlight' => $baseTopic['field_problem'],
-            'visual_scene_hint' => $baseTopic['visual_scene'],
-        ]);
+    /**
+     * Pilih kategori berikutnya dari tabel `categories` secara RANDOM BERGANTIAN:
+     * - Tidak pernah memilih kategori yang sama dengan artikel terakhir (jika kategori >= 2).
+     * - Memprioritaskan kategori yang belum dipakai dalam siklus rotasi terbaru.
+     */
+    protected function pickNextRotatingCategory($existingArticles): array
+    {
+        $categories = [];
+
+        try {
+            if (Schema::hasTable('categories')) {
+                $rows = Category::query()->orderBy('id')->get(['id', 'name', 'slug', 'description']);
+                foreach ($rows as $row) {
+                    $categories[] = [
+                        'name' => trim($row->name),
+                        'slug' => $row->slug,
+                        'description' => $row->description,
+                    ];
+                }
+            }
+        } catch (\Throwable $e) {
+            // fallback ke daftar pilar
+        }
+
+        if (empty($categories)) {
+            foreach ($this->serviceTopicPillars as $pillar) {
+                $categories[] = ['name' => $pillar['category'], 'slug' => Str::slug($pillar['category']), 'description' => null];
+            }
+        }
+
+        // Jika ada lebih dari 1 kategori, sisihkan kategori generik "Umum" agar fokus ke kategori bisnis spesifik
+        if (count($categories) > 1) {
+            $specific = array_values(array_filter(
+                $categories,
+                fn ($c) => strtolower($c['name']) !== 'umum'
+            ));
+            if (! empty($specific)) {
+                $categories = $specific;
+            }
+        }
+
+        $totalCats = count($categories);
+        if ($totalCats === 1) {
+            return $categories[0];
+        }
+
+        // Ambil riwayat kategori terbaru untuk mencegah pengulangan dalam satu siklus rotasi
+        $recentCategories = $existingArticles
+            ->pluck('category')
+            ->filter()
+            ->map(fn ($c) => strtolower(trim((string) $c)))
+            ->values();
+
+        $lastCategory = $recentCategories->first();
+
+        // Kumpulkan kategori yang belum muncul dalam (totalCats - 1) artikel terakhir
+        $recentCycle = $recentCategories->take($totalCats - 1)->unique()->toArray();
+        $unvisitedInCycle = array_values(array_filter(
+            $categories,
+            fn ($c) => ! in_array(strtolower($c['name']), $recentCycle, true)
+        ));
+
+        if (! empty($unvisitedInCycle)) {
+            return $unvisitedInCycle[array_rand($unvisitedInCycle)];
+        }
+
+        // Jika semua sudah terpakai dalam siklus, pilih random selain kategori artikel terakhir
+        $notLast = array_values(array_filter(
+            $categories,
+            fn ($c) => strtolower($c['name']) !== $lastCategory
+        ));
+
+        return ! empty($notLast)
+            ? $notLast[array_rand($notLast)]
+            : $categories[array_rand($categories)];
     }
 
     /**
@@ -785,28 +912,21 @@ class KeywordStrategist
     /**
      * Build payload yang ketat dan terfokus jika pengguna menginput judul/topik spesifik manual.
      */
-    protected function buildCustomTopicPayload(string $customTopic): array
+    protected function buildCustomTopicPayload(string $customTopic, ?string $forcedCategory = null): array
     {
         $cleanTitle = trim($customTopic);
         $lower = strtolower($cleanTitle);
 
-        // Deteksi kategori dan pilar terdekat untuk referensi layanan internal
-        $category = 'WEBSITE';
-        $serviceSlug = 'jasa-pembuatan-website-murah';
-
-        if (Str::contains($lower, ['seo', 'ranking', 'google', 'maps', 'geo', 'searchgpt', 'ai overview', 'kata kunci', 'schema', 'on-page'])) {
-            $category = 'SEO & DIGITAL';
-            $serviceSlug = 'jasa-seo-murah';
-        } elseif (Str::contains($lower, ['lan', 'jaringan', 'wifi', 'wi-fi', 'kabel', 'mikrotik', 'rack', 'fiber', 'switch', 'router', 'rto'])) {
-            $category = 'INFRASTRUKTUR IT';
-            $serviceSlug = 'instalasi-jaringan-lan';
-        } elseif (Str::contains($lower, ['komputer', 'pc', 'hardware', 'server', 'laptop', 'nas', 'aio', 'rakitan', 'sparepart', 'spek'])) {
-            $category = 'HARDWARE PC';
-            $serviceSlug = 'pengadaan-komputer-murah';
-        } elseif (Str::contains($lower, ['maintenance', 'rusak', 'troubleshooting', 'perbaikan', 'sla', 'virus', 'ransomware', 'backup', 'konsultan', 'sop'])) {
-            $category = 'KONSULTAN IT';
-            $serviceSlug = 'konsultan-it-murah-maintenance';
-        }
+        // Deteksi domain dan pilar terdekat untuk referensi layanan internal
+        $domainKey = self::resolveDomainKey($forcedCategory ?: $cleanTitle);
+        $category = $forcedCategory ?: $domainKey;
+        $serviceSlug = match ($domainKey) {
+            'SEO & DIGITAL' => 'jasa-seo-murah',
+            'INFRASTRUKTUR IT' => 'instalasi-jaringan-lan',
+            'HARDWARE PC' => 'pengadaan-komputer-murah',
+            'KONSULTAN IT' => 'konsultan-it-murah-maintenance',
+            default => 'jasa-pembuatan-website-murah',
+        };
 
         // Ekstrak focus keyword bersih dari bagian utama judul (sebelum titik dua / tanda pisah)
         $primaryClause = preg_split('/[:\-\|\?]/', $cleanTitle)[0] ?? $cleanTitle;

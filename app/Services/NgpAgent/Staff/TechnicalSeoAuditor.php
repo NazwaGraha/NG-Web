@@ -133,7 +133,7 @@ class TechnicalSeoAuditor
      */
     protected function buildVerifiedReferences(string $category): array
     {
-        return match ($category) {
+        return match (KeywordStrategist::resolveDomainKey($category)) {
             'SEO & DIGITAL' => [
                 ['source' => 'Google Search Central', 'title' => 'Creating Helpful, Reliable, People-First Content', 'url' => 'https://developers.google.com/search/docs/fundamentals/creating-helpful-content'],
                 ['source' => 'Schema.org', 'title' => 'Structured Data Documentation (BlogPosting, FAQPage, LocalBusiness)', 'url' => 'https://schema.org/'],
@@ -167,6 +167,7 @@ class TechnicalSeoAuditor
      */
     protected function buildInternalLinkRecommendations(string $category, string $currentTitle): array
     {
+        $domainKey = KeywordStrategist::resolveDomainKey($category);
         $serviceMap = [
             'WEBSITE' => ['url' => '/jasa-pembuatan-website-murah', 'anchor' => 'Jasa Pembuatan Website Murah PT. Nazwa Graha Pratama'],
             'SEO & DIGITAL' => ['url' => '/jasa-seo-murah', 'anchor' => 'Jasa SEO Murah & Optimasi Pencarian NazwaGraha'],
@@ -176,7 +177,7 @@ class TechnicalSeoAuditor
         ];
 
         $links = [
-            $serviceMap[$category] ?? $serviceMap['WEBSITE'],
+            $serviceMap[$domainKey] ?? $serviceMap['WEBSITE'],
             ['url' => '/contact-us', 'anchor' => 'Hubungi Tim Konsultan PT. Nazwa Graha Pratama'],
         ];
 
@@ -431,7 +432,7 @@ PROMPT;
             ? 'Materi inti mencakup '.implode(', ', array_slice($headings, 0, 3)).'.'
             : 'Materi mencakup identifikasi akar masalah, standar teknis terbaik, dan langkah eksekusi terukur.';
 
-        $offerNote = match ($category) {
+        $offerNote = match (KeywordStrategist::resolveDomainKey($category)) {
             'WEBSITE' => 'PT. Nazwa Graha Pratama menyediakan paket pembuatan website cepat (PageSpeed 95+), aman, dan SEO-ready di '.$geo.' mulai Rp 1.500.000 bergaransi resmi.',
             'SEO & DIGITAL' => 'PT. Nazwa Graha Pratama membantu bisnis di '.$geo.' menembus halaman 1 Google, Google Maps, dan rekomendasi AI Overviews dengan teknik SEO & GEO white-hat terukur.',
             'INFRASTRUKTUR IT' => 'Tim Network Engineer PT. Nazwa Graha Pratama di '.$geo.' menyediakan instalasi kabel LAN Cat6, Mikrotik QoS, Wi-Fi bisnis, dan perapihan rack server bebas RTO.',
@@ -449,7 +450,7 @@ PROMPT;
     protected function generateTopicAlignedFaqs(array $topicData, string $focus, string $geo): array
     {
         $shortGeo = trim(explode(',', $geo)[0] ?? 'Bogor');
-        $category = $topicData['category'] ?? 'WEBSITE';
+        $category = KeywordStrategist::resolveDomainKey($topicData['category'] ?? 'WEBSITE');
 
         return match ($category) {
             'WEBSITE' => [

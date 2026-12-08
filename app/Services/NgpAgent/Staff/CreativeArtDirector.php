@@ -221,7 +221,8 @@ class CreativeArtDirector
             'KONSULTAN IT' => 'assets/images/hero-konsultan-it-bogor.webp',
         ];
 
-        $candidate = public_path($map[$category] ?? 'assets/images/hero-jasa-website-bogor.webp');
+        $domainKey = KeywordStrategist::resolveDomainKey($category);
+        $candidate = public_path($map[$domainKey] ?? 'assets/images/hero-jasa-website-bogor.webp');
         if (File::exists($candidate) && File::size($candidate) > 5000) {
             return File::get($candidate);
         }
@@ -403,7 +404,7 @@ PROMPT;
 
     protected function getForbiddenVisualObjects(string $category): string
     {
-        return match ($category) {
+        return match (KeywordStrategist::resolveDomainKey($category)) {
             'WEBSITE' => 'Do NOT include server racks, Ethernet cables, Mikrotik routers, network switches, or hardware repair tools.',
             'SEO & DIGITAL' => 'Do NOT include network cables, server racks, PC assembly parts, or screwdriver tools.',
             'INFRASTRUKTUR IT' => 'Do NOT include e-commerce websites, landing pages, or marketing charts.',
@@ -474,7 +475,9 @@ PROMPT;
             return 'an Indonesian IT consultant holding a printed maintenance checklist discussing office computer systems with a company manager in a sunlit Indonesian office meeting room';
         }
 
-        return match ($category) {
+        $domainKey = KeywordStrategist::resolveDomainKey($category);
+
+        return match ($domainKey) {
             'SEO & DIGITAL' => 'an Indonesian digital marketing consultant and a business owner reviewing real website search performance charts together on a laptop at a sunlit office desk',
             'INFRASTRUKTUR IT' => 'an Indonesian network technician testing real blue Cat6 Ethernet cables connected to an office router and Gigabit switch inside a clean corporate IT corner',
             'HARDWARE PC' => 'an Indonesian IT specialist unboxing and setting up brand-new sealed business desktop computers and monitors on clean wooden desks in a bright company office',
