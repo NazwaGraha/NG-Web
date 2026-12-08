@@ -274,13 +274,15 @@ class QualityControlAuditor
         $verified = (bool) ($imageData['verified'] ?? false);
         $hasLogo = (bool) ($imageData['logo_verified'] ?? false);
         $passed = $verified && $hasLogo;
+        $source = $imageData['image_source'] ?? 'verified';
+        $notes = ! empty($imageData['provider_notes']) ? ' ('.$imageData['provider_notes'].')' : '';
 
         return [
             'label' => 'QC 9 — Image & Logo Validation',
             'passed' => $passed,
             'critical' => true,
             'message' => $passed
-                ? 'Featured image valid, dapat dibuka, dan logo resmi PT. Nazwa Graha Pratama terverifikasi.'
+                ? "Foto utama valid & logo resmi PT. Nazwa Graha Pratama terverifikasi [Engine: {$source}]{$notes}."
                 : ($imageData['verification_error'] ?? 'Gambar utama atau integrasi logo resmi gagal diverifikasi.'),
         ];
     }
