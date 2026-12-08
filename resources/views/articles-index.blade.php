@@ -195,9 +195,9 @@
           <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 26px;">
             @foreach($articles as $art)
               <article class="portfolio-card" style="margin: 0; display: flex; flex-direction: column; background: #fff; border: 1px solid #e2e8f0; border-radius: 16px; overflow: hidden; box-shadow: 0 4px 18px rgba(15,23,42,0.05);">
-                <a href="{{ route('articles.show', $art->slug) }}" style="display: block; position: relative; overflow: hidden; background: #0f172a;">
-                  <img src="{{ asset($art->image) }}" alt="{{ $art->image_alt ?? $art->title }}" style="width: 100%; height: 200px; object-fit: cover; transition: transform 0.35s ease;" loading="lazy" decoding="async">
-                  <span style="position: absolute; top: 12px; left: 12px; background: rgba(16,24,40,0.85); backdrop-filter: blur(4px); color: var(--orange); font-size: 11px; font-weight: 800; padding: 4px 10px; border-radius: 20px; letter-spacing: 0.5px;">
+                <a href="{{ route('articles.show', $art->slug) }}" style="display: block; position: relative; overflow: hidden; background: #0f172a; aspect-ratio: 16 / 9;">
+                  <img src="{{ asset($art->image) }}" alt="{{ $art->image_alt ?? $art->title }}" style="width: 100%; height: 100%; object-fit: contain; display: block; transition: transform 0.35s ease;" loading="lazy" decoding="async">
+                  <span style="position: absolute; top: 12px; right: 12px; background: rgba(16,24,40,0.85); backdrop-filter: blur(4px); color: var(--orange); font-size: 11px; font-weight: 800; padding: 4px 10px; border-radius: 20px; letter-spacing: 0.5px;">
                     {{ $art->category }}
                   </span>
                 </a>

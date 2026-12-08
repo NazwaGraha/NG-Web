@@ -119,19 +119,19 @@
       gap: 4px;
     }
 
-    /* Featured Image */
+    /* Featured Image (Full 16:9 Uncropped Display) */
     .article-featured-img-wrap {
       border-radius: 14px;
       overflow: hidden;
       margin-bottom: 28px;
       box-shadow: 0 6px 20px rgba(15,23,42,0.08);
-      background: #f1f5f9;
+      background: #0f172a;
+      border: 1px solid #e2e8f0;
     }
     .article-featured-img-wrap img {
       width: 100%;
       height: auto;
-      max-height: 420px;
-      object-fit: cover;
+      object-fit: contain;
       display: block;
     }
     @media (max-width: 640px) {
@@ -140,8 +140,9 @@
         margin-bottom: 20px;
       }
       .article-featured-img-wrap img {
-        aspect-ratio: 16 / 9;
-        max-height: none;
+        width: 100%;
+        height: auto;
+        object-fit: contain;
       }
     }
 
@@ -847,7 +848,7 @@
               <div style="display:grid; gap:14px;">
                 @foreach($relatedArticles as $rel)
                   <a href="{{ route('articles.show', $rel->slug) }}" style="display:flex; gap:12px; align-items:center; text-decoration:none;">
-                    <img src="{{ asset($rel->image) }}" alt="{{ $rel->title }}" style="width:70px; height:50px; object-fit:cover; border-radius:8px; flex-shrink:0;">
+                    <img src="{{ asset($rel->image) }}" alt="{{ $rel->title }}" style="width:88px; height:50px; object-fit:contain; background:#0f172a; border-radius:8px; border:1px solid #e2e8f0; flex-shrink:0;">
                     <div>
                       <h4 style="font-size:12.5px; color:#0f172a; margin:0 0 4px; line-height:1.35; font-weight:700;">{{ Str::limit($rel->title, 55) }}</h4>
                       <span style="font-size:11px; color:#64748b;">{{ $rel->published_at ? $rel->published_at->translatedFormat('d M Y') : '' }}</span>

@@ -78,7 +78,7 @@
             <th class="text-center" style="width: 40px; vertical-align: middle;">
               <input type="checkbox" id="selectAllArticles" title="Pilih semua artikel di halaman ini" style="cursor: pointer; width: 15px; height: 15px;">
             </th>
-            <th style="width: 70px;">Media</th>
+            <th style="width: 112px;">Media</th>
             <th>Judul & Focus Keyword</th>
             <th>Kategori</th>
             <th>Target GEO</th>
@@ -94,7 +94,9 @@
                 <input type="checkbox" class="article-checkbox" value="{{ $art->id }}" aria-label="Pilih artikel {{ $art->title }}" style="cursor: pointer; width: 15px; height: 15px;">
               </td>
               <td>
-                <img src="{{ asset($art->image) }}" alt="Thumbnail" style="width: 60px; height: 42px; object-fit: cover; border-radius: 6px;">
+                <a href="{{ route('articles.show', $art->slug) }}" target="_blank" title="Lihat gambar penuh">
+                  <img src="{{ asset($art->image) }}" alt="Thumbnail {{ $art->title }}" style="width: 96px; height: 54px; object-fit: contain; background: #0f172a; border-radius: 6px; border: 1px solid #e2e8f0; display: block;">
+                </a>
               </td>
               <td>
                 <strong style="font-size: 14px; color: #0f172a;">{{ $art->title }}</strong>

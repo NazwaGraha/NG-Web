@@ -59,11 +59,11 @@
     justify-content: center;
   }
   .thumbnail-preview-wrap img {
-    max-height: 180px;
-    width: auto;
-    max-width: 100%;
+    max-height: 200px;
+    width: 100%;
+    height: auto;
     border-radius: 6px;
-    object-fit: cover;
+    object-fit: contain;
   }
   /* Image Popover Alignment Buttons */
   .note-popover .popover-content {
