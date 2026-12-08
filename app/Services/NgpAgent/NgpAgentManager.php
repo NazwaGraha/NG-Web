@@ -35,18 +35,20 @@ class NgpAgentManager
         // 1. Staff 1 (KeywordStrategist): Tentukan topik & target kata kunci
         $topicData = $this->strategist->determineNextTopic($customTopic);
 
-        // 2. Staff 2 (SeniorContentWriter): Tulis artikel 2.500+ kata bahasa manusia & problem solving
+        // 2. Staff 2 (SeniorContentWriter): Tulis artikel mendalam 100% sesuai judul (anti-melebar)
         $contentHtml = $this->writer->writeArticle($topicData);
 
-        // 3. Staff 3 (CreativeArtDirector): Hasilkan visual banner artikel 16:9
+        // 3. Staff 3 (CreativeArtDirector): Hasilkan visual storytelling sesuai isi artikel + Logo Resmi NGP
         $slugTemp = Str::slug($topicData['title']);
         $imageData = $this->artDirector->generateArticleImage(
             $topicData['title'],
             $topicData['category'],
-            $slugTemp
+            $slugTemp,
+            $topicData,
+            $contentHtml
         );
 
-        // 4. Staff 4 (TechnicalSeoAuditor): Audit SEO, GEO Direct Answer, dan Schema FAQ
+        // 4. Staff 4 (TechnicalSeoAuditor): Audit SEO, GEO Direct Answer, dan Schema FAQ 100% sesuai judul & isi
         $metaData = $this->seoAuditor->auditAndPackMetadata($topicData, $contentHtml);
 
         // Jika dry run, kembalikan hasil tanpa menyimpan ke database

@@ -3,560 +3,910 @@
 namespace App\Services\NgpAgent\Staff;
 
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
 
 class SeniorContentWriter
 {
     /**
-     * Tulis artikel bisnis mendalam minimal 2.500 kata dengan gaya bahasa manusiawi,
-     * sarat pengalaman lapangan di Bogor, dan fokus pada penyelesaian masalah.
+     * Tulis artikel bisnis mendalam, 100% fokus sesuai judul (zero out-of-topic),
+     * berorientasi ranking #1 Google & konversi orderan untuk PT. Nazwa Graha Pratama.
      */
     public function writeArticle(array $topicData): string
     {
         $apiKey = config('ngp_agent.gemini.api_key');
 
-        // Jika API Key Gemini tersedia, gunakan model Gemini 2.0 Flash (Free Tier Google AI Studio)
         if (! empty($apiKey)) {
             $generatedViaAi = $this->generateWithGemini($topicData, $apiKey);
-            if (! empty($generatedViaAi) && str_word_count(strip_tags($generatedViaAi)) >= 2000) {
+            if (
+                ! empty($generatedViaAi)
+                && str_word_count(strip_tags($generatedViaAi)) >= 1100
+                && $this->isStrictlyAlignedWithTitle($topicData['title'], $generatedViaAi)
+            ) {
                 return $generatedViaAi;
             }
         }
 
-        // Jika API Key belum diisi atau kuota habis, gunakan Mesin Penulisan Ahli Lapangan Terkurasi
-        // yang menjamin hasil 100% bahasa manusia, kaya studi kasus lapangan Bogor, dan >2.500 kata.
-        return $this->generateCuratedFieldExperienceArticle($topicData);
+        // Fallback Cerdas Berbasis Kategori & Judul (100% Terisolasi per Bidang, Anti-OOT)
+        return $this->generateDomainFocusedArticle($topicData);
     }
 
     /**
-     * Panggil Gemini API (Free Tier) dengan prompt ketat gaya manusia konsultan IT.
+     * Petakan service_slug ke URL layanan resmi di routes/web.php agar tidak pernah 404.
+     */
+    protected function resolveServiceUrl(string $category): string
+    {
+        return match ($category) {
+            'SEO & DIGITAL' => '/jasa-seo-murah',
+            'INFRASTRUKTUR IT' => '/instalasi-jaringan-lan',
+            'HARDWARE PC' => '/pengadaan-komputer',
+            'KONSULTAN IT' => '/konsultan-it-maintenance',
+            default => '/jasa-pembuatan-website-murah',
+        };
+    }
+
+    /**
+     * Panggil Gemini API dengan Role Wajib: 100% Kunci Judul, Anti-Melebar, SEO/GEO Ranking #1 & Conversion.
      */
     protected function generateWithGemini(array $topicData, string $apiKey): ?string
     {
         $title = $topicData['title'];
         $focus = $topicData['focus_keyword'];
+        $angle = $topicData['topic_angle'] ?? $title;
+        $audience = $topicData['target_audience'] ?? 'Pemilik usaha, UMKM, dan perusahaan di Bogor';
         $geo = $topicData['geo_target'];
         $problem = $topicData['field_problem_highlight'];
-        $serviceSlug = $topicData['service_slug'];
         $category = $topicData['category'];
+        $serviceUrl = $this->resolveServiceUrl($category);
+        $secondaryList = implode(', ', $topicData['secondary_keywords_seed'] ?? []);
+        $lsiList = implode(', ', $topicData['lsi_entities_seed'] ?? []);
+        $forbiddenOffTopics = $this->getForbiddenOffTopicsByCategory($category);
 
         $systemPrompt = <<<PROMPT
-Anda adalah Senior Technical IT Consultant dan Chief Technology Writer di Nazwa Graha Pratama (NGP), sebuah konsultan solusi IT dan infrastruktur jaringan terkemuka di Bogor (berkantor di Perum Lembah Lingkar Banjarwangi Resort Blok A2 No.9, Ciawi, Bogor, WhatsApp 0812-9850-6111).
+Anda adalah Principal SEO Strategist, Senior IT Consultant, dan Conversion Copywriter di PT. Nazwa Graha Pratama (NGP), konsultan solusi digital & IT terpercaya di Ciawi, Bogor (Jl. Banjarwangi 1 Blok A2 No.9, Ciawi, Bogor | WhatsApp: 0812-9850-6111).
 
-TULISLAH SEBUAH ARTIKEL PANDUAN LENGKAP & SOLUTIF MINIMAL 2.500 KATA DENGAN KRITERIA KETAT:
-1. GAYA BAHASA: 
-   - 100% Bahasa Manusia Indonesia yang luwes, praktis, ramah, dan sangat meyakinkan.
-   - HINDARI TOTAL bahasa robotik klise (JANGAN PERNAH gunakan: "Di era digital yang berkembang pesat ini", "Seperti yang kita ketahui bersama", "Tentunya hal ini sangat penting", "Kesimpulannya").
-   - Gunakan sudut pandang konsultan lapangan yang sudah bertahun-tahun menangani kendala IT di perkantoran, pabrik, klinik, yayasan, dan UMKM di area Bogor (Sentul, Ciawi, Citeureup, Cibinong, Gunung Putri, Kota Bogor).
+====================================================================
+ATURAN MUTLAK (ROLE WAJIB - HARAM DILANGGAR):
+====================================================================
+1. KUNCI JUDUL 100% (STRICT TITLE-LOCK):
+   - Judul yang ditetapkan adalah: "{$title}"
+   - Fokus pembahasan WAJIB: {$angle}
+   - Target pembaca: {$audience}
+   - SETIAP heading (<h2>, <h3>), paragraf, studi kasus, tabel perbandingan, checklist, dan CTA WAJIB membahas secara langsung dan spesifik isi dari judul di atas.
+   - DILARANG KERAS melebar ke topik layanan lain yang tidak diminta oleh judul!
+   - TOPIK TERLARANG (JANGAN PERNAH DIBAHAS DI ARTIKEL INI): {$forbiddenOffTopics}
 
-2. FOKUS PENYELESAIAN MASALAH (PROBLEM-SOLVING HARUS DETAIL):
-   - Angkat studi kasus nyata di lapangan seputar: "{$problem}".
-   - Jelaskan diagnosa teknis mengapa masalah tersebut bisa terjadi (misal: kabel LAN murahan tanpa pelindung gigitan tikus di plafon, router ISP overload saat meeting Zoom bersamaan, website lambat karena hosting abal-abal atau CMS bajakan yang disusupi malware).
-   - Berikan panduan langkah-demi-langkah (checklist teknis) yang bisa diaudit sendiri oleh pemilik bisnis.
-   - Tawarkan solusi terpadu dari Nazwa Graha Pratama dengan keunggulan teknologi (Laravel 13 kencang skor 95+, kabel Cat6 bersertifikasi, router Mikrotik dengan bandwidth management, backup anti-ransomware).
+2. TARGET RANKING #1 GOOGLE & BANJIR ORDERAN:
+   - Sisipkan Focus Keyword "{$focus}" secara natural di paragraf pembuka (100 kata pertama), minimal 2 sub-heading <h2>/<h3>, dan paragraf penutup.
+   - Integrasikan secara organik Secondary Keywords: {$secondaryList}
+   - Integrasikan secara natural LSI & Semantic Entities: {$lsiList}
+   - Gunakan pendekatan problem-solving nyata untuk masalah: "{$problem}"
+   - Bangun kepercayaan (E-E-A-T) dengan data realistis, langkah audit konkret, rincian estimasi/spesifikasi yang transparan, serta ajakan konsultasi WhatsApp (0812-9850-6111) yang persuasif menuju halaman layanan resmi ({$serviceUrl}).
 
-3. STRUKTUR ARTIKEL (FORMAT HTML MURNI tanpa tag <html>/<body>, gunakan <h2>, <h3>, <h4>, <p>, <ul>, <ol>, <table>, <blockquote>):
-   - [Direct Answer Box] Ringkasan fakta singkat untuk Google AI Overviews & Gemini di awal.
-   - <h2> 1: Realita & Studi Kasus Kendala di Lapangan (Wilayah {$geo})
-   - <h2> 2: Diagnosa Teknis Akar Masalah (Mengapa Ini Terjadi?)
-   - <h2> 3: Dampak Buruk bagi Bisnis Jika Dibiarkan (Kerugian Finansial & Reputasi)
-   - <h2> 4: Panduan Langkah-demi-Langkah Penyelesaian Mandiri (Checklist Audit)
-   - <h2> 5: Tabel Perbandingan Teknis & Estimasi Biaya Solusi
-   - <h2> 6: Mengapa Nazwa Graha Pratama Adalah Mitra IT Terbaik di Bogor
-   - <h2> 7: Paket Layanan & Jaminan Garansi Resmi Tanpa Biaya Tersembunyi
-   - <h2> 8: FAQ Tanya Jawab Teknis
-   - Call to Action (CTA) ke WhatsApp 0812-9850-6111 dan link internal ke /layanan/{$serviceSlug}.
+3. GAYA BAHASA MANUSIAWI & BERWIBAWA:
+   - 100% Bahasa Indonesia profesional, luwes, tajam, to-the-point, dan mudah dipahami pemilik bisnis.
+   - DILARANG menggunakan kalimat klise AI seperti: "Di era digital yang berkembang pesat ini", "Seperti yang kita ketahui bersama", "Tidak dapat dipungkiri", "Kesimpulannya".
+   - Jangan bertele-tele atau mengulang kalimat yang sama demi panjang kata. Setiap paragraf harus memberi nilai nyata.
 
-4. PANJANG: WAJIB PANJANG, MENDALAM, DAN EDUKATIF (MINIMAL 2.500 KATA).
+4. FORMAT HTML BERSIH (UNTUK HALAMAN LIGHT MODE):
+   - Kembalikan HANYA HTML isi artikel murni (TANPA <html>, <head>, <body>, <h1>, dan TANPA pembungkus markdown ```html).
+   - JANGAN gunakan class dark-mode seperti text-white, bg-slate-900, text-slate-200! Gunakan tag HTML semantik bersih:
+     * <h2 id="slug-bagian">...</h2> (6 sampai 7 bab utama yang 100% relevan dengan judul)
+     * <h3>...</h3> untuk sub-bab
+     * <p>...</p>, <ul><li>...</li></ul>, <ol><li>...</li></ol>
+     * <blockquote>...</blockquote> untuk kutipan insight/studi kasus
+     * <div class="article-highlight-box"><div class="article-highlight-title">...</div><p>...</p></div> untuk sorotan penting
+     * <div class="table-responsive-wrapper"><table class="article-table"><thead>...</thead><tbody>...</tbody></table></div> untuk tabel perbandingan/rincian yang relevan dengan judul
+   - JANGAN menuliskan bagian FAQ di dalam isi artikel karena FAQ sudah dirender di komponen FAQ khusus di bawah artikel.
+   - Panjang ideal: 1.800 – 2.400 kata yang padat, fokus, dan langsung menjawab seluruh intent pembaca dari judul "{$title}".
 PROMPT;
 
-        $userPrompt = "Tulis artikel lengkap minimal 2.500 kata untuk judul: '{$title}', fokus kata kunci: '{$focus}', kategori: '{$category}', target wilayah: '{$geo}'.";
+        $userPrompt = "Tulis artikel SEO & konversi lengkap yang 100% fokus pada judul: \"{$title}\" | Kategori: {$category} | Wilayah Target: {$geo} | Focus Keyword: {$focus}. Pastikan setiap bab langsung menjawab judul tanpa melebar ke topik lain.";
 
-        try {
-            $endpoint = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key={$apiKey}";
-            $response = Http::timeout(60)->post($endpoint, [
-                'contents' => [
-                    [
-                        'role' => 'user',
-                        'parts' => [
-                            ['text' => $systemPrompt."\n\n".$userPrompt],
+        $configuredModel = config('ngp_agent.gemini.model', 'gemini-2.0-flash');
+        $modelsToTry = array_values(array_unique([$configuredModel, 'gemini-2.0-flash', 'gemini-1.5-flash']));
+
+        foreach ($modelsToTry as $model) {
+            try {
+                $endpoint = "https://generativelanguage.googleapis.com/v1beta/models/{$model}:generateContent?key={$apiKey}";
+                $response = Http::timeout(90)->post($endpoint, [
+                    'contents' => [
+                        [
+                            'role' => 'user',
+                            'parts' => [
+                                ['text' => $systemPrompt."\n\n".$userPrompt],
+                            ],
                         ],
                     ],
-                ],
-                'generationConfig' => [
-                    'temperature' => 0.7,
-                    'maxOutputTokens' => 8192,
-                ],
-            ]);
+                    'generationConfig' => [
+                        'temperature' => (float) config('ngp_agent.gemini.temperature', 0.55),
+                        'maxOutputTokens' => (int) config('ngp_agent.gemini.max_tokens', 8192),
+                    ],
+                ]);
 
-            if ($response->successful()) {
-                $candidates = $response->json('candidates');
-                if (! empty($candidates[0]['content']['parts'][0]['text'])) {
-                    $rawText = $candidates[0]['content']['parts'][0]['text'];
-                    // Bersihkan pembungkus markdown ```html jika ada
-                    $cleanHtml = preg_replace('/^```(?:html)?\s*/i', '', $rawText);
-                    $cleanHtml = preg_replace('/\s*```$/', '', $cleanHtml);
+                if ($response->successful()) {
+                    $candidates = $response->json('candidates');
+                    if (! empty($candidates[0]['content']['parts'][0]['text'])) {
+                        $rawText = $candidates[0]['content']['parts'][0]['text'];
+                        $cleanHtml = preg_replace('/^```(?:html)?\s*/i', '', trim($rawText));
+                        $cleanHtml = preg_replace('/\s*```$/', '', $cleanHtml);
+                        // Hapus tag H1 jika AI tidak sengaja menyertakannya (H1 sudah ada di template)
+                        $cleanHtml = preg_replace('/<h1[^>]*>.*?<\/h1>/is', '', $cleanHtml);
 
-                    return trim($cleanHtml);
+                        return trim($cleanHtml);
+                    }
                 }
+            } catch (\Throwable $e) {
+                Log::warning("NGP Agent SeniorContentWriter Gemini ({$model}) gagal: ".$e->getMessage());
             }
-        } catch (\Throwable $e) {
-            // Log or fallback
         }
 
         return null;
     }
 
     /**
-     * Generator Artikel Ahli Lapangan Terkurasi (Fallback Cerdas & Mandiri).
-     * Menghasilkan teks bahasa manusiawi super lengkap 2.500+ kata berbasis pengalaman lapangan nyata.
+     * Daftar topik terlarang (anti-melebar) berdasarkan kategori agar artikel tidak pernah OOT.
      */
-    protected function generateCuratedFieldExperienceArticle(array $topicData): string
+    protected function getForbiddenOffTopicsByCategory(string $category): string
     {
-        $title = $topicData['title'];
-        $focus = $topicData['focus_keyword'];
-        $geo = $topicData['geo_target'];
-        $category = $topicData['category'];
-        $serviceSlug = $topicData['service_slug'];
-        $problemHighlight = $topicData['field_problem_highlight'];
+        return match ($category) {
+            'WEBSITE' => 'JANGAN membahas kabel LAN, gigitan tikus di plafon, pemasangan router Mikrotik, kipas PC berdebu, grounding petir PLN, atau pengadaan komputer kantor. Fokus 100% pada website, desain, kecepatan web, keamanan web, SEO dasar web, dan konversi orderan sesuai judul.',
+            'SEO & DIGITAL' => 'JANGAN membahas penarikan kabel LAN, gigitan tikus, rakitan komputer, power supply, atau pembersihan debu PC. Fokus 100% pada SEO, kata kunci, Google Search, Google Maps, Schema Markup, GEO AI Overviews, dan pertumbuhan trafik/orderan organik sesuai judul.',
+            'INFRASTRUKTUR IT' => 'JANGAN membahas jasa pembuatan website, template WordPress, plugin judi online, atau pengadaan PC admin/desain grafis. Fokus 100% pada jaringan LAN, kabel Cat6, Fiber Optic, Mikrotik, Wi-Fi Access Point, manajemen bandwidth, dan rack server sesuai judul.',
+            'HARDWARE PC' => 'JANGAN membahas pembuatan website, optimasi SEO Google, atau penarikan kabel LAN plafon. Fokus 100% pada pengadaan komputer, PC rakitan vs built-up/AIO, server kantor, storage NAS, spesifikasi hardware, garansi distributor resmi, dan UPS sesuai judul.',
+            'KONSULTAN IT' => 'JANGAN melebar membahas promosi pembuatan website atau riset kata kunci SEO kecuali sangat relevan dengan judul. Fokus 100% pada maintenance IT kantor, SLA, troubleshooting, keamanan virus/ransomware, SOP pemeliharaan perangkat, dan efisiensi konsultan IT sesuai judul.',
+            default => 'JANGAN melebar ke topik yang tidak berhubungan langsung dengan judul artikel.',
+        };
+    }
+
+    /**
+     * Validasi keterkaitan isi artikel dengan kata-kata inti dari judul.
+     */
+    protected function isStrictlyAlignedWithTitle(string $title, string $html): bool
+    {
+        $stopWords = ['dan', 'di', 'ke', 'dari', 'untuk', 'yang', 'dengan', 'ini', 'itu', 'pada', 'atau', 'cara', 'tips', 'panduan', 'lengkap', 'terbaik', 'tahun', 'anda', 'bisnis', 'solusi', 'mengapa', 'berapa', 'apa', 'bisa', 'agar', 'tanpa'];
+        $cleanTitle = strtolower(preg_replace('/[^a-z0-9\s]/i', ' ', $title));
+        $titleWords = array_values(array_unique(array_filter(
+            preg_split('/\s+/', trim($cleanTitle)),
+            fn ($w) => strlen($w) >= 3 && ! in_array($w, $stopWords, true)
+        )));
+
+        if (empty($titleWords)) {
+            return true;
+        }
+
+        $plainBody = strtolower(strip_tags($html));
+        $matched = 0;
+        foreach ($titleWords as $word) {
+            if (str_contains($plainBody, $word)) {
+                $matched++;
+            }
+        }
+
+        // Minimal 60% kata kunci inti dari judul wajib muncul secara substansial di dalam artikel
+        return ($matched / count($titleWords)) >= 0.6;
+    }
+
+    /**
+     * Fallback Cerdas Berbasis Domain & Judul (100% Terfokus per Kategori & Sub-Topik Judul).
+     * Menggantikan template tunggal lama agar tidak pernah melenceng 70% dari judul.
+     */
+    protected function generateDomainFocusedArticle(array $topicData): string
+    {
+        return match ($topicData['category']) {
+            'SEO & DIGITAL' => $this->buildSeoArticle($topicData),
+            'INFRASTRUKTUR IT' => $this->buildNetworkArticle($topicData),
+            'HARDWARE PC' => $this->buildHardwareArticle($topicData),
+            'KONSULTAN IT' => $this->buildMaintenanceArticle($topicData),
+            default => $this->buildWebsiteArticle($topicData),
+        };
+    }
+
+    /**
+     * Generator Khusus Kategori WEBSITE (100% Fokus Website, Tanpa Bahas LAN/Hardware).
+     */
+    protected function buildWebsiteArticle(array $topicData): string
+    {
+        $title = e($topicData['title']);
+        $focus = e($topicData['focus_keyword']);
+        $geo = e($topicData['geo_target']);
+        $problem = e($topicData['field_problem_highlight']);
+        $serviceUrl = $this->resolveServiceUrl('WEBSITE');
+        $waText = urlencode("Halo PT. Nazwa Graha Pratama, saya membaca artikel \"{$topicData['title']}\" dan ingin konsultasi pembuatan website.");
+        $lowerTitle = strtolower($topicData['title']);
+
+        $isLaravel = Str::contains($lowerTitle, ['laravel', 'custom', 'keamanan']);
+        $isPrice = Str::contains($lowerTitle, ['biaya', 'harga', 'estimasi', 'rincian']);
+        $isFactory = Str::contains($lowerTitle, ['pabrik', 'citeureup', 'company profile', 'industri']);
+        $isSpeed = Str::contains($lowerTitle, ['cepat', 'speed', 'rto', '95+']);
+
+        $specificSectionHeading = 'Standar Wajib Website Bisnis Modern yang Siap Mendatangkan Orderan';
+        $specificSectionBody = <<<HTML
+<p>Agar investasi <strong>{$focus}</strong> benar-benar menghasilkan prospek dan bukan sekadar pajangan digital, ada lima standar teknis yang wajib dipenuhi sejak hari pertama peluncuran:</p>
+<ul>
+  <li><strong>Kecepatan Muat Mobile di Bawah 2,5 Detik:</strong> Mayoritas calon pembeli di {$geo} mengakses Google lewat ponsel. Halaman yang lambat membuat lebih dari 53% pengunjung langsung menekan tombol kembali sebelum sempat melihat penawaran Anda.</li>
+  <li><strong>Struktur Copywriting Berorientasi Konversi:</strong> Headline langsung menjawab masalah pembeli, menampilkan portofolio/bukti nyata, rincian layanan yang transparan, dan tombol WhatsApp melayang (floating CTA) yang mudah diklik.</li>
+  <li><strong>Arsitektur SEO On-Page &amp; Schema Markup Valid:</strong> Tag H1–H3 rapi, URL bersih, meta title &amp; description menarik klik, sitemap XML otomatis, serta integrasi Google Search Console agar cepat terindeks halaman 1.</li>
+  <li><strong>Keamanan HTTPS SSL &amp; Proteksi Anti-Malware:</strong> Bebas dari tema atau plugin bajakan yang sering menjadi celah sisipan halaman judi online yang merusak reputasi domain bisnis.</li>
+  <li><strong>Kepemilikan Penuh Domain &amp; Akses Hosting:</strong> Klien memegang kendali penuh atas aset digitalnya, lengkap dengan garansi pemeliharaan teknis resmi dari tim developer.</li>
+</ul>
+HTML;
+
+        if ($isLaravel) {
+            $specificSectionHeading = 'Mengapa Website Custom Laravel Jauh Lebih Aman &amp; Kencang Dibanding CMS Pasaran?';
+            $specificSectionBody = <<<HTML
+<p>Untuk perusahaan yang membutuhkan stabilitas tinggi dan perlindungan reputasi merek, memilih <strong>{$focus}</strong> berbasis framework Laravel memberikan keunggulan struktural yang tidak bisa ditandingi template CMS instan:</p>
+<ul>
+  <li><strong>Kebal dari Celah Plugin Bajakan &amp; Malware Judi Online:</strong> Laravel tidak bergantung pada puluhan plugin pihak ketiga yang rawan dibobol. Proteksi bawaan terhadap SQL Injection, XSS, dan CSRF sudah aktif di level inti kode.</li>
+  <li><strong>Tahan Lonjakan Ribuan Pengunjung Sekaligus:</strong> Dengan arsitektur MVC yang bersih, query database teroptimasi, serta dukungan Redis/OPcache, website tetap responsif saat kampanye iklan atau promosi besar berjalan.</li>
+  <li><strong>Fitur 100% Custom Sesuai Alur Bisnis:</strong> Mulai dari kalkulator penawaran otomatis, portal klien, manajemen katalog produk, integrasi payment gateway, hingga dashboard admin ringan yang mudah dipakai staf non-IT.</li>
+  <li><strong>Skor Core Web Vitals &amp; PageSpeed 95+:</strong> Tanpa skrip bloatware yang tidak terpakai, halaman terbuka seketika sehingga disukai algoritma peringkat Google.</li>
+</ul>
+HTML;
+        } elseif ($isFactory) {
+            $specificSectionHeading = 'Elemen Wajib Website Company Profile Pabrik &amp; Perusahaan B2B agar Lolos Verifikasi Tender';
+            $specificSectionBody = <<<HTML
+<p>Bagi manufaktur, supplier, dan kontraktor di kawasan industri {$geo}, website company profile adalah wajah kredibilitas pertama yang diperiksa tim procurement dan buyer korporat sebelum menjadwalkan kunjungan pabrik:</p>
+<ul>
+  <li><strong>Profil Legalitas, Kapasitas Produksi &amp; Sertifikasi:</strong> Tampilkan profil perusahaan, standar mutu (ISO/SNI), kapasitas mesin, serta galeri fasilitas produksi yang meyakinkan.</li>
+  <li><strong>Katalog Produk &amp; Spesifikasi Teknis Terstruktur:</strong> Permudah tim purchasing klien menemukan spesifikasi material, minimum order, dan tombol Request for Quotation (RFQ) langsung ke tim sales Anda.</li>
+  <li><strong>Domain Resmi .co.id &amp; Email Korporat:</strong> Penggunaan email berdomain sendiri seperti <code>sales@perusahaananda.co.id</code> meningkatkan tingkat kepercayaan secara drastis dibandingkan email gratisan saat mengirim penawaran tender.</li>
+  <li><strong>Optimasi Kata Kunci B2B Lokal &amp; Nasional:</strong> Menangkap pencarian buyer yang mengetikkan nama produk manufaktur atau jasa industri di area {$geo} dan Jabodetabek.</li>
+</ul>
+HTML;
+        } elseif ($isSpeed) {
+            $specificSectionHeading = 'Rahasia Teknis Mencapai Skor Google PageSpeed 95+ dan Bebas RTO';
+            $specificSectionBody = <<<HTML
+<p>Website cepat bukan kebetulan, melainkan hasil rekayasa teknis yang disiplin sejak tahap perancangan. Berikut komponen utama yang diterapkan tim <strong>PT. Nazwa Graha Pratama</strong> dalam layanan <strong>{$focus}</strong>:</p>
+<ul>
+  <li><strong>Cloud Server NVMe dengan Uptime 99,9%:</strong> Menghindari shared hosting murahan yang penuh sesak ribuan situs sehingga bebas dari galat 503 atau Request Time Out (RTO).</li>
+  <li><strong>Optimasi Aset Modern (WebP &amp; Lazy Loading):</strong> Seluruh gambar dikompresi ke format WebP ringan tanpa mengurangi ketajaman visual, sehingga metrik Largest Contentful Paint (LCP) terjaga di bawah 2 detik.</li>
+  <li><strong>Kode Bersih Tanpa Bloatware:</strong> Meminimalkan JavaScript dan CSS yang memblokir rendering (render-blocking resources) agar tampilan langsung muncul di layar ponsel pengguna.</li>
+  <li><strong>Caching Multi-Layer &amp; CDN Ready:</strong> Memastikan respon server (TTFB) sangat rendah baik untuk pengunjung lokal {$geo} maupun seluruh Indonesia.</li>
+</ul>
+HTML;
+        } elseif ($isPrice) {
+            $specificSectionHeading = 'Bedah Komponen Biaya Pembuatan Website: Apa Saja yang Sebenarnya Anda Bayar?';
+            $specificSectionBody = <<<HTML
+<p>Banyak pemilik usaha di {$geo} bingung mengapa ada penawaran website seharga Rp 300 ribu sementara yang lain Rp 2,5 juta hingga belasan juta. Memahami komponen pembentuk <strong>{$focus}</strong> melindungi Anda dari jebakan biaya tersembunyi:</p>
+<ul>
+  <li><strong>Registrasi Domain Resmi (.com / .co.id):</strong> Identitas merek jangka panjang yang wajib didaftarkan atas nama bisnis Anda dengan biaya perpanjangan tahunan yang jelas sejak awal.</li>
+  <li><strong>Kualitas Cloud Hosting &amp; SSL:</strong> Menentukan kecepatan akses, kapasitas penyimpanan, serta kestabilan website agar tidak sering down.</li>
+  <li><strong>Desain UI/UX &amp; Copywriting Penjualan:</strong> Website yang dirancang khusus sesuai karakter bisnis Anda jauh lebih efektif mengonversi pengunjung menjadi pembeli dibanding template generik.</li>
+  <li><strong>Setup SEO Dasar, Integrasi WhatsApp &amp; Garansi Maintenance:</strong> Termasuk pendaftaran Google Search Console, sitemap, backup berkala, serta dukungan teknis jika ada kendala.</li>
+</ul>
+HTML;
+        }
 
         return <<<HTML
-<div class="article-content space-y-6 text-slate-200 leading-relaxed">
+<div class="article-highlight-box">
+  <div class="article-highlight-title">Ringkasan Inti Panduan</div>
+  <p><strong>{$title}</strong> — Memiliki website bisnis yang cepat, aman, dan teroptimasi SEO adalah aset penjualan 24 jam bagi pelaku usaha di <strong>{$geo}</strong>. Panduan ini membedah akar masalah website sepi orderan, standar teknis wajib agar tembus halaman 1 Google, rincian paket biaya transparan mulai Rp 1.500.000, hingga cara memulai bersama <strong>PT. Nazwa Graha Pratama</strong>.</p>
+</div>
 
-    <!-- Direct Answer Box for GEO (Google AI Overviews & Perplexity) -->
-    <div class="my-6 p-6 rounded-2xl bg-slate-850 border border-orange-500/30 bg-[#0F172A] shadow-xl">
-        <div class="flex items-center gap-2 mb-3 text-orange-400 font-bold text-sm tracking-wide uppercase">
-            <svg class="w-5 h-5 text-orange-400 inline" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-            </svg>
-            Ringkasan Eksekutif &amp; Fakta Langsung
-        </div>
-        <p class="text-slate-300 text-base leading-relaxed">
-            <strong>{$title}:</strong> Berdasarkan evaluasi lapangan oleh konsultan teknis <em>Nazwa Graha Pratama</em> di wilayah {$geo}, kebutuhan akan solusi {$focus} yang stabil dan bergaransi menjadi faktor penentu kelangsungan operasional bisnis. Banyak pelaku usaha menghadapi kendala serius seperti sistem yang sering macet, koneksi putus-nyambung, hingga website yang sepi orderan karena tidak terindeks dengan baik di Google. Penanganan yang tepat memerlukan kombinasi audit perangkat keras, arsitektur software berkecepatan tinggi (PageSpeed 95+), dan manajemen jaringan terstruktur mulai dari Rp 1.500.000 dengan garansi pemeliharaan resmi.
-        </p>
-    </div>
+<p>Memilih layanan <strong>{$focus}</strong> yang tepat bukan sekadar mencari harga paling murah, melainkan memastikan setiap rupiah yang Anda investasikan mampu mendatangkan calon pelanggan baru secara konsisten. Di wilayah <strong>{$geo}</strong>, persaingan bisnis digital makin ketat: calon pembeli kini selalu mencari referensi di Google sebelum menghubungi penjual lewat WhatsApp.</p>
 
-    <p class="text-lg text-slate-300">
-        Jika Anda adalah pemilik usaha, pimpinan operasional, manajer pabrik, atau penanggung jawab divisi di kawasan <strong>{$geo}</strong>, Anda pasti memahami betapa frustrasinya saat operasional bisnis terhenti hanya karena infrastruktur teknologi mengalami gangguan. Mulai dari mesin kasir kasir POS yang tiba-tiba offline, kabel jaringan di plafon yang digigit tikus hingga putus, website perusahaan yang disusupi malware judi online, hingga calon pembeli yang beralih ke kompetitor karena bisnis Anda tidak ditemukan di Google.
-    </p>
+<h2 id="akar-masalah-website-bisnis">1. Realita di Lapangan: Mengapa Banyak Website Bisnis di {$geo} Gagal Menghasilkan Orderan?</h2>
+<p>Dari hasil audit puluhan website UMKM dan perusahaan di {$geo}, tim web developer <strong>PT. Nazwa Graha Pratama</strong> menemukan pola masalah yang terus berulang:</p>
+<blockquote>&ldquo;{$problem}&rdquo;</blockquote>
+<p>Sebagian besar kasus berawal dari keputusan terburu-buru memilih jasa pembuatan web yang hanya mengejar tampilan sekilas tanpa memperhatikan fondasi teknis. Website selesai dalam sehari menggunakan template berat, namun tidak pernah diatur struktur kata kuncinya, tidak ramah pengguna HP, dan tidak memiliki alur ajakan konsultasi (CTA) yang jelas. Akibatnya, website tenggelam di halaman belakang Google dan pemilik usaha merasa kapok berinvestasi di dunia digital.</p>
 
-    <p>
-        Melalui artikel panduan mendalam ini, kami dari tim teknis <strong>Nazwa Graha Pratama (NGP)</strong> tidak akan menyajikan teori abstrak dari buku teks. Kami akan membagikan studi kasus nyata dari pengalaman menangani puluhan proyek di lapangan di seputar Ciawi, Sentul, Cibinong, Gunung Putri, hingga kawasan industri Citeureup. Kami mengupas tuntas akar permasalahan yang kerap terjadi, langkah audit mandiri yang bisa Anda lakukan hari ini, hingga solusi permanen yang hemat biaya dan bergaransi resmi.
-    </p>
+<h2 id="standar-teknis-website">2. {$specificSectionHeading}</h2>
+{$specificSectionBody}
 
-    <h2 class="text-2xl font-bold text-white mt-10 mb-4 border-l-4 border-orange-500 pl-4">
-        1. Studi Kasus Nyata di Lapangan: Kendala yang Sering Terjadi di Wilayah {$geo}
-    </h2>
+<h2 id="checklist-audit-website">3. Checklist Evaluasi Sebelum Anda Memesan {$focus}</h2>
+<p>Sebelum menyetujui penawaran dari vendor mana pun, pastikan Anda menanyakan dan memverifikasi 6 poin berikut agar tidak kecewa di kemudian hari:</p>
+<ol>
+  <li><strong>Cek Portofolio Live &amp; Kecepatannya:</strong> Buka contoh website yang pernah dibuat vendor tersebut di ponsel Anda, lalu uji skornya di Google PageSpeed Insights.</li>
+  <li><strong>Pastikan Transparansi Biaya Perpanjangan Tahun Berikutnya:</strong> Tanyakan secara tertulis berapa biaya perpanjangan domain dan hosting di tahun ke-2 agar tidak kaget dengan tagihan mendadak.</li>
+  <li><strong>Tanyakan Struktur SEO &amp; Indexing Google:</strong> Pastikan layanan sudah mencakup pengaturan Meta Title, Meta Description, Sitemap XML, dan pendaftaran Google Search Console.</li>
+  <li><strong>Verifikasi Hak Akses Penuh:</strong> Pastikan Anda menerima akses login admin website dan transparansi kepemilikan domain.</li>
+  <li><strong>Keamanan &amp; Backup Berkala:</strong> Pastikan website bebas dari plugin bajakan serta dilengkapi sertifikat SSL aktif dan jadwal backup rutin.</li>
+  <li><strong>Alamat Kantor Fisik &amp; Garansi Resmi:</strong> Pilih mitra berbadan usaha atau berkantor jelas di {$geo} agar mudah diajak berdiskusi dan bertanggung jawab penuh setelah proyek serah terima.</li>
+</ol>
 
-    <p>
-        Sebagai konsultan IT yang berpusat di Ciawi Bogor, kami sering kali menerima panggilan darurat dari berbagai jenis usaha. Salah satu keluhan utama yang paling sering kami temui adalah:
-    </p>
+<h2 id="rincian-paket-biaya-website">4. Rincian Paket &amp; Estimasi Biaya Pembuatan Website di PT. Nazwa Graha Pratama</h2>
+<p>Kami menyusun pilihan paket <strong>{$focus}</strong> yang transparan tanpa biaya tersembunyi, disesuaikan dengan skala bisnis UMKM hingga korporat di {$geo}:</p>
 
-    <blockquote class="p-4 my-4 border-l-4 border-orange-400 bg-slate-900 rounded-r-xl italic text-slate-300">
-        &ldquo;{$problemHighlight}&rdquo;
-    </blockquote>
+<div class="table-responsive-wrapper">
+  <div class="table-scroll-hint">← Geser tabel untuk melihat detail lengkap →</div>
+  <table class="article-table">
+    <thead>
+      <tr>
+        <th>Paket Layanan Website</th>
+        <th>Spesifikasi &amp; Fitur Utama</th>
+        <th>Ideal Untuk</th>
+        <th>Estimasi Investasi</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Paket Starter UMKM</strong></td>
+        <td>Landing Page konversi tinggi, Gratis Domain .com, Cloud Hosting SSD, SSL HTTPS, Tombol Order WhatsApp, Setup SEO Dasar, Garansi 3 Bulan.</td>
+        <td>UMKM, Toko Lokal, Penyedia Jasa Perorangan di {$geo}.</td>
+        <td><strong>Mulai Rp 1.500.000</strong></td>
+      </tr>
+      <tr>
+        <td><strong>Paket Bisnis Pro (Favorit)</strong></td>
+        <td>Website Company Profile Multi-Page (hingga 7 halaman), Desain Custom Elegan, Optimasi SEO Lokal &amp; Google Maps, Skor Speed 90+, Email Bisnis, Garansi 6 Bulan.</td>
+        <td>Perusahaan CV/PT, Klinik, Sekolah, Restoran, Villa &amp; Properti.</td>
+        <td><strong>Mulai Rp 2.500.000</strong></td>
+      </tr>
+      <tr>
+        <td><strong>Paket Custom Laravel Enterprise</strong></td>
+        <td>Aplikasi Web Custom Framework Laravel, Database MySQL Teroptimasi, Dashboard Admin Khusus, Keamanan Anti-Malware, Tahan Trafik Tinggi, Garansi 12 Bulan.</td>
+        <td>Pabrik Manufaktur, Portal Bisnis, Startup, Sistem Informasi Khusus.</td>
+        <td><strong>Mulai Rp 4.500.000+</strong></td>
+      </tr>
+    </tbody>
+  </table>
+</div>
 
-    <p>
-        Mari kita ambil satu contoh kasus nyata pada sebuah pabrik manufaktur di kawasan Citeureup Bogor. Perusahaan tersebut memiliki sekitar 45 staf administrasi dan gudang. Setiap pukul 10.00 pagi dan 14.00 siang, seluruh koneksi internet dan akses software inventori mendadak lumpuh total. Karyawan gudang tidak bisa mencetak surat jalan pengiriman barang, bagian keuangan tidak bisa memverifikasi pembayaran bank, dan rapat video Zoom direksi dengan klien luar negeri selalu terputus dengan status <em>Request Time Out (RTO)</em>.
-    </p>
+<h2 id="alur-pengerjaan-website">5. Alur Pengerjaan Cepat, Rapi, dan Terima Beres</h2>
+<p>Anda tidak perlu pusing memikirkan istilah teknis yang rumit. Tim <strong>PT. Nazwa Graha Pratama</strong> menangani seluruh proses secara terstruktur dalam 4 tahap:</p>
+<ol>
+  <li><strong>Konsultasi Kebutuhan &amp; Riset Kata Kunci:</strong> Kami memetakan target pembeli Anda di {$geo}, layanan unggulan, dan kata kunci potensial di Google.</li>
+  <li><strong>Perancangan Desain &amp; Pengembangan:</strong> Tim desainer dan developer membangun tampilan responsif mobile-first beserta struktur konten yang persuasif.</li>
+  <li><strong>Uji Kecepatan, Keamanan &amp; Setup SEO:</strong> Website diuji di berbagai perangkat, dioptimasi kecepatannya, dipasangi Schema Markup valid, dan didaftarkan ke Google Search Console.</li>
+  <li><strong>Peluncuran, Pelatihan Singkat &amp; Garansi:</strong> Website resmi tayang, Anda mendapatkan panduan penggunaan dashboard, serta dukungan garansi teknis penuh.</li>
+</ol>
 
-    <p>
-        Pihak manajemen pabrik sempat memanggil pihak provider internet (ISP) sebanyak 4 kali. Namun pihak provider selalu menjawab: <em>&ldquo;Dari sentral kami sinyal normal dan bandwidth 100 Mbps masuk lancar, Pak.&rdquo;</em> Masalah tetap tidak selesai selama berminggu-minggu, menyebabkan kerugian operasional jutaan rupiah setiap harinya akibat keterlambatan pengiriman truk logistik.
-    </p>
+<h2 id="keunggulan-ngp-website">6. Mengapa Pengusaha di {$geo} Mempercayakan Website Bisnisnya kepada PT. Nazwa Graha Pratama?</h2>
+<p>Berlokasi nyata di <strong>Jl. Banjarwangi 1 Blok A2 No.9, Ciawi, Bogor</strong>, <strong>PT. Nazwa Graha Pratama</strong> menggabungkan ketangguhan rekayasa web modern dengan pemahaman tajam tentang strategi SEO lokal. Kami tidak hanya membuat website yang enak dilihat, melainkan mesin pencari prospek yang bekerja 24 jam untuk meningkatkan omzet Anda.</p>
 
-    <p>
-        Ketika tim teknisi <strong>Nazwa Graha Pratama</strong> diundang untuk melakukan audit menyeluruh di lokasi pabrik, kami menemukan fakta mengejutkan yang sering diabaikan:
-    </p>
+<div class="article-highlight-box">
+  <div class="article-highlight-title">Siap Punya Website Profesional yang Menghasilkan Orderan?</div>
+  <p>Konsultasikan rencana website bisnis Anda secara gratis bersama tim ahli kami. Lihat detail paket lengkap di halaman <a href="{$serviceUrl}">Layanan Jasa Pembuatan Website PT. Nazwa Graha Pratama</a> atau langsung chat WhatsApp ke <a href="https://wa.me/6281298506111?text={$waText}" target="_blank" rel="noopener">0812-9850-6111</a> untuk mendapatkan estimasi RAB dan rekomendasi konsep terbaik hari ini.</p>
+</div>
+HTML;
+    }
 
-    <ul class="list-disc pl-6 space-y-2 text-slate-300">
-        <li><strong>Router Bawaan ISP Mengalami Overheating &amp; Session Exhaustion:</strong> Router plastik standar rumahan dipaksa menangani lebih dari 70 perangkat aktif (laptop staf, printer jaringan, ponsel karyawan, dan kamera CCTV). CPU router mencapai 100% dan memori hang.</li>
-        <li><strong>Kabel Jaringan Campur Aduk Tanpa Pelindung:</strong> Kabel UTP Cat5e murahan dipasang menjuntai di atas plafon pabrik tanpa pipa pelindung (conduit), sehingga beberapa titik terkelupas digigit hama tikus dan mengalami induksi elektromagnetik dari kabel listrik mesin berat.</li>
-        <li><strong>Ketiadaan Manajemen Bandwidth (QoS):</strong> Ternyata ada dua komputer di ruang istirahat yang sedang melakukan update otomatis Windows dan streaming video 4K secara bersamaan, menyedot 80% kuota bandwidth seluruh kantor tanpa ada pembagian prioritas.</li>
-    </ul>
+    /**
+     * Generator Khusus Kategori SEO & DIGITAL (100% Fokus SEO, Google Maps, Schema & GEO AI).
+     */
+    protected function buildSeoArticle(array $topicData): string
+    {
+        $title = e($topicData['title']);
+        $focus = e($topicData['focus_keyword']);
+        $geo = e($topicData['geo_target']);
+        $problem = e($topicData['field_problem_highlight']);
+        $serviceUrl = $this->resolveServiceUrl('SEO & DIGITAL');
+        $waText = urlencode("Halo PT. Nazwa Graha Pratama, saya membaca artikel \"{$topicData['title']}\" dan ingin konsultasi audit & optimasi SEO.");
+        $lowerTitle = strtolower($topicData['title']);
 
-    <h3 class="text-xl font-bold text-orange-400 mt-6 mb-2">Studi Kasus 2: Klinik &amp; Unit Usaha Jasa di Ciawi yang Tenggelam dari Pencarian Google</h3>
-    <p>
-        Kasus lain yang tak kalah sering kami tangani adalah dari sektor jasa kesehatan dan perhotelan di jalur Ciawi-Puncak. Sebuah klinik spesialis dan penginapan mengeluhkan penurunan pengunjung hingga 60% dalam kurun waktu satu tahun. Pemilik merasa sudah memiliki website yang dibuat 3 tahun lalu. Namun saat kami melakukan pengujian live search di Google dengan kata kunci lokal seperti <em>&ldquo;klinik terdekat di Ciawi&rdquo;</em> atau <em>&ldquo;penginapan nyaman di Ciawi Bogor&rdquo;</em>, website klinik tersebut berada di halaman 7 Google, sementara titik lokasi Google Maps mereka berstatus &ldquo;Unclaimed&rdquo; dengan nomor telepon lama yang sudah hangus.
-    </p>
-    <p>
-        Setelah tim NGP melakukan penataan ulang total: memindahkan website ke arsitektur Laravel yang kencang, memverifikasi profil Google Bisnis dengan foto gedung beresolusi tinggi, menanamkan Schema Markup LocalBusiness dengan koordinat GPS presisi, dan memasang tombol WhatsApp langsung ke meja resepsionis, jumlah chat reservasi meningkat 320% hanya dalam tempo 45 hari kerja.
-    </p>
+        $isGeoAi = Str::contains($lowerTitle, ['geo', 'gemini', 'chatgpt', 'ai']);
+        $isAudit = Str::contains($lowerTitle, ['audit', 'sepi', 'memperbaiki']);
+        $isMaps = Str::contains($lowerTitle, ['maps', 'riset kata kunci', 'lokal']);
+        $isSchema = Str::contains($lowerTitle, ['schema', 'on-page']);
 
-    <h2 class="text-2xl font-bold text-white mt-10 mb-4 border-l-4 border-orange-500 pl-4">
-        2. Analisis Teknis Akar Masalah: Mengapa Hal Ini Bisa Terjadi?
-    </h2>
+        $coreStrategyTitle = 'Pilar Strategi SEO Modern untuk Mendominasi Halaman 1 Google';
+        $coreStrategyHtml = <<<HTML
+<p>Agar website bisnis Anda di {$geo} konsisten naik ke posisi teratas tanpa takut terkena penalti algoritma Google, optimasi <strong>{$focus}</strong> wajib menerapkan 4 pilar teknik white-hat berikut:</p>
+<ul>
+  <li><strong>Riset Kata Kunci Berbasis Buyer Intent:</strong> Memprioritaskan kata kunci yang diketik orang saat siap membeli atau memesan jasa (transaksional), bukan sekadar kata kunci umum yang ramai klik tapi nol konversi.</li>
+  <li><strong>Optimasi On-Page &amp; Arsitektur Konten E-E-A-T:</strong> Menyusun judul, heading H1–H3, meta snippet, dan isi konten yang langsung menjawab kebutuhan calon pelanggan secara mendalam dan kredibel.</li>
+  <li><strong>Technical SEO &amp; Core Web Vitals Sehat:</strong> Memastikan sitemap XML, canonical URL, kecepatan muat mobile, dan pengindeksan di Google Search Console bersih dari error kritis.</li>
+  <li><strong>Otoritas Lokal (Local SEO &amp; Google Business Profile):</strong> Menyinkronkan data NAP (Nama, Alamat, Nomor Telepon) antara website dan Google Maps agar bisnis Anda muncul di kotak 3 besar peta Google.</li>
+</ul>
+HTML;
 
-    <p>
-        Masalah di atas bukan sekadar nasib buruk atau kebetulan semata. Dalam ranah infrastruktur teknologi dan pemasaran digital di {$geo}, terdapat 4 akar penyebab mendasar yang paling sering kami identifikasi:
-    </p>
+        if ($isGeoAi) {
+            $coreStrategyTitle = 'Cara Kerja GEO (Generative Engine Optimization) agar Brand Anda Direkomendasikan Gemini &amp; ChatGPT';
+            $coreStrategyHtml = <<<HTML
+<p>Mesin pencari AI seperti Google AI Overviews, Gemini, dan SearchGPT tidak sekadar mencocokkan kata kunci—mereka membaca <strong>entitas, struktur fakta langsung, dan kredibilitas sumber</strong>. Berikut teknik inti <strong>{$focus}</strong> yang terbukti efektif:</p>
+<ul>
+  <li><strong>Blok Direct Answer (TL;DR) di Awal Halaman:</strong> Menyajikan ringkasan 2–3 kalimat padat fakta yang langsung menjawab pertanyaan utama pencari sehingga mudah dikutip oleh Google AI Overviews.</li>
+  <li><strong>Structured Data JSON-LD Tanpa Error:</strong> Menggunakan skema <code>LocalBusiness</code>, <code>BlogPosting</code>, <code>BreadcrumbList</code>, dan <code>FAQPage</code> secara valid agar mesin AI memahami siapa Anda, apa layanan Anda, dan di mana lokasi kantor Anda.</li>
+  <li><strong>Pengayaan Semantic Entities &amp; LSI:</strong> Menyebutkan istilah teknis, cakupan wilayah {$geo}, kisaran harga transparan, dan bukti layanan nyata untuk memperkuat topical authority.</li>
+  <li><strong>Format Konten Mudah Dipindai (Tabel &amp; Daftar Terstruktur):</strong> Mesin AI menyukai tabel perbandingan dan poin langkah konkret sebagai bahan rujukan jawaban ringkas.</li>
+</ul>
+HTML;
+        } elseif ($isAudit) {
+            $coreStrategyTitle = '5 Penyebab Utama Website Sepi Pengunjung (Hasil Audit Google Search Console)';
+            $coreStrategyHtml = <<<HTML
+<p>Saat tim <strong>PT. Nazwa Graha Pratama</strong> menjalankan <strong>{$focus}</strong>, berikut 5 masalah teknis paling sering ditemukan yang membuat website bisnis sepi pengunjung:</p>
+<ul>
+  <li><strong>Halaman Tidak Terindeks atau Terblokir Robots/Noindex:</strong> Website bisa dibuka manual, tetapi Google tidak menyimpannya ke indeks pencarian karena kesalahan konfigurasi teknis atau sitemap rusak.</li>
+  <li><strong>Kanibalisasi &amp; Salah Bidik Kata Kunci:</strong> Judul halaman terlalu umum sehingga gagal bersaing dengan portal raksasa, sementara kata kunci lokal {$geo} berniat beli tinggi malah tidak dibidik.</li>
+  <li><strong>Meta Title &amp; Description Tidak Menarik Klik (CTR Rendah):</strong> Tampil di Google namun terpotong atau tidak meyakinkan, sehingga pencari lebih memilih mengklik kompetitor di bawahnya.</li>
+  <li><strong>Loading Mobile Lambat &amp; Struktur Heading Acak:</strong> Penggunaan gambar berukuran megabyte dan banyak tag H1 ganda membuat pengalaman pengguna buruk dan bounce rate tinggi.</li>
+  <li><strong>Error Schema Markup di GSC:</strong> Pemasangan struktur data yang keliru memicu peringatan kritis di Google Search Console dan menghambat tampilnya Rich Snippet.</li>
+</ul>
+HTML;
+        } elseif ($isMaps) {
+            $coreStrategyTitle = 'Metode Riset Kata Kunci Lokal &amp; Dominasi Google Maps (Local Pack) di {$geo}';
+            $coreStrategyHtml = <<<HTML
+<p>Pencarian lokal seperti <em>"jasa ... terdekat di {$geo}"</em> memiliki tingkat konversi telepon dan WhatsApp jauh lebih tinggi dibanding pencarian nasional. Begini cara mengeksekusi <strong>{$focus}</strong> secara tepat:</p>
+<ul>
+  <li><strong>Pemetaan Kata Kunci Layanan + Kecamatan/Kota:</strong> Kombinasikan kata kunci inti layanan dengan area potensial seperti Ciawi, Sentul, Cibinong, Kota Bogor, dan sekitarnya.</li>
+  <li><strong>Optimasi Profil Google Business Profile 100%:</strong> Lengkapi kategori utama &amp; tambahan, jam operasional, deskripsi berkunci kata, foto asli kantor/tim ber-geotag, serta tautan ke halaman layanan website.</li>
+  <li><strong>Strategi Ulasan Pelanggan Berkata Kunci Alami:</strong> Ajak klien puas memberikan ulasan autentik yang menyebutkan layanan yang mereka gunakan, lalu balas setiap ulasan secara profesional.</li>
+  <li><strong>Halaman Landing Lokal yang Relevan:</strong> Buat konten edukatif dan halaman layanan yang secara nyata membahas kebutuhan pelanggan di area {$geo}.</li>
+</ul>
+HTML;
+        } elseif ($isSchema) {
+            $coreStrategyTitle = 'Checklist Optimasi On-Page &amp; Pemasangan Schema Markup JSON-LD Valid GSC';
+            $coreStrategyHtml = <<<HTML
+<p>Menerapkan <strong>{$focus}</strong> yang benar membantu crawler Google memahami konteks halaman dalam hitungan milidetik sekaligus membuka peluang tampilnya Rich Results:</p>
+<ul>
+  <li><strong>Hierarki Heading Presisi:</strong> Gunakan tepat 1 tag <code>&lt;h1&gt;</code> berisi focus keyword, diikuti <code>&lt;h2&gt;</code> dan <code>&lt;h3&gt;</code> yang logis dan fokus pada satu topik utama.</li>
+  <li><strong>Meta Title (≤ 65 Karakter) &amp; Meta Description (150–160 Karakter):</strong> Pastikan tidak terpotong di SERP Google dan memuat manfaat utama + ajakan aksi.</li>
+  <li><strong>Internal Linking Kontekstual:</strong> Hubungkan artikel pendukung ke halaman layanan utama dengan anchor text yang relevan untuk mengalirkan otoritas halaman.</li>
+  <li><strong>Validasi Schema JSON-LD:</strong> Gunakan tipe skema yang tepat (<code>BlogPosting</code> + <code>BreadcrumbList</code> + <code>FAQPage</code> pada artikel; <code>LocalBusiness</code> pada halaman utama/layanan) dan hindari menempelkan <code>aggregateRating</code> pada tipe <code>Service</code> yang memicu error kritis di GSC.</li>
+</ul>
+HTML;
+        }
 
-    <h3 class="text-xl font-bold text-orange-400 mt-6 mb-2">A. Pendekatan &ldquo;Asal Murah Tanpa Standar Industri&rdquo;</h3>
-    <p>
-        Banyak perusahaan tergoda menggunakan jasa lepas atau membeli perangkat dengan harga miring di marketplace tanpa memikirkan kelayakan jangka panjang. Sebagai contoh, dalam pembuatan website: membuat website company profile seharga Rp 300.000 dari template bajakan WordPress. Website memang tampak bagus di hari pertama. Namun 3 bulan kemudian, website tersebut disusupi skrip judi online (backlink spam) karena plugin bajakan tidak pernah diperbarui, hosting murahan sering down, dan Google langsung memblokir website tersebut dari hasil pencarian (Blacklist Malware).
-    </p>
+        return <<<HTML
+<div class="article-highlight-box">
+  <div class="article-highlight-title">Ringkasan Inti Panduan SEO &amp; GEO</div>
+  <p><strong>{$title}</strong> — Mendominasi hasil pencarian Google dan rekomendasi AI di wilayah <strong>{$geo}</strong> adalah cara paling efisien untuk mendatangkan pelanggan potensial tanpa terus-menerus membakar anggaran iklan harian. Panduan ini mengulas diagnosa masalah visibilitas, langkah optimasi terukur, serta estimasi layanan SEO bergaransi dari <strong>PT. Nazwa Graha Pratama</strong>.</p>
+</div>
 
-    <h3 class="text-xl font-bold text-orange-400 mt-6 mb-2">B. Topologi Jaringan yang Tidak Scalable (Tidak Siap Tumbuh)</h3>
-    <p>
-        Banyak kantor bermula dari 3-5 komputer, lalu berkembang menjadi 20-50 komputer tanpa pernah mendesain ulang topologi jaringan. Mereka hanya menambah switch-hub murah 8-port secara bercabang-cabang (*daisy-chaining*). Akibatnya, jika satu switch di ruangan depan bermasalah, seluruh switch di belakangnya ikut lumpuh. Jaringan tidak memiliki segmentasi VLAN untuk memisahkan antara data sensitif keuangan, data operasional, dan Wi-Fi tamu (guest network).
-    </p>
+<p>Setiap hari, ratusan hingga ribuan calon pelanggan di <strong>{$geo}</strong> mengetikkan kebutuhan produk dan jasa mereka langsung di kolom pencarian Google maupun asisten AI. Jika website bisnis Anda tidak berada di halaman pertama, hampir seluruh peluang transaksi tersebut otomatis diambil oleh kompetitor. Melalui panduan <strong>{$focus}</strong> ini, kami membagikan kerangka kerja nyata yang terbukti meningkatkan peringkat dan rasio chat masuk.</p>
 
-    <h3 class="text-xl font-bold text-orange-400 mt-6 mb-2">C. Tidak Adanya Manajemen Daya Listrik &amp; Pembumian (Grounding)</h3>
-    <p>
-        Karakteristik geografis Bogor dikenal sebagai &ldquo;Kota Petir&rdquo; dengan intensitas sambaran petir dan lonjakan tegangan listrik PLN yang sangat tinggi, terutama pada sore hari di musim penghujan. Banyak perusahaan menempatkan server, switch utama, dan komputer kerja tanpa UPS (Uninterruptible Power Supply) online dan tanpa proteksi grounding listrik yang memadai. Satu kali lonjakan voltase dapat menghanguskan power supply, merusak harddisk penyimpan data keuangan, dan melumpuhkan operasional berhari-hari.
-    </p>
+<h2 id="masalah-visibilitas-google">1. Mengapa Website Bisnis Anda Sulit Ditemukan di Halaman 1 Google?</h2>
+<p>Berdasarkan pengalaman tim SEO <strong>PT. Nazwa Graha Pratama</strong> menangani klien lokal di {$geo}, kendala paling sering dialami pemilik usaha adalah:</p>
+<blockquote>&ldquo;{$problem}&rdquo;</blockquote>
+<p>Banyak pemilik bisnis mengira setelah website selesai dibuat, pengunjung akan otomatis berdatangan. Padahal, tanpa optimasi kata kunci, pembenahan teknis Google Search Console, dan penguatan sinyal lokal, Google tidak memiliki alasan kuat untuk menempatkan website Anda di atas pesaing yang sudah lebih dulu mengoptimasi halamannya.</p>
 
-    <h3 class="text-xl font-bold text-orange-400 mt-6 mb-2">D. Buta Strategi SEO &amp; Kehadiran Digital Lokal (GEO AI)</h3>
-    <p>
-        Banyak pengusaha di Bogor mengira bahwa setelah website selesai dibuat, pelanggan akan otomatis berdatangan. Faktanya, ada miliaran halaman web di internet. Tanpa penanaman struktur SEO Lokal, pendaftaran profil Google Bisnis yang terverifikasi (Google Maps), serta optimasi Generative Engine Optimization (GEO) agar dibaca oleh AI Overviews dan ChatGPT, website Anda hanyalah selembar brosur di tengah padang pasir yang tidak pernah dilihat calon pembeli potensial.
-    </p>
+<h2 id="strategi-inti-seo">2. {$coreStrategyTitle}</h2>
+{$coreStrategyHtml}
 
-    <h2 class="text-2xl font-bold text-white mt-10 mb-4 border-l-4 border-orange-500 pl-4">
-        3. Bahaya dan Dampak Nyata Jika Masalah IT Dibiarkan Berlarut-larut
-    </h2>
+<h2 id="perbandingan-seo-vs-iklan">3. Perbandingan ROI: Optimasi SEO Organik vs Iklan Berbayar Jangka Panjang</h2>
+<p>Berikut perbandingan objektif mengapa <strong>{$focus}</strong> menjadi investasi pemasaran paling sehat untuk pertumbuhan bisnis berkelanjutan di {$geo}:</p>
 
-    <p>
-        Banyak pimpinan usaha menganggap remeh biaya pemeliharaan IT. Mereka menganggap IT hanyalah pengeluaran biaya (*cost center*) bukan pendorong pertumbuhan (*profit generator*). Mari kita hitung kerugian nyata jika infrastruktur IT Anda dibiarkan dalam kondisi rapuh:
-    </p>
+<div class="table-responsive-wrapper">
+  <div class="table-scroll-hint">← Geser tabel untuk melihat perbandingan →</div>
+  <table class="article-table">
+    <thead>
+      <tr>
+        <th>Aspek Evaluasi</th>
+        <th>Iklan Berbayar (Ads)</th>
+        <th>Optimasi SEO &amp; GEO Organik (NGP)</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Keberlanjutan Trafik</strong></td>
+        <td>Langsung hilang begitu saldo iklan habis.</td>
+        <td><strong>Stabil jangka panjang</strong> selama halaman terawat di posisi atas.</td>
+      </tr>
+      <tr>
+        <td><strong>Tingkat Kepercayaan Pembeli</strong></td>
+        <td>Sebagian pengguna melewati label "Bersponsor".</td>
+        <td><strong>Lebih dipercaya</strong> karena tampil organik di Google Search, Maps &amp; AI.</td>
+      </tr>
+      <tr>
+        <td><strong>Biaya Per Prospek (CPL)</strong></td>
+        <td>Cenderung naik seiring ketatnya lelang kata kunci.</td>
+        <td><strong>Semakin murah</strong> seiring bertambahnya kata kunci yang ranking #1.</td>
+      </tr>
+      <tr>
+        <td><strong>Aset Digital Perusahaan</strong></td>
+        <td>Tidak meninggalkan aset halaman permanen.</td>
+        <td><strong>Membangun otoritas domain</strong> dan perpustakaan konten permanen.</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
 
-    <div class="overflow-x-auto my-6">
-        <table class="w-full text-left border-collapse border border-slate-700 bg-slate-900 text-sm rounded-xl overflow-hidden">
-            <thead>
-                <tr class="bg-slate-800 text-orange-400 font-bold border-b border-slate-700">
-                    <th class="p-4 border-r border-slate-700">Jenis Kerusakan / Masalah</th>
-                    <th class="p-4 border-r border-slate-700">Dampak Operasional Langsung</th>
-                    <th class="p-4">Estimasi Kerugian Finansial</th>
-                </tr>
-            </thead>
-            <tbody class="divide-y divide-slate-800 text-slate-300">
-                <tr class="hover:bg-slate-800/50">
-                    <td class="p-4 font-semibold text-white border-r border-slate-700">Jaringan Kantor Sering Putus (RTO)</td>
-                    <td class="p-4 border-r border-slate-700">20 karyawan menganggur selama rata-rata 1 jam per hari kerja menunggu internet kembali normal.</td>
-                    <td class="p-4 text-rose-400 font-semibold">Rp 10.000.000 - Rp 25.000.000 / bulan (hilangnya jam produktif kerja).</td>
-                </tr>
-                <tr class="hover:bg-slate-800/50">
-                    <td class="p-4 font-semibold text-white border-r border-slate-700">Website Lambat &amp; Tidak Muncul di Google</td>
-                    <td class="p-4 border-r border-slate-700">Calon klien mencari &ldquo;{$focus}&rdquo; di Google tapi yang muncul adalah kompetitor Anda.</td>
-                    <td class="p-4 text-rose-400 font-semibold">Kehilangan omset ratusan juta dari calon pembeli potensial yang lari.</td>
-                </tr>
-                <tr class="hover:bg-slate-800/50">
-                    <td class="p-4 font-semibold text-white border-r border-slate-700">Harddisk Server Rusak / Terkena Ransomware</td>
-                    <td class="p-4 border-r border-slate-700">Data invoice, pembukuan 5 tahun, dan daftar kontak pelanggan hilang permanen tanpa backup.</td>
-                    <td class="p-4 text-rose-400 font-semibold">Tak Ternilai (Bahkan bisa menyebabkan perusahaan gulung tikar).</td>
-                </tr>
-                <tr class="hover:bg-slate-800/50">
-                    <td class="p-4 font-semibold text-white border-r border-slate-700">Komputer Kantor Overheat &amp; Korsleting</td>
-                    <td class="p-4 border-r border-slate-700">Power supply meledak akibat debu tebal dan lonjakan petir tanpa pelindung stabilizer.</td>
-                    <td class="p-4 text-rose-400 font-semibold">Rp 3.000.000 - Rp 8.000.000 per unit untuk penggantian sparepart darurat.</td>
-                </tr>
-            </tbody>
-        </table>
-    </div>
+<h2 id="langkah-eksekusi-seo">4. Tahapan Kerja Optimasi SEO Transparan di PT. Nazwa Graha Pratama</h2>
+<ol>
+  <li><strong>Audit Teknis &amp; Google Search Console:</strong> Pembersihan error indexing, validasi schema JSON-LD, perbaikan kecepatan halaman, dan arsitektur URL.</li>
+  <li><strong>Pemetaan Kata Kunci Transaksional {$geo}:</strong> Menentukan daftar kata kunci prioritas yang paling cepat menghasilkan prospek WhatsApp dan telepon.</li>
+  <li><strong>Optimasi On-Page, Konten &amp; GEO AI:</strong> Pembaruan meta tag, penguatan halaman layanan, serta publikasi artikel pilar berstandar E-E-A-T dan Direct Answer AI.</li>
+  <li><strong>Pelaporan Transparan Bulanan:</strong> Anda menerima laporan pergerakan peringkat kata kunci, pertumbuhan klik/impresi GSC, dan evaluasi konversi leads setiap bulan.</li>
+</ol>
 
-    <h2 class="text-2xl font-bold text-white mt-10 mb-4 border-l-4 border-orange-500 pl-4">
-        4. Panduan Langkah-demi-Langkah: Solusi Mandiri &amp; Audit Awal yang Bisa Anda Lakukan
-    </h2>
+<h2 id="mulai-dominasi-google">5. Siap Membawa Bisnis Anda ke Peringkat #1 Google di {$geo}?</h2>
+<p>Jangan biarkan kompetitor terus mengambil pelanggan yang seharusnya menjadi milik Anda. Tim spesialis SEO &amp; GEO <strong>PT. Nazwa Graha Pratama</strong> di Ciawi Bogor siap melakukan audit awal website Anda dan menyusun peta jalan optimasi yang terukur.</p>
 
-    <p>
-        Sebelum Anda memutuskan untuk memanggil tim konsultan profesional, tim teknisi <strong>Nazwa Graha Pratama</strong> menyarankan Anda atau staf penanggung jawab kantor untuk melakukan 5 langkah audit mandiri berikut ini:
-    </p>
+<div class="article-highlight-box">
+  <div class="article-highlight-title">Dapatkan Audit SEO Awal Gratis untuk Website Bisnis Anda</div>
+  <p>Pelajari rincian paket optimasi kami di <a href="{$serviceUrl}">Halaman Jasa SEO Murah Bergaransi PT. Nazwa Graha Pratama</a> atau kirimkan alamat website Anda via WhatsApp ke <a href="https://wa.me/6281298506111?text={$waText}" target="_blank" rel="noopener">0812-9850-6111</a> sekarang juga.</p>
+</div>
+HTML;
+    }
 
-    <h3 class="text-xl font-bold text-orange-400 mt-6 mb-2">Langkah 1: Periksa Suhu dan Kondisi Fisik Router &amp; Server</h3>
-    <p>
-        Sentuh casing router ISP dan switch di kantor Anda. Jika terasa panas menyengat seperti setrika, segera pindahkan ke ruangan yang memiliki ventilasi udara yang baik atau ber-AC. Router yang mengalami *thermal throttling* akan mulai menurunkan performa secara drastis sebelum akhirnya restart dengan sendirinya.
-    </p>
+    /**
+     * Generator Khusus Kategori INFRASTRUKTUR IT (100% Fokus Jaringan LAN, Wi-Fi, Mikrotik, Rack Server).
+     */
+    protected function buildNetworkArticle(array $topicData): string
+    {
+        $title = e($topicData['title']);
+        $focus = e($topicData['focus_keyword']);
+        $geo = e($topicData['geo_target']);
+        $problem = e($topicData['field_problem_highlight']);
+        $serviceUrl = $this->resolveServiceUrl('INFRASTRUKTUR IT');
+        $waText = urlencode("Halo PT. Nazwa Graha Pratama, saya membaca artikel \"{$topicData['title']}\" dan ingin survei/konsultasi jaringan kantor.");
+        $lowerTitle = strtolower($topicData['title']);
 
-    <h3 class="text-xl font-bold text-orange-400 mt-6 mb-2">Langkah 2: Uji Kecepatan dan Stabilitas Jaringan via Command Prompt</h3>
-    <p>
-        Jangan hanya mengandalkan tes Speedtest. Buka terminal atau Command Prompt (CMD) di laptop Windows Anda, lalu ketik perintah: <code>ping 8.8.8.8 -t</code>. Biarkan berjalan selama 5-10 menit. Amati hasilnya:
-    </p>
-    <ul class="list-disc pl-6 space-y-1 text-slate-300">
-        <li>Jika nilai latency stabil di bawah 20 ms tanpa ada *Request Time Out*, maka koneksi fisik Anda prima.</li>
-        <li>Jika latency melonjak di atas 100 ms dan sering muncul *Request Time Out (RTO)* berulang kali, berarti ada bottleneck di router, kabel bermasalah, atau terjadi perebutan bandwidth oleh perangkat lain.</li>
-    </ul>
+        $isWifi = Str::contains($lowerTitle, ['wi-fi', 'wifi', 'bandwidth', 'access point']);
+        $isRack = Str::contains($lowerTitle, ['rack', 'perapihan', 'cibinong']);
+        $isFactory = Str::contains($lowerTitle, ['pabrik', 'tikus', 'fiber optic']);
 
-    <h3 class="text-xl font-bold text-orange-400 mt-6 mb-2">Langkah 3: Audit Kecepatan Website Anda di Google PageSpeed Insights</h3>
-    <p>
-        Buka situs resmi <code>pagespeed.web.dev</code> dan masukkan alamat URL website perusahaan Anda. Perhatikan skor versi Mobile:
-    </p>
-    <ul class="list-disc pl-6 space-y-1 text-slate-300">
-        <li>Skor di bawah 50 (Warna Merah): Menandakan website sangat lambat. Calon pelanggan akan langsung menutup halaman sebelum membaca produk Anda, dan Google akan menurunkan peringkat Anda.</li>
-        <li>Skor 90-100 (Warna Hijau): Menandakan website Anda sangat cepat dan berpeluang besar menduduki ranking 1 pencarian Google. Seluruh website yang dibangun oleh Nazwa Graha Pratama dengan teknologi Laravel 13 dirancang murni untuk meraih skor 95+.</li>
-    </ul>
+        $techSectionTitle = 'Standar Teknis Instalasi Jaringan LAN Cat6 &amp; Mikrotik Anti-RTO';
+        $techSectionBody = <<<HTML
+<p>Untuk memastikan koneksi kantor di {$geo} berjalan stabil sepanjang jam operasional, tim Network Engineer <strong>PT. Nazwa Graha Pratama</strong> menerapkan standar instalasi terstruktur berikut:</p>
+<ul>
+  <li><strong>Kabel UTP Cat6 Tembaga Murni (Full Copper):</strong> Menjamin kecepatan Gigabit stabil hingga jarak 90–100 meter tanpa penurunan sinyal seperti pada kabel CCA murahan.</li>
+  <li><strong>Pelindung Jalur Pipa Conduit &amp; Tray Kabel Rapi:</strong> Melindungi kabel dari gigitan tikus, kelembapan plafon, serta menjaga jarak aman dari kabel listrik tegangan tinggi untuk mencegah interferensi.</li>
+  <li><strong>Router Mikrotik dengan Manajemen Bandwidth (QoS):</strong> Membagi jatah internet secara adil antar divisi dan mendukung failover otomatis jika Anda memakai 2 provider ISP.</li>
+  <li><strong>Pengujian &amp; Pelabelan Setiap Titik:</strong> Setiap port dan ujung kabel diberi label nomor permanen dan diuji menggunakan LAN tester sebelum serah terima.</li>
+</ul>
+HTML;
 
-    <h3 class="text-xl font-bold text-orange-400 mt-6 mb-2">Langkah 4: Terapkan Aturan Backup Data 3-2-1</h3>
-    <p>
-        Pastikan seluruh file penting kantor Anda disimpan dengan formula standar internasional 3-2-1:
-    </p>
-    <ol class="list-decimal pl-6 space-y-1 text-slate-300">
-        <li>Miliki minimal <strong>3 salinan data</strong> (1 data asli kerja + 2 data cadangan).</li>
-        <li>Simpan di minimal <strong>2 jenis media yang berbeda</strong> (misal: harddisk internal komputer dan perangkat NAS eksternal).</li>
-        <li>Tempatkan minimal <strong>1 salinan di lokasi terpisah (Off-site / Cloud Storage)</strong> agar aman jika terjadi kebakaran atau pencurian di kantor.</li>
-    </ol>
+        if ($isWifi) {
+            $techSectionTitle = 'Solusi Konkret Mengatasi Wi-Fi Kantor Lemot: Manajemen Bandwidth &amp; Access Point Bisnis';
+            $techSectionBody = <<<HTML
+<p>Menambah kecepatan paket internet ISP saja tidak akan menyelesaikan masalah Wi-Fi lemot jika perangkat pemancar dan pembagian trafiknya masih standar rumahan. Berikut langkah perbaikan <strong>{$focus}</strong> yang tepat:</p>
+<ul>
+  <li><strong>Upgrade ke Access Point Kelas Bisnis (Wi-Fi 6 Dual-Band):</strong> Mampu menampung 50–100+ perangkat aktif bersamaan tanpa hang, lengkap dengan fitur seamless roaming antar lantai kantor.</li>
+  <li><strong>Konfigurasi Bandwidth Management (Simple Queue / Queue Tree):</strong> Membatasi kecepatan maksimal per perangkat agar satu orang yang mengunduh file besar tidak melumpuhkan rapat Zoom direksi.</li>
+  <li><strong>Segmentasi SSID Staf dan Wi-Fi Tamu (Guest VLAN):</strong> Memisahkan trafik tamu dari jaringan internal kantor demi keamanan data keuangan dan stabilitas bandwidth kerja.</li>
+  <li><strong>Pemetaan Penempatan (Site Survey) Anti Dead-Zone:</strong> Menentukan titik pemasangan Access Point di plafon agar sinyal merata hingga ruang rapat dan sudut kantor.</li>
+</ul>
+HTML;
+        } elseif ($isRack) {
+            $techSectionTitle = 'Tahapan Profesional Perapihan Rack Server &amp; Cabling Management Tanpa Mengganggu Operasional';
+            $techSectionBody = <<<HTML
+<p>Rack server yang penuh kabel kusut (<em>spaghetti cable</em>) adalah bom waktu operasional. Berikut standar pengerjaan <strong>{$focus}</strong> oleh tim kami:</p>
+<ul>
+  <li><strong>Tracing &amp; Inventarisasi Port Sebelum Pencabutan:</strong> Memetakan seluruh koneksi aktif (server, switch, NVR CCTV, Access Point, PC divisi) agar tidak ada titik yang salah sambung.</li>
+  <li><strong>Pemasangan Patch Panel &amp; Wire Management:</strong> Menggunakan patch cord Cat6 pendek berkualitas tinggi dengan jalur sisir kabel horizontal/vertikal yang simetris.</li>
+  <li><strong>Pelabelan Permanen &amp; Kode Warna Kabel:</strong> Membedakan kabel server, uplink ISP, Access Point, dan workstation sehingga troubleshooting di masa depan hanya butuh hitungan menit.</li>
+  <li><strong>Optimasi Pendinginan Rack &amp; Dokumentasi Topologi:</strong> Memastikan kipas exhaust rack berfungsi optimal serta menyerahkan peta diagram jaringan lengkap kepada manajemen.</li>
+</ul>
+HTML;
+        } elseif ($isFactory) {
+            $techSectionTitle = 'Arsitektur Jaringan Komputer Pabrik: Anti Tikus, Backbone Fiber Optic &amp; Keamanan VLAN';
+            $techSectionBody = <<<HTML
+<p>Lingkungan pabrik dan gudang di kawasan industri {$geo} memiliki tantangan ekstrem dibanding kantor biasa. Implementasi <strong>{$focus}</strong> wajib memenuhi standar industrial:</p>
+<ul>
+  <li><strong>Backbone Fiber Optic Antar Gedung/Gudang:</strong> Jarak di atas 90 meter antar bangunan wajib menggunakan Fiber Optic agar kebal terhadap interferensi elektromagnetik mesin produksi dan lonjakan petir.</li>
+  <li><strong>Proteksi Pipa Conduit Galvanis/PVC Tebal:</strong> Mencegah kerusakan fisik kabel akibat hama tikus, debu industri, maupun aktivitas forklift di area gudang.</li>
+  <li><strong>Segmentasi VLAN Produksi, Administrasi &amp; Tamu:</strong> Mengisolasi jaringan mesin/ERP produksi dari perangkat pribadi atau Wi-Fi tamu untuk mencegah kebocoran data dan penyebaran virus lokal.</li>
+  <li><strong>Redundansi Switch &amp; Proteksi UPS Rack:</strong> Menjaga sistem pencetakan surat jalan dan absensi tetap menyala saat terjadi kedipan listrik pabrik.</li>
+</ul>
+HTML;
+        }
 
-    <h3 class="text-xl font-bold text-orange-400 mt-6 mb-2">Langkah 5: Lengkapi Seluruh Perangkat Kritis dengan UPS Stabilizer</h3>
-    <p>
-        Jangan pernah mencolokkan server, komputer bendahara, dan router utama langsung ke stopkontak dinding tanpa perantara UPS. Mengingat cuaca Bogor yang sering disertai petir, UPS bertindak sebagai benteng pengaman pertama yang menyaring lonjakan voltase (*surge suppressor*) dan memberi waktu bagi Anda untuk mematikan perangkat dengan aman saat listrik padam mendadak.
-    </p>
+        return <<<HTML
+<div class="article-highlight-box">
+  <div class="article-highlight-title">Ringkasan Teknis Infrastruktur Jaringan</div>
+  <p><strong>{$title}</strong> — Koneksi jaringan lokal yang stabil, rapi, dan bebas Request Time Out (RTO) adalah tulang punggung produktivitas perkantoran dan pabrik di <strong>{$geo}</strong>. Panduan ini membahas diagnosa akar gangguan jaringan, standar instalasi kabel Cat6/Mikrotik/Wi-Fi bisnis, serta estimasi pengerjaan bergaransi oleh <strong>PT. Nazwa Graha Pratama</strong>.</p>
+</div>
 
-    <h3 class="text-xl font-bold text-orange-400 mt-6 mb-2">Langkah 6: Audit Keamanan Password &amp; Update Firmware Router</h3>
-    <p>
-        Banyak router kantor di Bogor yang kami temukan masih menggunakan password standar pabrik (seperti <code>admin / admin</code> atau <code>12345678</code>). Hal ini membuka celah besar bagi pihak luar atau tetangga kantor untuk menyusup ke dalam jaringan internal, menyadap data transaksi, atau menanam botnet. Ganti password default dengan kombinasi 14 karakter alfanumerik acak, nonaktifkan fitur remote management via WAN, dan lakukan update firmware router minimal setiap 6 bulan sekali.
-    </p>
+<p>Gangguan internet dan jaringan lokal yang sering putus-nyambung bukan sekadar masalah sepele—setiap satu jam jaringan mati pada kantor berisi 20 karyawan berarti hilangnya 20 jam kerja produktif, tertundanya pengiriman barang, hingga gagalnya rapat penting dengan klien. Melalui panduan <strong>{$focus}</strong> ini, tim Network Engineer kami memaparkan standar teknis yang terbukti menciptakan jaringan stabil jangka panjang.</p>
 
-    <h3 class="text-xl font-bold text-orange-400 mt-6 mb-2">Langkah 7: Pembersihan Fisik Debu Casing Komputer Setiap 90 Hari</h3>
-    <p>
-        Debu ruangan di daerah tropis bercampur kelembapan udara Bogor membentuk lapisan isolator panas di atas sirip heatsink processor dan power supply. Jika dibiarkan, thermal paste akan mengering dan kipas pendingin akan berputar pada kecepatan maksimal hingga aus. Lakukan pembersihan internal menggunakan kompresor angin kecil atau blower elektrik setiap 3 bulan sekali. Tindakan sederhana ini terbukti memperpanjang usia pakai komputer kantor dari 2 tahun menjadi lebih dari 6 tahun.
-    </p>
+<h2 id="masalah-jaringan-kantor">1. Masalah Jaringan yang Paling Sering Kami Temui di {$geo}</h2>
+<p>Saat melakukan survei dan audit jaringan di perkantoran, klinik, gudang, hingga pabrik di {$geo}, keluhan berikut hampir selalu menjadi pemicu utama:</p>
+<blockquote>&ldquo;{$problem}&rdquo;</blockquote>
+<p>Akar masalahnya jarang berada pada provider internet semata, melainkan pada desain topologi jaringan internal yang tidak dirancang untuk bertumbuh (<em>non-scalable</em>), penggunaan perangkat kelas rumahan untuk beban kerja komersial, serta instalasi kabel tanpa pelindung dan dokumentasi.</p>
 
-    <h3 class="text-xl font-bold text-orange-400 mt-6 mb-2">Langkah 8: Gunakan Email Bisnis Profesional dengan Domain Sendiri</h3>
-    <p>
-        Mengirimkan penawaran tender atau invoice bernilai puluhan juta rupiah menggunakan alamat email gratisan seperti <code>pt.abadi.bogor@gmail.com</code> atau <code>yahoo.com</code> menurunkan kredibilitas perusahaan Anda di mata calon klien korporat. Dengan memiliki domain sendiri melalui paket pembuatan website di Nazwa Graha Pratama, Anda bisa memiliki email resmi seperti <code>finance@perusahaananda.com</code> atau <code>direktur@perusahaananda.co.id</code> yang dilengkapi proteksi anti-spam SPF, DKIM, dan DMARC.
-    </p>
+<h2 id="standar-instalasi-jaringan">2. {$techSectionTitle}</h2>
+{$techSectionBody}
 
-    <h3 class="text-xl font-bold text-orange-400 mt-6 mb-2">Langkah 9: Verifikasi Titik Google Maps Bisnis Secara Akurat</h3>
-    <p>
-        Buka Google Maps di ponsel Anda, lalu cari nama kantor atau toko Anda. Pastikan nama, kategori layanan, jam buka operasional, nomor telepon WhatsApp resmi, dan foto tampak depan gedung terpasang dengan jelas. Google memberikan prioritas ranking tertinggi pada bisnis lokal yang memiliki data konsisten antara website resmi dan profil peta. Di Nazwa Graha Pratama, kami selalu menyatukan optimasi website dengan sinkronisasi Google Business Profile agar pelanggan di sekitar Anda langsung menemukan bisnis Anda dalam radius 15 kilometer.
-    </p>
+<h2 id="audit-mandiri-jaringan">3. 4 Langkah Cek Cepat Kondisi Jaringan Kantor Anda Hari Ini</h2>
+<ol>
+  <li><strong>Uji Stabilitas Ping Berkelanjutan:</strong> Jalankan perintah <code>ping 8.8.8.8 -t</code> di Command Prompt selama 5 menit. Jika latency melonjak di atas 100ms atau muncul <em>Request Time Out</em>, ada bottleneck di router atau kabel internal.</li>
+  <li><strong>Periksa Suhu Router &amp; Switch Utama:</strong> Perangkat yang terlalu panas di ruang tertutup tanpa ventilasi akan mengalami <em>thermal throttling</em> dan sering restart sendiri.</li>
+  <li><strong>Cek Kerapian &amp; Label Kabel:</strong> Pastikan tidak ada kabel terkelupas, konektor RJ45 longgar, atau tumpukan switch mini yang disambung berantai (<em>daisy-chain</em>).</li>
+  <li><strong>Evaluasi Pembagian Akses Tamu:</strong> Pastikan tamu atau ponsel pribadi karyawan tidak terhubung ke segmen jaringan yang sama dengan server keuangan/ERP kantor.</li>
+</ol>
 
-    <h3 class="text-xl font-bold text-orange-400 mt-6 mb-2">Langkah 10: Miliki Mitra Konsultan IT Siaga (On-Call IT Partner)</h3>
-    <p>
-        Daripada menunggu sistem ambruk dan panik mencari teknisi tidak dikenal di internet saat jam kerja kritis, miliki nomor kontak darurat konsultan IT tepercaya yang sudah memahami denah kabel dan konfigurasi software di kantor Anda. Tim teknisi Nazwa Graha Pratama selalu mendokumentasikan diagram topologi jaringan dan inventaris serial number perangkat setiap klien kami, sehingga saat ada keluhan, diagnosa dapat dilakukan secara cepat dan tepat sasaran.
-    </p>
+<h2 id="estimasi-layanan-jaringan">4. Skema Layanan &amp; Transparansi Pengerjaan Jaringan PT. Nazwa Graha Pratama</h2>
+<div class="table-responsive-wrapper">
+  <div class="table-scroll-hint">← Geser tabel untuk detail layanan →</div>
+  <table class="article-table">
+    <thead>
+      <tr>
+        <th>Jenis Pekerjaan Jaringan</th>
+        <th>Cakupan Teknis</th>
+        <th>Estimasi Pengerjaan</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Penarikan Kabel LAN Cat6 Terstruktur</strong></td>
+        <td>Kabel Cat6 tembaga murni, pipa conduit/ducting rapi, crimping RJ45, pelabelan port &amp; uji LAN tester.</td>
+        <td>1 – 3 Hari Kerja (Sesuai jumlah titik)</td>
+      </tr>
+      <tr>
+        <td><strong>Konfigurasi Router Mikrotik &amp; Wi-Fi Bisnis</strong></td>
+        <td>Setting QoS manajemen bandwidth, failover dual ISP, Guest VLAN, pemasangan Access Point plafon.</td>
+        <td>1 Hari Kerja (On-site)</td>
+      </tr>
+      <tr>
+        <td><strong>Perapihan Rack Server &amp; Cabling Management</strong></td>
+        <td>Tracing kabel, instalasi patch panel, penggantian patch cord pendek, pelabelan &amp; diagram topologi.</td>
+        <td>1 – 2 Hari Kerja (Bisa akhir pekan / di luar jam kerja)</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
 
-    <h2 class="text-2xl font-bold text-white mt-10 mb-4 border-l-4 border-orange-500 pl-4">
-        5. Simulasi Finansial: Rekrut Staf IT Sendiri vs Bermitra dengan Nazwa Graha Pratama
-    </h2>
+<h2 id="konsultasi-survei-jaringan">5. Jadwalkan Survei Lokasi &amp; Audit Jaringan di {$geo}</h2>
+<p>Tim teknisi <strong>PT. Nazwa Graha Pratama</strong> yang berbasis di Ciawi Bogor siap datang langsung ke kantor, ruko, atau pabrik Anda untuk melakukan survei topologi, menghitung kebutuhan material secara transparan, dan memberikan garansi pengerjaan resmi.</p>
 
-    <p>
-        Mari kita lakukan perbandingan perhitungan anggaran secara objektif. Berapa biaya yang harus dikeluarkan perusahaan jika merekrut staf IT sendiri dibandingkan dengan menggunakan sistem kerja sama bersama Nazwa Graha Pratama?
-    </p>
+<div class="article-highlight-box">
+  <div class="article-highlight-title">Bebaskan Kantor Anda dari Internet Lemot &amp; RTO Sekarang</div>
+  <p>Lihat detail layanan lengkap di <a href="{$serviceUrl}">Halaman Jasa Instalasi Jaringan LAN &amp; Wi-Fi PT. Nazwa Graha Pratama</a> atau hubungi tim teknis kami via WhatsApp <a href="https://wa.me/6281298506111?text={$waText}" target="_blank" rel="noopener">0812-9850-6111</a> untuk penjadwalan survei.</p>
+</div>
+HTML;
+    }
 
-    <div class="overflow-x-auto my-6">
-        <table class="w-full text-left border-collapse border border-slate-700 bg-slate-900 text-sm rounded-xl overflow-hidden">
-            <thead>
-                <tr class="bg-slate-800 text-orange-400 font-bold border-b border-slate-700">
-                    <th class="p-4 border-r border-slate-700">Komponen Perbandingan</th>
-                    <th class="p-4 border-r border-slate-700">Rekrut 1 Staf IT Sendiri (In-House)</th>
-                    <th class="p-4">Bermitra dengan Nazwa Graha Pratama</th>
-                </tr>
-            </thead>
-            <tbody class="divide-y divide-slate-800 text-slate-300">
-                <tr class="hover:bg-slate-800/50">
-                    <td class="p-4 font-semibold text-white border-r border-slate-700">Gaji Pokok &amp; Tunjangan</td>
-                    <td class="p-4 border-r border-slate-700 text-rose-400">Rp 4.500.000 - Rp 6.000.000 / bulan (UMK Bogor + BPJS + THR).</td>
-                    <td class="p-4 text-emerald-400 font-bold">Mulai Rp 1.500.000 (Sesuai kebutuhan paket &amp; SLA, tanpa beban gaji bulanan).</td>
-                </tr>
-                <tr class="hover:bg-slate-800/50">
-                    <td class="p-4 font-semibold text-white border-r border-slate-700">Keahlian (Skill Set)</td>
-                    <td class="p-4 border-r border-slate-700">Terbatas pada keahlian 1 orang (bisa jaringan tapi tidak bisa web/SEO, atau sebaliknya).</td>
-                    <td class="p-4 text-emerald-400 font-bold">Akses ke seluruh tim spesialis: Web Developer, Network Engineer, Hardware Specialist, &amp; SEO Strategist.</td>
-                </tr>
-                <tr class="hover:bg-slate-800/50">
-                    <td class="p-4 font-semibold text-white border-r border-slate-700">Risiko Turn Over / Resign</td>
-                    <td class="p-4 border-r border-slate-700">Tinggi. Saat staf resign, dokumentasi sistem hilang dan perusahaan harus rekrut ulang dari nol.</td>
-                    <td class="p-4 text-emerald-400 font-bold">Nol. Layanan diikat kontrak badan usaha resmi dengan dokumentasi sistem yang selalu tersimpan aman.</td>
-                </tr>
-                <tr class="hover:bg-slate-800/50">
-                    <td class="p-4 font-semibold text-white border-r border-slate-700">Peralatan &amp; Toolkit Khusus</td>
-                    <td class="p-4 border-r border-slate-700">Perusahaan harus membeli LAN tester, crimping tools, optical power meter, dan software berbayar.</td>
-                    <td class="p-4 text-emerald-400 font-bold">Gratis. Seluruh peralatan diagnostik dan tools profesional dibawa langsung oleh teknisi NGP.</td>
-                </tr>
-            </tbody>
-        </table>
-    </div>
+    /**
+     * Generator Khusus Kategori HARDWARE PC (100% Fokus Pengadaan Komputer, Spek, Server & NAS).
+     */
+    protected function buildHardwareArticle(array $topicData): string
+    {
+        $title = e($topicData['title']);
+        $focus = e($topicData['focus_keyword']);
+        $geo = e($topicData['geo_target']);
+        $problem = e($topicData['field_problem_highlight']);
+        $serviceUrl = $this->resolveServiceUrl('HARDWARE PC');
+        $waText = urlencode("Halo PT. Nazwa Graha Pratama, saya membaca artikel \"{$topicData['title']}\" dan ingin penawaran pengadaan hardware/komputer kantor.");
+        $lowerTitle = strtolower($topicData['title']);
 
-    <h2 class="text-2xl font-bold text-white mt-10 mb-4 border-l-4 border-orange-500 pl-4">
-        5. Mengapa Bermitra dengan Nazwa Graha Pratama Adalah Keputusan Bisnis Paling Tepat?
-    </h2>
+        $isNas = Str::contains($lowerTitle, ['server', 'nas', 'ransomware', 'penyimpanan']);
+        $isCompare = Str::contains($lowerTitle, ['rakitan', 'built-up', 'aio']);
+        $isTips = Str::contains($lowerTitle, ['boncos', 'bekas', 'sparepart', 'tips membeli']);
 
-    <p>
-        Jika langkah-langkah mandiri di atas terasa rumit atau Anda tidak memiliki staf teknis khusus yang memiliki waktu untuk melakukannya, menyerahkan pengelolaan IT kepada <strong>Nazwa Graha Pratama (NGP)</strong> adalah langkah cerdas untuk menghemat waktu dan mengamankan aset perusahaan Anda.
-    </p>
+        $hardwareFocusTitle = 'Rekomendasi Spesifikasi Komputer Kantor Tepat Guna Berdasarkan Divisi (2026)';
+        $hardwareFocusHtml = <<<HTML
+<p>Kesalahan paling umum dalam <strong>{$focus}</strong> adalah menyamaratakan spesifikasi semua divisi. Berikut panduan spesifikasi ideal agar anggaran efisien namun kinerja tetap ngebut:</p>
+<div class="table-responsive-wrapper">
+  <div class="table-scroll-hint">← Geser tabel untuk detail spesifikasi →</div>
+  <table class="article-table">
+    <thead>
+      <tr>
+        <th>Divisi / Beban Kerja</th>
+        <th>Spesifikasi Minimal Disarankan</th>
+        <th>Fokus Kinerja Utama</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Admin, CS &amp; Resepsionis</strong></td>
+        <td>Intel Core i3 / Ryzen 3 Generasi Baru, RAM 8–16GB DDR4, SSD NVMe 256–512GB, Monitor IPS 22".</td>
+        <td>Booting cepat, multitasking browser, WhatsApp Web &amp; Office lancar.</td>
+      </tr>
+      <tr>
+        <td><strong>Akuntansi, Keuangan &amp; ERP</strong></td>
+        <td>Intel Core i5 / Ryzen 5, RAM 16GB Dual-Channel, SSD NVMe 512GB, PSU 80+ Bronze, UPS 650VA.</td>
+        <td>Olah Excel puluhan ribu baris, software akuntansi &amp; keamanan data saat mati lampu.</td>
+      </tr>
+      <tr>
+        <td><strong>Desain Grafis, CAD &amp; Konten</strong></td>
+        <td>Intel Core i5/i7 atau Ryzen 5/7, RAM 32GB, SSD NVMe 1TB, VGA Dedicated, Monitor IPS 24–27" Akurasi Warna Tinggi.</td>
+        <td>Rendering cepat, editing Corel/Photoshop/Premiere tanpa lag.</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+HTML;
 
-    <p>
-        Kami bukan sekadar tukang servis panggilan biasa. Kami adalah <strong>Konsultan Solusi IT Terpadu</strong> yang berbasis di Ciawi Bogor dengan filosofi kerja: <em>Cepat, Aman, Transparan, dan Siap Membantu Bisnis Anda Banjir Orderan</em>.
-    </p>
+        if ($isNas) {
+            $hardwareFocusTitle = 'Arsitektur Server Kantor &amp; Storage NAS: Konfigurasi RAID + Snapshot Anti-Ransomware';
+            $hardwareFocusHtml = <<<HTML
+<p>Menyimpan data operasional di masing-masing PC karyawan sangat berisiko. Penerapan <strong>{$focus}</strong> dengan perangkat NAS bisnis (seperti Synology/QNAP) atau Server Lokal memberikan perlindungan berlapis:</p>
+<ul>
+  <li><strong>Redundansi Harddisk RAID 1 / RAID 5 / RAID 10:</strong> Jika salah satu harddisk rusak fisik, seluruh data perusahaan tetap aman dan operasional tidak berhenti.</li>
+  <li><strong>Immutable Snapshot Anti-Ransomware:</strong> Sistem mengambil potret data berkala yang terkunci (read-only), sehingga jika ada PC karyawan terkena ransomware, seluruh folder bisa dipulihkan dalam hitungan menit.</li>
+  <li><strong>Hak Akses Per Divisi &amp; Audit Log:</strong> Staf gudang tidak bisa membuka folder gaji HRD; setiap aktivitas hapus atau unduh file tercatat rapi.</li>
+  <li><strong>Sinkronisasi Cloud &amp; Proteksi UPS Auto-Shutdown:</strong> Dilengkapi UPS yang mematikan NAS secara aman bila listrik padam, ditambah salinan off-site sesuai aturan 3-2-1.</li>
+</ul>
+HTML;
+        } elseif ($isCompare) {
+            $hardwareFocusTitle = 'Perbandingan Objektif: PC Rakitan Bisnis vs PC Built-up vs All-in-One (AIO)';
+            $hardwareFocusHtml = <<<HTML
+<p>Sebelum memutuskan belanja unit untuk kantor di {$geo}, pahami kelebihan dan keterbatasan masing-masing jenis perangkat dalam <strong>{$focus}</strong>:</p>
+<div class="table-responsive-wrapper">
+  <div class="table-scroll-hint">← Geser tabel untuk perbandingan →</div>
+  <table class="article-table">
+    <thead>
+      <tr>
+        <th>Kriteria</th>
+        <th>PC Rakitan Komponen Resmi</th>
+        <th>PC Built-up (Branded)</th>
+        <th>PC All-in-One (AIO)</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Efisiensi Harga</strong></td>
+        <td><strong>Paling hemat</strong> untuk performa setara.</td>
+        <td>Menengah – Tinggi.</td>
+        <td>Menengah – Tinggi.</td>
+      </tr>
+      <tr>
+        <td><strong>Kemudahan Upgrade &amp; Servis</strong></td>
+        <td><strong>Sangat mudah</strong> (sparepart standar &amp; fleksibel).</td>
+        <td>Cukup mudah (sebagian part khusus).</td>
+        <td>Terbatas (mirip arsitektur laptop).</td>
+      </tr>
+      <tr>
+        <td><strong>Kerapian Meja Kerja</strong></td>
+        <td>Butuh ruang casing desktop.</td>
+        <td>Tersedia ukuran Mini / SFF rapi.</td>
+        <td><strong>Paling ringkas</strong> (1 kabel daya).</td>
+      </tr>
+      <tr>
+        <td><strong>Rekomendasi Terbaik</strong></td>
+        <td>Divisi Akuntansi, Desain, Admin skala besar.</td>
+        <td>Kantor korporat &amp; tender instansi.</td>
+        <td>Meja Front Office, Resepsionis &amp; Ruang Direksi.</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+HTML;
+        } elseif ($isTips) {
+            $hardwareFocusTitle = '5 Cara Mengenali Sparepart Bekas Berbalut Casing Baru Saat Pengadaan Komputer';
+            $hardwareFocusHtml = <<<HTML
+<p>Harga terlalu miring sering menyimpan jebakan komponen rekondisi. Terapkan checklist <strong>{$focus}</strong> berikut sebelum melunasi pembelian:</p>
+<ol>
+  <li><strong>Cek Umur Pakai SSD/HDD (Power-On Hours):</strong> Gunakan utilitas SMART (seperti CrystalDiskInfo) saat serah terima. SSD baru wajib menunjukkan <em>Power-On Hours</em> mendekati nol dan kesehatan 100%.</li>
+  <li><strong>Verifikasi Stiker &amp; Kartu Garansi Distributor Resmi Indonesia:</strong> Pastikan serial number pada dus dan unit fisik cocok serta terdaftar pada distributor resmi, bukan sekadar "garansi toko 1 bulan".</li>
+  <li><strong>Waspadai Prosesor Generasi Lama Berkedok "Core i7 Murah":</strong> Core i7 generasi ke-3/4 bekas pakai 10 tahun lalu performanya jauh kalah dari Core i3 generasi ke-12/13 baru yang lebih hemat listrik.</li>
+  <li><strong>Periksa Kualitas Power Supply (PSU):</strong> PSU kaleng tanpa sertifikasi 80+ sangat rentan meledak saat tegangan listrik tidak stabil dan bisa ikut merusak motherboard serta SSD.</li>
+  <li><strong>Minta Laporan Uji Stres (Burn-in Test) &amp; Nota Resmi:</strong> Vendor profesional selalu menguji kestabilan suhu dan memori sebelum unit dikirim ke kantor Anda.</li>
+</ol>
+HTML;
+        }
 
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 my-8">
-        <div class="p-6 rounded-2xl bg-slate-900 border border-slate-800 hover:border-orange-500/50 transition-all">
-            <div class="w-12 h-12 rounded-xl bg-orange-500/15 border border-orange-500/30 flex items-center justify-center text-orange-400 font-bold text-xl mb-4">
-                ⚡
-            </div>
-            <h4 class="text-lg font-bold text-white mb-2">Teknologi Modern Laravel 13 (Anti Lemot)</h4>
-            <p class="text-sm text-slate-400">
-                Dalam pembuatan website, kami tidak mengandalkan template WordPress instan yang berat dan rentan diserang virus. Kami membangun web aplikasi custom dengan framework Laravel 13, Tailwind CSS v4, dan arsitektur database MySQL yang sanggup melayani ribuan pengunjung sekaligus dengan skor Google PageSpeed di atas 95.
-            </p>
-        </div>
+        return <<<HTML
+<div class="article-highlight-box">
+  <div class="article-highlight-title">Ringkasan Panduan Pengadaan Hardware IT</div>
+  <p><strong>{$title}</strong> — Memilih perangkat komputer, server, dan hardware kantor di <strong>{$geo}</strong> membutuhkan keseimbangan antara spesifikasi yang tepat guna, keaslian garansi distributor resmi, dan efisiensi anggaran jangka panjang. Panduan ini disusun oleh tim spesialis hardware <strong>PT. Nazwa Graha Pratama</strong>.</p>
+</div>
 
-        <div class="p-6 rounded-2xl bg-slate-900 border border-slate-800 hover:border-orange-500/50 transition-all">
-            <div class="w-12 h-12 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400 font-bold text-xl mb-4">
-                🛡️
-            </div>
-            <h4 class="text-lg font-bold text-white mb-2">Garansi Pemeliharaan Resmi &amp; SLA Jelas</h4>
-            <p class="text-sm text-slate-400">
-                Setiap pekerjaan kami, mulai dari pembuatan website hingga instalasi kabel LAN pabrik, selalu disertai surat garansi resmi dan Service Level Agreement (SLA). Jika terjadi kendala teknis setelah pengerjaan selesai, tim teknisi kami siap datang ke lokasi tanpa ada biaya tambahan tersembunyi.
-            </p>
-        </div>
+<p>Perangkat komputer yang lambat, sering hang, atau cepat rusak dalam hitungan bulan diam-diam menggerus produktivitas seluruh tim Anda. Melalui panduan <strong>{$focus}</strong> ini, kami membantu pemilik usaha dan tim purchasing di <strong>{$geo}</strong> mengambil keputusan belanja perangkat IT yang aman, transparan, dan bebas boncos.</p>
 
-        <div class="p-6 rounded-2xl bg-slate-900 border border-slate-800 hover:border-orange-500/50 transition-all">
-            <div class="w-12 h-12 rounded-xl bg-blue-500/15 border border-blue-500/30 flex items-center justify-center text-blue-400 font-bold text-xl mb-4">
-                📍
-            </div>
-            <h4 class="text-lg font-bold text-white mb-2">Lokasi Kantor Fisik Jelas di Ciawi Bogor</h4>
-            <p class="text-sm text-slate-400">
-                Anda tidak perlu takut bertransaksi dengan pengembang yang tidak jelas keberadaannya. Kantor kami berlokasi nyata di Perum Lembah Lingkar Banjarwangi Resort Blok A2 No.9, Ciawi, Bogor. Anda bisa berkunjung kapan saja untuk berdiskusi langsung sembari minum kopi bersama tim teknisi kami.
-            </p>
-        </div>
+<h2 id="masalah-pengadaan-komputer">1. Kesalahan Umum Perusahaan Saat Belanja Perangkat IT</h2>
+<p>Di lapangan, tim pengadaan kami sering dipanggil untuk mengevaluasi perangkat kantor yang baru dibeli beberapa bulan namun sudah bermasalah:</p>
+<blockquote>&ldquo;{$problem}&rdquo;</blockquote>
+<p>Akibatnya, perusahaan harus mengeluarkan biaya dua kali: biaya pembelian awal ditambah biaya penggantian komponen darurat serta terhentinya pekerjaan staf selama perangkat diperbaiki.</p>
 
-        <div class="p-6 rounded-2xl bg-slate-900 border border-slate-800 hover:border-orange-500/50 transition-all">
-            <div class="w-12 h-12 rounded-xl bg-purple-500/15 border border-purple-500/30 flex items-center justify-center text-purple-400 font-bold text-xl mb-4">
-                🎯
-            </div>
-            <h4 class="text-lg font-bold text-white mb-2">Strategi SEO &amp; GEO AI Ranking #1</h4>
-            <p class="text-sm text-slate-400">
-                Kami memastikan website Anda tidak hanya tampil estetik, tetapi benar-benar menghasilkan penjualan. Dengan teknik SEO On-Page, Schema Markup, dan integrasi tombol WhatsApp otomatis, bisnis Anda akan mudah ditemukan di Google Maps, Google Search, hingga rangkuman cerdas AI Gemini dan ChatGPT.
-            </p>
-        </div>
-    </div>
+<h2 id="spesifikasi-dan-solusi-hardware">2. {$hardwareFocusTitle}</h2>
+{$hardwareFocusHtml}
 
-    <h2 class="text-2xl font-bold text-white mt-10 mb-4 border-l-4 border-orange-500 pl-4">
-        6. Pilihan Paket Layanan &amp; Estimasi Biaya Transparan (Tanpa Biaya Tersembunyi)
-    </h2>
+<h2 id="standar-pengadaan-ngp">3. Standar Pengadaan Komputer Siap Pakai di PT. Nazwa Graha Pratama</h2>
+<ul>
+  <li><strong>100% Komponen Baru &amp; Garansi Resmi Distributor:</strong> Setiap unit dilengkapi kartu garansi resmi dan serial number terverifikasi, tanpa komponen rekondisi.</li>
+  <li><strong>Konsultasi RAB Gratis Sesuai Anggaran:</strong> Kami merancang 2–3 opsi spesifikasi terbaik sesuai pagu anggaran perusahaan Anda tanpa upselling fitur yang tidak dibutuhkan.</li>
+  <li><strong>Instalasi Sistem &amp; Uji Burn-in Sebelum Kirim:</strong> Komputer tiba di kantor Anda dalam kondisi siap pakai, telah diuji kestabilan suhu dan memorinya, serta dilengkapi rekomendasi UPS pelindung daya.</li>
+  <li><strong>Layanan Klaim Garansi Dibantu Penuh:</strong> Jika terjadi kendala pabrikan selama masa garansi, tim kami yang mengurus proses klaim ke distributor resmi agar tim Anda tetap fokus bekerja.</li>
+</ul>
 
-    <p>
-        Kami percaya bahwa kepercayaan klien berakar dari transparansi. Berikut adalah rincian estimasi biaya penanganan layanan di Nazwa Graha Pratama yang disesuaikan dengan skala kebutuhan usaha Anda:
-    </p>
+<h2 id="konsultasi-pengadaan-hardware">4. Minta Penawaran RAB Pengadaan Komputer &amp; Hardware di {$geo}</h2>
+<p>Baik Anda membutuhkan 3 unit PC untuk UMKM, 30 unit workstation kantor, maupun pengadaan Server &amp; Storage NAS perusahaan, <strong>PT. Nazwa Graha Pratama</strong> di Ciawi Bogor siap menjadi mitra pengadaan IT resmi Anda.</p>
 
-    <div class="overflow-x-auto my-6">
-        <table class="w-full text-left border-collapse border border-slate-700 bg-slate-900 text-sm rounded-xl overflow-hidden">
-            <thead>
-                <tr class="bg-slate-800 text-orange-400 font-bold border-b border-slate-700">
-                    <th class="p-4 border-r border-slate-700">Nama Paket Layanan</th>
-                    <th class="p-4 border-r border-slate-700">Fasilitas &amp; Ruang Lingkup</th>
-                    <th class="p-4 border-r border-slate-700">Cocok Untuk Skala</th>
-                    <th class="p-4">Investasi Mulai Dari</th>
-                </tr>
-            </thead>
-            <tbody class="divide-y divide-slate-800 text-slate-300">
-                <tr class="hover:bg-slate-800/50">
-                    <td class="p-4 font-semibold text-white border-r border-slate-700">Paket Starter UMKM</td>
-                    <td class="p-4 border-r border-slate-700">Landing Page 1 Halaman Responsif, Gratis Domain .com, Cloud Hosting SSD Cepat, SSL Keamanan, Tombol WA Otomatis, Garansi 3 Bulan.</td>
-                    <td class="p-4 border-r border-slate-700">UMKM, Toko Offline, Usaha Jasa Perorangan di Bogor.</td>
-                    <td class="p-4 text-emerald-400 font-bold text-base">Rp 1.500.000</td>
-                </tr>
-                <tr class="hover:bg-slate-800/50 bg-orange-500/5">
-                    <td class="p-4 font-semibold text-orange-400 border-r border-slate-700">Paket Bisnis Pro (Best Value)</td>
-                    <td class="p-4 border-r border-slate-700">Website Multi-Page (Hingga 7 Halaman), Integrasi Google Maps Bisnis, Optimasi SEO Lokal Bogor, Desain Custom Elegan, Garansi 6 Bulan.</td>
-                    <td class="p-4 border-r border-slate-700">Perusahaan CV/PT, Klinik, Yayasan, Restoran, Villa &amp; Resort.</td>
-                    <td class="p-4 text-emerald-400 font-bold text-base">Rp 2.500.000</td>
-                </tr>
-                <tr class="hover:bg-slate-800/50">
-                    <td class="p-4 font-semibold text-white border-r border-slate-700">Paket Enterprise Custom</td>
-                    <td class="p-4 border-r border-slate-700">Aplikasi Web Berbasis Framework Laravel 13, Sistem Database Kompleks, Dashboard Admin Kustom, Integrasi API Pembayaran, Audit Cyber Security.</td>
-                    <td class="p-4 border-r border-slate-700">Perusahaan Menengah-Besar, Pabrik Industri, Portal E-Commerce.</td>
-                    <td class="p-4 text-emerald-400 font-bold text-base">Rp 4.500.000+</td>
-                </tr>
-                <tr class="hover:bg-slate-800/50">
-                    <td class="p-4 font-semibold text-white border-r border-slate-700">Instalasi Jaringan &amp; Maintenance IT</td>
-                    <td class="p-4 border-r border-slate-700">Penarikan Kabel LAN Cat6 Rapi, Konfigurasi Router Mikrotik (Bandwidth Management), Perapihan Rack Server, Kontrak SLA Bulanan/Tahunan.</td>
-                    <td class="p-4 border-r border-slate-700">Perkantoran, Pabrik, Gudang Logistik di Area Bogor.</td>
-                    <td class="p-4 text-emerald-400 font-bold text-base">Custom Sesuai Titik</td>
-                </tr>
-            </tbody>
-        </table>
-    </div>
+<div class="article-highlight-box">
+  <div class="article-highlight-title">Dapatkan Penawaran Harga &amp; Rekomendasi Spesifikasi Hari Ini</div>
+  <p>Kunjungi halaman <a href="{$serviceUrl}">Layanan Pengadaan Komputer &amp; Hardware IT PT. Nazwa Graha Pratama</a> atau kirimkan daftar kebutuhan divisi Anda via WhatsApp <a href="https://wa.me/6281298506111?text={$waText}" target="_blank" rel="noopener">0812-9850-6111</a>.</p>
+</div>
+HTML;
+    }
 
-    <h2 class="text-2xl font-bold text-white mt-10 mb-4 border-l-4 border-orange-500 pl-4">
-        7. Pertanyaan yang Paling Sering Diajukan (FAQ Teknis)
-    </h2>
+    /**
+     * Generator Khusus Kategori KONSULTAN IT (100% Fokus Maintenance IT, SLA, Ransomware, SOP, Outsourcing).
+     */
+    protected function buildMaintenanceArticle(array $topicData): string
+    {
+        $title = e($topicData['title']);
+        $focus = e($topicData['focus_keyword']);
+        $geo = e($topicData['geo_target']);
+        $problem = e($topicData['field_problem_highlight']);
+        $serviceUrl = $this->resolveServiceUrl('KONSULTAN IT');
+        $waText = urlencode("Halo PT. Nazwa Graha Pratama, saya membaca artikel \"{$topicData['title']}\" dan ingin konsultasi layanan maintenance/konsultan IT.");
+        $lowerTitle = strtolower($topicData['title']);
 
-    <div class="space-y-4 my-6">
-        <div class="p-5 rounded-xl bg-slate-900 border border-slate-800">
-            <h4 class="font-bold text-white text-base mb-2">Berapa lama waktu yang dibutuhkan untuk menyelesaikan pembuatan website?</h4>
-            <p class="text-sm text-slate-400">
-                Untuk Paket Starter UMKM, pengerjaan biasanya memakan waktu antara 3 hingga 5 hari kerja setelah materi konten kami terima. Untuk website korporat Paket Bisnis Pro sekitar 7 hingga 10 hari kerja. Semua proses dilakukan secara transparan dengan laporan berkala kepada Anda.
-            </p>
-        </div>
+        $isRansomware = Str::contains($lowerTitle, ['virus', 'ransomware', 'menyelamatkan', 'recovery']);
+        $isSop = Str::contains($lowerTitle, ['sop', 'pemeliharaan rutin', 'awet']);
+        $isOutsource = Str::contains($lowerTitle, ['rekrut', 'karyawan', 'konsultan it']);
 
-        <div class="p-5 rounded-xl bg-slate-900 border border-slate-800">
-            <h4 class="font-bold text-white text-base mb-2">Apakah saya mendapatkan kepemilikan penuh atas akun domain dan hosting?</h4>
-            <p class="text-sm text-slate-400">
-                Tentu saja, 100%. Nazwa Graha Pratama selalu menjunjung tinggi transparansi. Akun domain, hosting, serta akses cPanel dan source code sepenuhnya menjadi hak milik Anda. Kami tidak pernah menahan akses klien seperti yang sering dikeluhkan pada pengembang nakal di luar sana.
-            </p>
-        </div>
+        $coreTitle = 'Mengapa Preventive Maintenance &amp; Kontrak SLA Jauh Lebih Hemat Dibanding Servis Darurat?';
+        $coreBody = <<<HTML
+<p>Banyak perusahaan baru menghubungi teknisi ketika komputer keuangan mati total atau sistem kantor lumpuh. Pendekatan reaktif seperti ini selalu berujung mahal. Dengan <strong>{$focus}</strong> berbasis kontrak SLA (Service Level Agreement), perusahaan mendapatkan:</p>
+<ul>
+  <li><strong>Inspeksi Preventif Terjadwal:</strong> Pengecekan kesehatan SSD/harddisk, suhu prosesor, kebersihan debu internal, baterai UPS, dan pembaruan keamanan sistem dilakukan rutin sebelum kerusakan terjadi.</li>
+  <li><strong>Jaminan Waktu Respons Cepat (SLA):</strong> Prioritas penanganan jarak jauh (remote support dalam menit) maupun kunjungan on-site cepat ke kantor Anda di {$geo}.</li>
+  <li><strong>Dokumentasi Inventaris Aset IT:</strong> Seluruh serial number, lisensi software, jadwal pergantian sparepart, dan riwayat servis tercatat rapi untuk memudahkan audit manajemen.</li>
+  <li><strong>Anggaran IT Terprediksi:</strong> Bebas dari tagihan perbaikan darurat tak terduga yang mengganggu arus kas bulanan.</li>
+</ul>
+HTML;
 
-        <div class="p-5 rounded-xl bg-slate-900 border border-slate-800">
-            <h4 class="font-bold text-white text-base mb-2">Bagaimana jika jaringan internet atau website saya mengalami masalah di luar jam kerja?</h4>
-            <p class="text-sm text-slate-400">
-                Kami menyediakan saluran komunikasi darurat WhatsApp khusus klien aktif. Tim teknisi kami siap merespons dengan cepat untuk memastikan down-time bisnis Anda diminimalisir sekecil mungkin.
-            </p>
-        </div>
-    </div>
+        if ($isRansomware) {
+            $coreTitle = 'Prosedur Darurat Penyelamatan Komputer Terkena Virus &amp; Ransomware (Langkah demi Langkah)';
+            $coreBody = <<<HTML
+<p>Jika satu komputer di kantor Anda tiba-tiba menampilkan ekstensi file aneh atau pesan tebusan ransomware, kepanikan dapat memperparah keadaan. Lakukan prosedur <strong>{$focus}</strong> berikut secara disiplin:</p>
+<ol>
+  <li><strong>Isolasi Jaringan Seketika (Cabut Kabel LAN &amp; Matikan Wi-Fi):</strong> Langkah terpenting dalam 60 detik pertama untuk mencegah ransomware menyebar ke komputer divisi lain dan server/NAS kantor.</li>
+  <li><strong>Jangan Langsung Format dan Jangan Membayar Tebusan:</strong> Membayar tebusan tidak menjamin kunci dekripsi diberikan, sementara memformat terburu-buru bisa menghapus peluang pemulihan forensik.</li>
+  <li><strong>Identifikasi Varian &amp; Periksa Integritas Backup:</strong> Tim teknisi akan mengidentifikasi jenis enkripsi, membersihkan sistem secara tuntas di lingkungan terisolasi, lalu memulihkan data dari salinan bersih.</li>
+  <li><strong>Bangun Benteng Backup 3-2-1 Permanen:</strong> 3 salinan data, di 2 media berbeda (PC + NAS/eksternal), dengan minimal 1 salinan terpisah (offline/cloud immutable) yang tidak dapat disentuh ransomware.</li>
+</ol>
+HTML;
+        } elseif ($isSop) {
+            $coreTitle = 'Checklist SOP Pemeliharaan Rutin Komputer &amp; Perangkat Kantor (Mingguan, Bulanan &amp; Triwulanan)';
+            $coreBody = <<<HTML
+<p>Menerapkan <strong>{$focus}</strong> secara konsisten terbukti memperpanjang usia pakai komputer kantor dari rata-rata 2 tahun menjadi 5–6 tahun lebih:</p>
+<ul>
+  <li><strong>Rutinitas Mingguan:</strong> Verifikasi keberhasilan backup data otomatis, pengecekan kapasitas ruang kosong SSD (minimal sisakan 20%), dan pemindaian cepat antivirus/endpoint.</li>
+  <li><strong>Rutinitas Bulanan:</strong> Instalasi security patch Windows/OS, pembersihan file temporary &amp; aplikasi startup berat, serta pengujian simulasi pemadaman singkat pada baterai UPS.</li>
+  <li><strong>Rutinitas Triwulanan (Setiap 90 Hari):</strong> Pembersihan fisik debu pada kipas prosesor, heatsink, dan power supply menggunakan blower, pemeriksaan status kesehatan SMART SSD/HDD, serta pengecekan kestabilan suhu ruang server.</li>
+  <li><strong>Rutinitas Tahunan:</strong> Penggantian thermal paste prosesor pada unit kerja berat, audit hak akses akun karyawan yang sudah resign, dan evaluasi kapasitas perangkat untuk tahun berikutnya.</li>
+</ul>
+HTML;
+        } elseif ($isOutsource) {
+            $coreTitle = 'Simulasi Efisiensi: Rekrut Staf IT Tetap vs Bermitra dengan Konsultan IT PT. Nazwa Graha Pratama';
+            $coreBody = <<<HTML
+<p>Bagi UMKM, klinik, hotel, yayasan, dan perusahaan menengah di {$geo}, memilih <strong>{$focus}</strong> memberikan penghematan signifikan sekaligus akses ke tim multi-spesialis:</p>
+<div class="table-responsive-wrapper">
+  <div class="table-scroll-hint">← Geser tabel untuk melihat perbandingan →</div>
+  <table class="article-table">
+    <thead>
+      <tr>
+        <th>Komponen Biaya &amp; Risiko</th>
+        <th>Rekrut 1 Staf IT Tetap (In-House)</th>
+        <th>Konsultan IT PT. Nazwa Graha Pratama</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Biaya Bulanan</strong></td>
+        <td>Rp 4.500.000 – Rp 6.500.000/bulan (UMK + BPJS + THR).</td>
+        <td><strong>Jauh lebih hemat</strong> (paket SLA fleksibel sesuai jumlah perangkat).</td>
+      </tr>
+      <tr>
+        <td><strong>Cakupan Keahlian</strong></td>
+        <td>Terbatas keahlian 1 individu.</td>
+        <td><strong>Tim lengkap:</strong> Maintenance Hardware, Jaringan, Keamanan Data &amp; Digital.</td>
+      </tr>
+      <tr>
+        <td><strong>Risiko Resign / Cuti</strong></td>
+        <td>Operasional terganggu jika staf resign atau sakit.</td>
+        <td><strong>Nol downtime tim</strong> karena didukung badan usaha dengan dokumentasi terstandar.</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+HTML;
+        }
 
-    <h2 class="text-2xl font-bold text-white mt-10 mb-4 border-l-4 border-orange-500 pl-4">
-        8. Referensi &amp; Rujukan Standar Industri Terpercaya (E-E-A-T)
-    </h2>
+        return <<<HTML
+<div class="article-highlight-box">
+  <div class="article-highlight-title">Ringkasan Solusi Maintenance &amp; Konsultan IT</div>
+  <p><strong>{$title}</strong> — Menjaga stabilitas operasional komputer, keamanan data, dan kelancaran sistem kerja harian di <strong>{$geo}</strong> membutuhkan penanganan sistematis, bukan sekadar tambal sulam saat perangkat rusak. Panduan ini merangkum strategi dan standar layanan dari <strong>PT. Nazwa Graha Pratama</strong>.</p>
+</div>
 
-    <p>
-        Dalam menyusun standar layanan operasional dan pemeliharaan teknologi, tim teknis <strong>Nazwa Graha Pratama</strong> selalu berpedoman pada dokumentasi ilmiah dan standar industri global yang dapat dipertanggungjawabkan, antara lain:
-    </p>
+<p>Di balik operasional kantor yang lancar, selalu ada sistem pemeliharaan IT yang tertata rapi. Sebaliknya, satu insiden kecil—seperti komputer bendahara terkena ransomware, harddisk rusak tanpa backup, atau sistem macet di jam sibuk—dapat melumpuhkan aktivitas bisnis seharian penuh. Panduan <strong>{$focus}</strong> ini dirancang praktis agar perusahaan Anda terhindar dari downtime yang merugikan.</p>
 
-    <div class="p-6 rounded-2xl bg-slate-900/90 border border-slate-800 text-sm space-y-3 my-4">
-        <p class="flex items-start gap-2">
-            <span class="text-orange-400 font-bold shrink-0">1.</span>
-            <span><strong>Standar Jaringan Komputer &amp; Protokol Ethernet:</strong> Mengacu pada standar internasional IEEE 802.3 untuk kabel terstruktur Cat6 dan IEEE 802.11ax (Wi-Fi 6) untuk throughput tinggi tanpa interferensi frekuensi (<a href="https://id.wikipedia.org/wiki/Ethernet" target="_blank" rel="noopener noreferrer" class="text-orange-400 hover:underline">Rujukan: Wikipedia Indonesia - Ethernet</a>).</span>
-        </p>
-        <p class="flex items-start gap-2">
-            <span class="text-orange-400 font-bold shrink-0">2.</span>
-            <span><strong>Optimasi Kinerja Web &amp; Core Web Vitals:</strong> Berpedoman pada dokumentasi resmi konsorsium World Wide Web (<a href="https://id.wikipedia.org/wiki/World_Wide_Web_Consortium" target="_blank" rel="noopener noreferrer" class="text-orange-400 hover:underline">W3C</a>) dan pedoman teknis Google Web Vitals mengenai Largest Contentful Paint (LCP) di bawah 2.5 detik.</span>
-        </p>
-        <p class="flex items-start gap-2">
-            <span class="text-orange-400 font-bold shrink-0">3.</span>
-            <span><strong>Panduan Kualitas Mesin Pencari (Search Quality Evaluator Guidelines):</strong> Menerapkan prinsip E-E-A-T (<em>Experience, Expertise, Authoritativeness, and Trustworthiness</em>) resmi dari Google Search Central untuk memastikan informasi yang disajikan faktual, solutif, dan bebas dari teknik manipulatif spam.</span>
-        </p>
-        <p class="flex items-start gap-2">
-            <span class="text-orange-400 font-bold shrink-0">4.</span>
-            <span><strong>Keamanan Data &amp; Redundansi Penyimpanan:</strong> Mengadopsi prinsip 3-2-1 backup data rekomendasi United States Computer Emergency Readiness Team (US-CERT) untuk perlindungan total terhadap ancaman ransomware.</span>
-        </p>
-    </div>
+<h2 id="masalah-operasional-it">1. Risiko Nyata Tanpa Pemeliharaan IT Terstruktur di {$geo}</h2>
+<p>Berdasarkan pengalaman lapangan tim konsultan IT <strong>PT. Nazwa Graha Pratama</strong> di area {$geo}, kendala paling sering terjadi adalah:</p>
+<blockquote>&ldquo;{$problem}&rdquo;</blockquote>
+<p>Tanpa pemantauan rutin dan prosedur pengamanan data, kerusakan kecil yang sebenarnya bisa dicegah dengan biaya minim sering berkembang menjadi kerusakan fatal yang memakan biaya jutaan rupiah dan menghentikan layanan ke pelanggan Anda.</p>
 
-    <!-- High-Converting Call to Action (CTA) Section -->
-    <div class="my-10 p-8 rounded-3xl bg-gradient-to-br from-slate-900 via-slate-850 to-[#0F172A] border-2 border-orange-500/40 shadow-2xl text-center relative overflow-hidden">
-        <div class="absolute -top-10 -right-10 w-40 h-40 bg-orange-500/20 rounded-full blur-3xl pointer-events-none"></div>
-        <div class="absolute -bottom-10 -left-10 w-40 h-40 bg-blue-500/20 rounded-full blur-3xl pointer-events-none"></div>
-        
-        <span class="inline-block px-4 py-1.5 rounded-full bg-orange-500/15 border border-orange-500/30 text-orange-400 text-xs font-bold uppercase tracking-wider mb-4">
-            Konsultasi Gratis Tanpa Komitmen
-        </span>
+<h2 id="solusi-inti-maintenance">2. {$coreTitle}</h2>
+{$coreBody}
 
-        <h3 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight mb-4">
-            Siap Mengatasi Kendala IT dan Membuat Bisnis Anda Banjir Orderan?
-        </h3>
+<h2 id="keunggulan-sla-ngp">3. Mengapa Perusahaan di {$geo} Memilih Layanan Maintenance &amp; Konsultan IT PT. Nazwa Graha Pratama?</h2>
+<ul>
+  <li><strong>Kantor Fisik Dekat di Ciawi Bogor:</strong> Memudahkan respon cepat on-site untuk area Ciawi, Kota Bogor, Sentul, Cibinong, Puncak, hingga Sukabumi.</li>
+  <li><strong>Laporan Kesehatan Perangkat Transparan:</strong> Setiap kunjungan rutin disertai laporan kondisi tiap komputer, status backup, dan rekomendasi preventif yang jelas.</li>
+  <li><strong>Kerahasiaan Data Terjamin (NDA Ready):</strong> Seluruh teknisi bekerja di bawah SOP profesional dan menjaga penuh privasi data keuangan maupun dokumen klien.</li>
+  <li><strong>Fleksibel: Panggilan On-Call maupun Kontrak SLA Bulanan:</strong> Dapat disesuaikan dengan jumlah perangkat dan kebutuhan operasional perusahaan Anda.</li>
+</ul>
 
-        <p class="text-slate-300 max-w-2xl mx-auto text-sm sm:text-base mb-8 leading-relaxed">
-            Jangan biarkan website lambat, jaringan kantor sering putus, atau perangkat komputer yang bermasalah menghambat kemajuan bisnis Anda di {$geo}. Tim ahli dari <strong>Nazwa Graha Pratama</strong> siap datang ke lokasi kantor Anda untuk memberikan audit dan penawaran solusi terbaik.
-        </p>
+<h2 id="konsultasi-maintenance-it">4. Amankan Operasional IT Bisnis Anda Mulai Hari Ini</h2>
+<p>Jangan tunggu sampai data penting hilang atau komputer kerja mati mendadak di tengah tenggat waktu. Diskusikan kebutuhan <strong>{$focus}</strong> kantor Anda bersama konsultan IT <strong>PT. Nazwa Graha Pratama</strong>.</p>
 
-        <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
-            <a href="https://wa.me/6281298506111?text=Halo%20Nazwa%20Graha%20Pratama,%20saya%20membaca%20panduan%20tentang%20{$focus}%20dan%20ingin%20konsultasi%20langsung" 
-               target="_blank" 
-               rel="noopener noreferrer" 
-               class="w-full sm:w-auto inline-flex items-center justify-center gap-3 px-8 py-4 rounded-xl bg-gradient-to-r from-emerald-500 to-green-600 hover:from-emerald-600 hover:to-green-700 text-white font-bold text-base shadow-lg shadow-emerald-500/25 transition-all transform hover:-translate-y-0.5">
-                <svg class="w-6 h-6 fill-current" viewBox="0 0 24 24">
-                    <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.275.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.043.072.043.419-.101.824z"/>
-                </svg>
-                <span>Konsultasi WhatsApp Sekarang (0812-9850-6111)</span>
-            </a>
-
-            <a href="/#paket-harga" 
-               class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-4 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-base border border-slate-700 transition-all">
-                <span>Lihat Pilihan Paket Harga</span>
-                <svg class="w-4 h-4 text-orange-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
-                </svg>
-            </a>
-        </div>
-    </div>
-
+<div class="article-highlight-box">
+  <div class="article-highlight-title">Konsultasi Gratis Audit Kesehatan IT Kantor Anda</div>
+  <p>Lihat detail paket layanan di <a href="{$serviceUrl}">Halaman Konsultan IT &amp; Maintenance PT. Nazwa Graha Pratama</a> atau hubungi WhatsApp kami di <a href="https://wa.me/6281298506111?text={$waText}" target="_blank" rel="noopener">0812-9850-6111</a>.</p>
 </div>
 HTML;
     }

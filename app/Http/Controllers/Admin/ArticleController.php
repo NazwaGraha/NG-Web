@@ -53,9 +53,10 @@ class ArticleController extends Controller
     /**
      * Otomatis buat artikel baru menggunakan tim NGP Agent (Mode Draft / Opsi A).
      */
-    public function generateWithAgent(NgpAgentManager $agentManager)
+    public function generateWithAgent(Request $request, NgpAgentManager $agentManager)
     {
-        $result = $agentManager->produceArticle();
+        $customTopic = trim((string) $request->input('topic', '')) ?: null;
+        $result = $agentManager->produceArticle($customTopic);
 
         if ($result['success']) {
             return redirect()->route('admin.articles.edit', $result['article']->id)

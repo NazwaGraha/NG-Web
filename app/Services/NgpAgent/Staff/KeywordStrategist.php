@@ -8,104 +8,650 @@ use Illuminate\Support\Str;
 class KeywordStrategist
 {
     /**
-     * Prioritas Bank Topik Layanan Utama Nazwa Graha Pratama
-     * Berbasis pengalaman lapangan & pencarian bernilai transaksi tinggi di Bogor & Jabodetabek.
+     * Bank Topik Layanan Utama PT. Nazwa Graha Pratama (NGP).
+     * Setiap judul memiliki focus_keyword, sub-fokus (angle), secondary keywords,
+     * LSI entities, masalah lapangan spesifik, dan arahan visual yang 100% selaras judul.
      */
     protected array $serviceTopicPillars = [
         [
             'service_slug' => 'jasa-pembuatan-website-murah',
             'category' => 'WEBSITE',
-            'focus_keyword' => 'jasa pembuatan website murah di bogor',
-            'title_options' => [
-                'Jasa Pembuatan Website Murah di Bogor: Panduan Lengkap UMKM & Perusahaan untuk Tembus Pasar Online',
-                'Solusi Bikin Website Cepat & Murah di Bogor: Bebas RTO, Skor Speed 95+, dan Teroptimasi SEO Google',
-                'Jasa Pembuatan Website Company Profile Pabrik & Usaha di Kawasan Industri Citeureup Bogor',
-                'Berapa Biaya Jasa Pembuatan Website Profesional di Sentul & Kota Bogor? Ini Estimasi dan Rinciannya',
-                'Jasa Pembuatan Website Custom Laravel di Bogor: Keamanan Tingkat Tinggi dan Tahan Ribuan Pengunjung',
-            ],
-            'field_problems' => [
-                'Pemilik usaha di Bogor sering kecewa karena website murah sebelumnya sering error, lemot, dan tidak muncul sama sekali di Google.',
-                'Banyak web developer lepas (freelancer) menghilang setelah proyek selesai tanpa memberi garansi pemeliharaan atau serah terima domain.',
-                'Website dibuat dengan CMS bajakan yang rentan disusupi virus judi online dan malware yang merusak reputasi perusahaan.',
-            ],
             'geo_targets' => ['Kota Bogor', 'Kabupaten Bogor', 'Ciawi', 'Sentul City', 'Cibinong', 'Citeureup', 'Gunung Putri'],
+            'topics' => [
+                [
+                    'title' => 'Jasa Pembuatan Website Murah di Bogor: Panduan Lengkap UMKM & Perusahaan untuk Tembus Pasar Online',
+                    'focus_keyword' => 'jasa pembuatan website murah di bogor',
+                    'topic_angle' => 'panduan memilih dan memesan jasa pembuatan website terjangkau namun berkualitas untuk UMKM dan perusahaan di Bogor agar banjir orderan online',
+                    'target_audience' => 'Pemilik UMKM, toko lokal, CV, dan perusahaan di Bogor',
+                    'secondary_keywords' => [
+                        'bikin website umkm bogor',
+                        'harga pembuatan website murah bogor',
+                        'jasa web perusahaan ciawi bogor',
+                        'paket website bisnis terima beres bogor',
+                    ],
+                    'lsi_entities' => [
+                        'domain .com dan .co.id',
+                        'cloud hosting SSD',
+                        'sertifikat SSL HTTPS',
+                        'desain mobile responsive',
+                        'Core Web Vitals',
+                        'tombol order WhatsApp',
+                        'Google Business Profile',
+                        'company profile digital',
+                    ],
+                    'field_problem' => 'Banyak UMKM dan perusahaan di Bogor kecewa setelah memesan website murah karena hasilnya lambat dibuka di HP, tidak muncul di Google, dan tidak menghasilkan chat WhatsApp dari calon pembeli.',
+                    'visual_scene' => 'Indonesian UMKM business owner and web consultant in a modern bright Bogor office reviewing a sleek responsive business website on a laptop and smartphone with incoming order notifications and rising sales graph',
+                ],
+                [
+                    'title' => 'Solusi Bikin Website Cepat & Murah di Bogor: Bebas RTO, Skor Speed 95+, dan Teroptimasi SEO Google',
+                    'focus_keyword' => 'bikin website cepat dan murah di bogor',
+                    'topic_angle' => 'optimasi kecepatan website (PageSpeed 95+), pemilihan server bebas RTO/down, dan struktur SEO teknis sejak hari pertama',
+                    'target_audience' => 'Pengusaha yang websitenya lemot atau ingin bikin web super cepat di Bogor',
+                    'secondary_keywords' => [
+                        'jasa website cepat pagespeed 95 bogor',
+                        'bikin web anti lemot bogor',
+                        'jasa pembuatan website seo friendly bogor',
+                        'website murah bebas down bogor',
+                    ],
+                    'lsi_entities' => [
+                        'Google PageSpeed Insights',
+                        'Largest Contentful Paint (LCP)',
+                        'kompresi gambar WebP',
+                        'LiteSpeed / Cloud NVMe hosting',
+                        'caching halaman',
+                        'uptime server 99.9%',
+                        'struktur HTML semantik',
+                        'Core Web Vitals',
+                    ],
+                    'field_problem' => 'Calon pelanggan di Bogor langsung menutup website dalam 3 detik karena loading halaman berat, server sering error 503/RTO saat promo iklan berjalan, sehingga budget marketing terbuang percuma.',
+                    'visual_scene' => 'High-speed modern web performance dashboard on an ultrawide monitor showing 98/100 green PageSpeed score, lightning-fast loading smartphone mockup, and clean cloud server architecture in a sleek studio',
+                ],
+                [
+                    'title' => 'Jasa Pembuatan Website Company Profile Pabrik & Usaha di Kawasan Industri Citeureup Bogor',
+                    'focus_keyword' => 'jasa pembuatan website company profile citeureup bogor',
+                    'topic_angle' => 'membangun website company profile B2B yang kredibel untuk pabrik, manufaktur, supplier, dan kontraktor di Citeureup agar lolos verifikasi tender dan menarik buyer korporat',
+                    'target_audience' => 'Direktur pabrik, manajer marketing B2B, dan kontraktor di Citeureup & Gunung Putri',
+                    'secondary_keywords' => [
+                        'bikin web company profile pabrik bogor',
+                        'jasa website manufaktur kawasan industri bogor',
+                        'website b2b perusahaan gunung putri',
+                        'harga website company profile profesional',
+                    ],
+                    'lsi_entities' => [
+                        'company profile B2B',
+                        'katalog produk industri',
+                        'email korporat domain resmi',
+                        'sertifikasi ISO & legalitas perusahaan',
+                        'formulir permintaan penawaran (RFQ)',
+                        'download profil PDF',
+                        'domain .co.id',
+                        'kredibilitas tender',
+                    ],
+                    'field_problem' => 'Banyak pabrik dan supplier di Citeureup kehilangan peluang tender dan buyer korporat karena belum punya website company profile resmi atau masih memakai email gratisan saat mengirim penawaran.',
+                    'visual_scene' => 'Industrial manufacturing director and IT architect inspecting a professional corporate B2B company profile website on a tablet inside a clean modern factory office in Bogor with industrial facility visible through glass',
+                ],
+                [
+                    'title' => 'Berapa Biaya Jasa Pembuatan Website Profesional di Sentul & Kota Bogor? Ini Estimasi dan Rinciannya',
+                    'focus_keyword' => 'biaya jasa pembuatan website di bogor',
+                    'topic_angle' => 'transparansi rincian biaya pembuatan website (domain, hosting, desain, fitur, maintenance) dari paket UMKM hingga enterprise di Sentul & Kota Bogor agar tidak tertipu biaya tersembunyi',
+                    'target_audience' => 'Pemilik bisnis yang sedang membandingkan harga dan rincian paket website di Sentul & Kota Bogor',
+                    'secondary_keywords' => [
+                        'harga bikin website sentul bogor',
+                        'rincian biaya pembuatan website perusahaan',
+                        'tarif jasa web developer kota bogor',
+                        'biaya perpanjangan domain dan hosting tahunan',
+                    ],
+                    'lsi_entities' => [
+                        'estimasi biaya pembuatan website',
+                        'paket landing page UMKM',
+                        'paket website company profile',
+                        'biaya perpanjangan tahunan',
+                        'biaya domain .com dan .co.id',
+                        'kapasitas cloud hosting',
+                        'garansi maintenance website',
+                        'transparansi RAB website',
+                    ],
+                    'field_problem' => 'Calon klien di Sentul dan Kota Bogor sering bingung melihat rentang harga website dari Rp 300 ribu hingga puluhan juta, dan takut terjebak biaya perpanjangan atau revisi tersembunyi.',
+                    'visual_scene' => 'Clean financial and digital agency planning desk with a laptop displaying transparent website package tiers, cost breakdown charts, and a consultant explaining project ROI to a business owner in Bogor',
+                ],
+                [
+                    'title' => 'Jasa Pembuatan Website Custom Laravel di Bogor: Keamanan Tingkat Tinggi dan Tahan Ribuan Pengunjung',
+                    'focus_keyword' => 'jasa pembuatan website custom laravel di bogor',
+                    'topic_angle' => 'keunggulan website custom berbasis framework Laravel dibanding CMS pasaran dari sisi keamanan anti-malware/judi online, performa trafik tinggi, dan fleksibilitas fitur bisnis',
+                    'target_audience' => 'Perusahaan berkembang, startup, sekolah, klinik, dan instansi yang butuh sistem web custom aman',
+                    'secondary_keywords' => [
+                        'jasa web developer laravel bogor',
+                        'bikin aplikasi web custom laravel',
+                        'website aman anti hack dan slot judi online',
+                        'jasa pembuatan sistem informasi berbasis web bogor',
+                    ],
+                    'lsi_entities' => [
+                        'framework Laravel',
+                        'keamanan CSRF dan SQL Injection',
+                        'arsitektur MVC',
+                        'database MySQL teroptimasi',
+                        'dashboard admin custom',
+                        'integrasi REST API dan payment gateway',
+                        'anti malware dan deface',
+                        'skalabilitas trafik tinggi',
+                    ],
+                    'field_problem' => 'Banyak website perusahaan berbasis CMS dengan plugin bajakan disusupi skrip judi online dan malware, membuat domain diblokir Google dan merusak reputasi bisnis secara fatal.',
+                    'visual_scene' => 'Software engineer coding a custom Laravel web application with glowing security shield icons, clean database architecture diagram, and high-traffic server analytics on dual monitors in a modern tech office',
+                ],
+            ],
         ],
         [
             'service_slug' => 'jasa-seo-murah',
             'category' => 'SEO & DIGITAL',
-            'focus_keyword' => 'jasa seo murah bogor',
-            'title_options' => [
-                'Jasa SEO Murah Bogor Bergaransi: Cara Efektif Mendominasi Halaman 1 Google dan Menarik Pelanggan Lokal',
-                'Strategi SEO & GEO AI Bogor: Cara Agar Website Bisnis Anda Direkomendasikan oleh Google Gemini dan ChatGPT',
-                'Audit SEO Website Bisnis di Bogor: Mengapa Website Anda Sepi Pengunjung dan Cara Memperbaikinya',
-                'Rahasia Riset Kata Kunci Lokal Bogor: Tembus Peringkat 1 Google Maps & Hasil Pencarian Tanpa Iklan Mahal',
-                'Panduan Optimasi On-Page & Schema Markup untuk Bisnis Jasa dan Toko di Wilayah Bogor dan Jabodetabek',
-            ],
-            'field_problems' => [
-                'Website sudah online bertahun-tahun tapi tidak menghasilkan telepon atau chat WhatsApp masuk sama sekali.',
-                'Toko fisik di Bogor tidak terdaftar atau posisinya tenggelam di Google Maps sehingga pelanggan lari ke kompetitor.',
-                'Pernah tertipu jasa SEO abal-abal yang memakai teknik spam bot (black-hat) hingga akhirnya website dipenalti oleh Google.',
-            ],
             'geo_targets' => ['Kota Bogor', 'Sentul', 'Cibinong', 'Ciawi', 'Bogor Barat', 'Bogor Timur', 'Depok'],
+            'topics' => [
+                [
+                    'title' => 'Jasa SEO Murah Bogor Bergaransi: Cara Efektif Mendominasi Halaman 1 Google dan Menarik Pelanggan Lokal',
+                    'focus_keyword' => 'jasa seo murah bogor',
+                    'topic_angle' => 'strategi optimasi SEO white-hat bergaransi untuk mendominasi halaman 1 Google pada kata kunci lokal Bogor sehingga mendatangkan prospek WhatsApp organik setiap hari',
+                    'target_audience' => 'Pemilik bisnis jasa, klinik, toko, properti, dan perusahaan di Bogor yang ingin banjir orderan dari Google',
+                    'secondary_keywords' => [
+                        'jasa seo bogor bergaransi halaman 1',
+                        'optimasi seo website lokal bogor',
+                        'harga jasa seo bulanan murah bogor',
+                        'konsultan seo terpercaya ciawi bogor',
+                    ],
+                    'lsi_entities' => [
+                        'SEO On-Page dan Technical SEO',
+                        'riset kata kunci transaksional',
+                        'Google Search Console',
+                        'Local SEO Bogor',
+                        'backlink berkualitas white-hat',
+                        'Google Business Profile',
+                        'organic traffic dan konversi leads',
+                        'prinsip E-E-A-T Google',
+                    ],
+                    'field_problem' => 'Website bisnis di Bogor sudah online bertahun-tahun tetapi tidak pernah masuk halaman 1 Google, sehingga nol telepon dan nol chat WhatsApp sementara kompetitor panen orderan setiap hari.',
+                    'visual_scene' => 'Digital marketing strategist showing a laptop screen with #1 Google search ranking results, upward organic traffic graph, Bogor map pins, and incoming WhatsApp customer inquiries',
+                ],
+                [
+                    'title' => 'Strategi SEO & GEO AI Bogor: Cara Agar Website Bisnis Anda Direkomendasikan oleh Google Gemini dan ChatGPT',
+                    'focus_keyword' => 'strategi seo dan geo ai bogor',
+                    'topic_angle' => 'penerapan Generative Engine Optimization (GEO) bersama SEO modern agar bisnis lokal Bogor dikutip langsung di Google AI Overviews, Gemini, dan SearchGPT/ChatGPT',
+                    'target_audience' => 'Pemilik brand, manajer digital marketing, dan pelaku usaha visioner di Bogor & Jabodetabek',
+                    'secondary_keywords' => [
+                        'cara masuk google ai overviews',
+                        'optimasi website untuk chatgpt dan searchgpt',
+                        'jasa geo ai optimization bogor',
+                        'teknik schema markup untuk ai search',
+                    ],
+                    'lsi_entities' => [
+                        'Generative Engine Optimization (GEO)',
+                        'Google AI Overviews',
+                        'SearchGPT dan Perplexity',
+                        'Structured Data JSON-LD',
+                        'Schema FAQPage dan LocalBusiness',
+                        'Direct Answer / TL;DR',
+                        'Semantic Entities dan topical authority',
+                        'kutipan sumber terpercaya',
+                    ],
+                    'field_problem' => 'Perilaku pencarian pelanggan kini bergeser ke jawaban AI seperti Google AI Overviews dan ChatGPT, tetapi mayoritas website bisnis belum memiliki struktur entitas dan direct answer sehingga dilewati oleh mesin AI.',
+                    'visual_scene' => 'Futuristic yet realistic digital analytics workspace showing a business brand card being highlighted inside AI Overview search results, interconnected semantic entity nodes, and structured JSON-LD data visualization',
+                ],
+                [
+                    'title' => 'Audit SEO Website Bisnis di Bogor: Mengapa Website Anda Sepi Pengunjung dan Cara Memperbaikinya',
+                    'focus_keyword' => 'audit seo website bisnis di bogor',
+                    'topic_angle' => 'diagnosa menyeluruh penyebab website sepi pengunjung (masalah indexing GSC, Core Web Vitals, keyword cannibalization, konten tipis) beserta langkah perbaikan terukur',
+                    'target_audience' => 'Pemilik website bisnis yang trafiknya stagnan, turun drastis, atau tidak terindeks Google',
+                    'secondary_keywords' => [
+                        'penyebab website tidak muncul di google',
+                        'jasa audit seo teknis bogor',
+                        'cara memperbaiki error google search console',
+                        'kenapa website sepi pengunjung dan orderan',
+                    ],
+                    'lsi_entities' => [
+                        'audit Technical SEO',
+                        'Google Search Console indexing',
+                        'sitemap XML dan robots.txt',
+                        'broken links dan redirect 301',
+                        'duplicate content dan canonical tag',
+                        'optimasi meta title dan meta description',
+                        'kecepatan loading mobile',
+                        'struktur heading H1 H2 H3',
+                    ],
+                    'field_problem' => 'Banyak pemilik usaha di Bogor sudah keluar biaya jutaan untuk bikin website, tetapi saat dicek di Google Search Console banyak halaman tidak terindeks, meta tag kosong, dan struktur heading berantakan.',
+                    'visual_scene' => 'SEO specialist performing a comprehensive website technical audit on a large monitor displaying Google Search Console health metrics, indexing checklist, and green recovery trend lines',
+                ],
+                [
+                    'title' => 'Rahasia Riset Kata Kunci Lokal Bogor: Tembus Peringkat 1 Google Maps & Hasil Pencarian Tanpa Iklan Mahal',
+                    'focus_keyword' => 'riset kata kunci lokal bogor',
+                    'topic_angle' => 'metode riset kata kunci lokal berniat beli tinggi (buyer intent) dan optimasi Google Maps (Local Pack) untuk bisnis di Bogor tanpa ketergantungan biaya iklan harian',
+                    'target_audience' => 'Pemilik toko fisik, klinik, bengkel, kuliner, jasa lokal, dan UMKM di Bogor',
+                    'secondary_keywords' => [
+                        'cara tembus peringkat 1 google maps bogor',
+                        'optimasi google business profile bogor',
+                        'kata kunci lokal buyer intent tinggi',
+                        'local seo tanpa iklan google ads',
+                    ],
+                    'lsi_entities' => [
+                        'Google Maps Local Pack',
+                        'Google Business Profile (GBP)',
+                        'konsistensi NAP (Name Address Phone)',
+                        'kata kunci long-tail lokal',
+                        'search intent transaksional',
+                        'ulasan pelanggan asli',
+                        'geotagging lokasi Bogor',
+                        'halaman layanan lokal',
+                    ],
+                    'field_problem' => 'Banyak bisnis lokal di Bogor membakar jutaan rupiah per bulan untuk iklan berbayar, padahal pencarian organik lokal di Google Maps dan Search jauh lebih stabil dan murah jika kata kuncinya tepat.',
+                    'visual_scene' => 'Local business map of Bogor displayed on a sleek tablet and desktop showing #1 top-ranked Google Maps pin, 5-star business profile card, and keyword search volume analytics',
+                ],
+                [
+                    'title' => 'Panduan Optimasi On-Page & Schema Markup untuk Bisnis Jasa dan Toko di Wilayah Bogor dan Jabodetabek',
+                    'focus_keyword' => 'optimasi on-page dan schema markup',
+                    'topic_angle' => 'panduan praktis menyusun struktur On-Page SEO (H1-H3, internal linking, alt text, URL slug) dan penerapan JSON-LD Schema Markup valid di GSC tanpa error kritis',
+                    'target_audience' => 'Admin website, pemilik toko online, dan penyedia jasa di Bogor & Jabodetabek',
+                    'secondary_keywords' => [
+                        'cara pasang schema markup json-ld valid',
+                        'checklist seo on-page website jasa',
+                        'cara agar artikel muncul rich snippet google',
+                        'optimasi struktur heading dan internal link',
+                    ],
+                    'lsi_entities' => [
+                        'JSON-LD Schema Markup',
+                        'BlogPosting dan FAQPage Schema',
+                        'BreadcrumbList Schema',
+                        'Rich Results Test Google',
+                        'optimasi tag title dan heading',
+                        'internal linking strategis',
+                        'alt text gambar SEO',
+                        'URL slug SEO friendly',
+                    ],
+                    'field_problem' => 'Kesalahan pemasangan Schema Markup (seperti menempelkan rating pada tipe yang tidak didukung Google) dan struktur On-Page yang asal-asalan sering memicu error kritis di Google Search Console.',
+                    'visual_scene' => 'Web developer screen showing clean structured JSON-LD schema code passing Google Rich Results validation with green checkmarks alongside an organized On-Page SEO hierarchy diagram',
+                ],
+            ],
         ],
         [
             'service_slug' => 'instalasi-jaringan-lan',
             'category' => 'INFRASTRUKTUR IT',
-            'focus_keyword' => 'jasa instalasi jaringan lan bogor',
-            'title_options' => [
-                'Jasa Instalasi Jaringan LAN & Wi-Fi Kantor di Bogor: Koneksi Stabil, Cepat, dan Bebas RTO',
-                'Panduan Pemasangan Kabel LAN Cat6 dan Router Mikrotik untuk Perkantoran dan Gudang di Bogor',
-                'Cara Mengatasi Wi-Fi Kantor Lemot dan Sering Putus: Solusi Manajemen Bandwidth & Pemilihan Access Point',
-                'Jasa Perapihan Rack Server & Kabel Jaringan Kantor di Cibinong dan Kawasan Industri Bogor',
-                'Solusi Jaringan Komputer Pabrik: Proteksi Kabel Anti Tikus, Fiber Optic, dan Pemisahan Jaringan Tamu',
-            ],
-            'field_problems' => [
-                'Kabel jaringan di kantor atau gudang semrawut tidak bernomor, sering digigit tikus, dan membuat koneksi sering Request Time Out (RTO).',
-                'Router bawaan provider internet ISP sering hang atau restart sendiri saat dipakai meeting Zoom oleh lebih dari 15 karyawan.',
-                'Satu karyawan download file besar atau streaming membuat seluruh koneksi kantor macet total karena tidak ada bandwidth management.',
-            ],
             'geo_targets' => ['Kawasan Industri Citeureup', 'Gunung Putri', 'Cibinong', 'Sentul', 'Ciawi', 'Kota Bogor'],
+            'topics' => [
+                [
+                    'title' => 'Jasa Instalasi Jaringan LAN & Wi-Fi Kantor di Bogor: Koneksi Stabil, Cepat, dan Bebas RTO',
+                    'focus_keyword' => 'jasa instalasi jaringan lan bogor',
+                    'topic_angle' => 'layanan instalasi jaringan kabel LAN terstruktur dan Wi-Fi bisnis anti-putus di Bogor mulai dari survei topologi, penarikan kabel rapi, hingga uji konektivitas',
+                    'target_audience' => 'Manajer kantor, pemilik ruko, sekolah, klinik, dan perusahaan di Bogor',
+                    'secondary_keywords' => [
+                        'jasa pasang kabel lan kantor bogor',
+                        'instalasi wifi kantor stabil bogor',
+                        'teknisi jaringan komputer panggilan bogor',
+                        'biaya tarik kabel lan per titik bogor',
+                    ],
+                    'lsi_entities' => [
+                        'kabel UTP Cat6 bersertifikasi',
+                        'Access Point bisnis multi-user',
+                        'topologi star jaringan kantor',
+                        'switch Gigabit managed',
+                        'pengujian LAN tester Fluke',
+                        'bebas Request Time Out (RTO)',
+                        'pipa conduit pelindung kabel',
+                        'dokumentasi titik jaringan',
+                    ],
+                    'field_problem' => 'Koneksi internet kantor di Bogor sering tiba-tiba RTO saat meeting Zoom atau akses software akuntansi karena instalasi kabel asal-asalan dan perangkat jaringan rumahan yang overload.',
+                    'visual_scene' => 'Professional network engineer in a modern Bogor office installing neat orange and blue Cat6 LAN cables into a structured wall patch panel and enterprise ceiling Wi-Fi access point with diagnostic tester',
+                ],
+                [
+                    'title' => 'Panduan Pemasangan Kabel LAN Cat6 dan Router Mikrotik untuk Perkantoran dan Gudang di Bogor',
+                    'focus_keyword' => 'pemasangan kabel lan cat6 dan router mikrotik bogor',
+                    'topic_angle' => 'standar teknis pemasangan kabel LAN Cat6 (crimping, jalur pipa conduit, jarak maksimal 100m) dipadukan dengan konfigurasi router Mikrotik untuk perkantoran dan gudang',
+                    'target_audience' => 'IT staff, operasional gudang, dan pemilik perkantoran di Bogor',
+                    'secondary_keywords' => [
+                        'jasa setting mikrotik kantor bogor',
+                        'pasang kabel lan cat6 gudang bogor',
+                        'standar instalasi kabel utp cat6',
+                        'konfigurasi failover dan load balancing mikrotik',
+                    ],
+                    'lsi_entities' => [
+                        'kabel UTP Cat6 tembaga murni',
+                        'konektor RJ45 Cat6',
+                        'router Mikrotik RouterOS',
+                        'load balancing dual ISP',
+                        'segmentasi VLAN kantor',
+                        'pipa PVC conduit dan tray kabel',
+                        'standar TIA/EIA-568B',
+                        'stabilitas throughput Gigabit',
+                    ],
+                    'field_problem' => 'Banyak gudang dan kantor di Bogor memakai kabel CCA (aluminium lapis tembaga) murah tanpa setting Mikrotik yang benar, sehingga sinyal drop di jarak 40 meter dan jaringan mudah macet.',
+                    'visual_scene' => 'Close-up technical installation scene of neatly bundled Cat6 Ethernet cables plugged into a Mikrotik router and Gigabit switch inside a clean corporate network cabinet with glowing green link LEDs',
+                ],
+                [
+                    'title' => 'Cara Mengatasi Wi-Fi Kantor Lemot dan Sering Putus: Solusi Manajemen Bandwidth & Pemilihan Access Point',
+                    'focus_keyword' => 'cara mengatasi wifi kantor lemot dan sering putus',
+                    'topic_angle' => 'diagnosa penyebab Wi-Fi kantor lemot saat dipakai ramai-ramai serta solusi konkret manajemen bandwidth (QoS/Queue) dan upgrade Access Point kelas bisnis',
+                    'target_audience' => 'Pemilik kantor, kafe bisnis, co-working, sekolah, dan instansi di Bogor',
+                    'secondary_keywords' => [
+                        'solusi wifi kantor sering rto',
+                        'setting manajemen bandwidth mikrotik',
+                        'rekomendasi access point wifi kantor terbaik',
+                        'jasa perbaikan wifi kantor bogor',
+                    ],
+                    'lsi_entities' => [
+                        'manajemen bandwidth (QoS)',
+                        'Simple Queue dan Queue Tree Mikrotik',
+                        'Access Point dual-band Wi-Fi 6',
+                        'interferensi channel 2.4GHz vs 5GHz',
+                        'pemisahan Wi-Fi staf dan tamu (Guest VLAN)',
+                        'kapasitas concurrent user',
+                        'dead zone sinyal Wi-Fi',
+                        'seamless roaming kantor',
+                    ],
+                    'field_problem' => 'Wi-Fi kantor langsung macet total begitu satu karyawan mengunduh file besar atau menonton video HD karena tidak ada pembagian bandwidth (QoS) dan router bawaan ISP kehabisan kapasitas perangkat.',
+                    'visual_scene' => 'Modern Indonesian office workspace with employees working smoothly on laptops while a network specialist configures a Wi-Fi 6 ceiling access point and monitors balanced bandwidth allocation graphs on a tablet',
+                ],
+                [
+                    'title' => 'Jasa Perapihan Rack Server & Kabel Jaringan Kantor di Cibinong dan Kawasan Industri Bogor',
+                    'focus_keyword' => 'jasa perapihan rack server bogor',
+                    'topic_angle' => 'layanan cabling management, perapihan rack server semrawut (spaghetti cable), pelabelan nomor port, dan optimasi sirkulasi udara rack server di Cibinong & kawasan industri Bogor',
+                    'target_audience' => 'Manajer IT, bagian umum/GA pabrik, dan perkantoran di Cibinong, Citeureup, & Bogor',
+                    'secondary_keywords' => [
+                        'jasa cabling management rack server cibinong',
+                        'perapihan kabel lan semrawut kantor',
+                        'jasa pelabelan kabel jaringan pabrik bogor',
+                        'instalasi patch panel dan wire management',
+                    ],
+                    'lsi_entities' => [
+                        'rack server wallmount dan standing',
+                        'patch panel 24/48 port',
+                        'cable management horizontal dan vertikal',
+                        'label nomor port permanen',
+                        'patch cord Cat6 pendek',
+                        'sirkulasi kipas exhaust rack',
+                        'diagram topologi dokumentasi',
+                        'downtime minimal saat migrasi',
+                    ],
+                    'field_problem' => 'Rack server di banyak kantor dan pabrik penuh kabel kusut tanpa label sehingga saat satu titik jaringan mati, teknisi butuh berjam-jam melacak kabel dan berisiko mencabut kabel server yang salah.',
+                    'visual_scene' => 'Before-and-after style ultra-clean standing server rack in a corporate IT room with perfectly combed, color-coded, labeled Cat6 patch cables, illuminated switches, and a network technician inspecting port labels',
+                ],
+                [
+                    'title' => 'Solusi Jaringan Komputer Pabrik: Proteksi Kabel Anti Tikus, Fiber Optic, dan Pemisahan Jaringan Tamu',
+                    'focus_keyword' => 'solusi jaringan komputer pabrik bogor',
+                    'topic_angle' => 'perancangan jaringan industri tahan lingkungan ekstrem pabrik: proteksi pipa conduit besi/PVC anti tikus, backbone Fiber Optic antar gedung, dan keamanan segmentasi VLAN',
+                    'target_audience' => 'Manajer pabrik, kepala operasional manufaktur, dan tim IT industri di Bogor',
+                    'secondary_keywords' => [
+                        'instalasi fiber optic antar gedung pabrik bogor',
+                        'proteksi kabel lan anti tikus gudang',
+                        'segmentasi jaringan vlan pabrik dan tamu',
+                        'jasa jaringan komputer kawasan industri citeureup',
+                    ],
+                    'lsi_entities' => [
+                        'kabel Fiber Optic single-mode / multi-mode',
+                        'pipa conduit anti tikus',
+                        'interferensi elektromagnetik mesin berat',
+                        'segmentasi VLAN produksi dan tamu',
+                        'switch industrial grade',
+                        'media converter dan SFP transceiver',
+                        'firewall keamanan jaringan internal',
+                        'redundansi koneksi pabrik',
+                    ],
+                    'field_problem' => 'Di lingkungan pabrik dan gudang, kabel LAN terbuka di atas plafon sering putus digigit tikus, terganggu induksi mesin produksi, serta rentan kebocoran data karena jaringan produksi tercampur Wi-Fi tamu.',
+                    'visual_scene' => 'Clean industrial factory corridor with armored conduit cable trays, glowing fiber optic backbone link connecting production floor to main office, and an IT engineer checking VLAN security on a rugged laptop',
+                ],
+            ],
         ],
         [
             'service_slug' => 'pengadaan-komputer-murah',
             'category' => 'HARDWARE PC',
-            'focus_keyword' => 'pengadaan komputer kantor bogor',
-            'title_options' => [
-                'Jasa Pengadaan Komputer Kantor & Hardware IT di Bogor: Spesifikasi Tepat Sesuai Anggaran Perusahaan',
-                'Panduan Memilih PC Rakitan vs PC Built-up (AIO) untuk Kebutuhan Operasional Kantor di Bogor',
-                'Pengadaan Server Kantor & Storage NAS di Bogor: Solusi Penyimpanan Data Aman dan Anti Ransomware',
-                'Daftar Spesifikasi Komputer Kerja Terbaik Tahun 2026 untuk Admin, Desain Grafis, dan Akuntansi',
-                'Tips Membeli Perangkat IT Kantor Tanpa Boncos: Menghindari Sparepart Bekas Berbalut Casing Baru',
-            ],
-            'field_problems' => [
-                'Perusahaan membeli PC kantor dari toko biasa tanpa konsultasi kebutuhan, akibatnya spek terlalu rendah dan lambat saat buka spreadsheet besar.',
-                'Membeli komputer dengan komponen rekondisi tanpa kartu garansi resmi distributor yang cepat rusak dalam 6 bulan.',
-                'Tidak adanya UPS (Uninterruptible Power Supply) sehingga lonjakan listrik saat hujan petir di Bogor sering membakar power supply dan motherboard.',
-            ],
             'geo_targets' => ['Kota Bogor', 'Cibinong', 'Sentul', 'Ciawi', 'Bojonggede', 'Kawasan Industri Bogor'],
+            'topics' => [
+                [
+                    'title' => 'Jasa Pengadaan Komputer Kantor & Hardware IT di Bogor: Spesifikasi Tepat Sesuai Anggaran Perusahaan',
+                    'focus_keyword' => 'pengadaan komputer kantor bogor',
+                    'topic_angle' => 'layanan pengadaan komputer kantor, laptop, printer, dan hardware IT bergaransi resmi distributor di Bogor dengan spesifikasi sesuai beban kerja tiap divisi dan anggaran terukur',
+                    'target_audience' => 'Tim purchasing/procurement, HR/GA, dan pemilik perusahaan di Bogor',
+                    'secondary_keywords' => [
+                        'supplier komputer kantor resmi bogor',
+                        'jasa pengadaan pc dan laptop perusahaan bogor',
+                        'vendor pengadaan hardware it bergaransi resmi',
+                        'harga paket komputer kantor bogor',
+                    ],
+                    'lsi_entities' => [
+                        'garansi resmi distributor Indonesia',
+                        'spesifikasi SSD NVMe dan RAM DDR4/DDR5',
+                        'penawaran harga dan faktur resmi',
+                        'instalasi software siap pakai',
+                        'uji burn-in sebelum kirim',
+                        'pengadaan PC admin, desain, dan akuntansi',
+                        'dukungan after-sales dan klaim garansi',
+                        'UPS pelindung daya listrik',
+                    ],
+                    'field_problem' => 'Banyak perusahaan di Bogor membeli komputer kantor tanpa konsultasi spesifikasi, berakhir dengan PC spek rendah yang lemot saat membuka file Excel besar atau komponen non-resmi yang cepat rusak.',
+                    'visual_scene' => 'Modern corporate office desk setup with sleek new business desktop computers, dual monitors, and an IT procurement consultant handing over certified hardware boxes to an office manager in Bogor',
+                ],
+                [
+                    'title' => 'Panduan Memilih PC Rakitan vs PC Built-up (AIO) untuk Kebutuhan Operasional Kantor di Bogor',
+                    'focus_keyword' => 'memilih pc rakitan vs pc built-up kantor',
+                    'topic_angle' => 'perbandingan objektif PC Rakitan bisnis vs PC Built-up / All-in-One (AIO) dari sisi biaya, kemudahan upgrade, garansi, konsumsi listrik, dan kecocokan tiap divisi kantor',
+                    'target_audience' => 'Pemilik usaha, bagian pengadaan (GA), dan manajer operasional di Bogor',
+                    'secondary_keywords' => [
+                        'perbedaan pc rakitan dan pc built up untuk kantor',
+                        'kelebihan kekurangan komputer all in one kantor',
+                        'rekomendasi pc kantor awet dan hemat listrik',
+                        'pengadaan komputer built up dan rakitan bogor',
+                    ],
+                    'lsi_entities' => [
+                        'PC Rakitan komponen bermerek',
+                        'PC Built-up brand Lenovo Dell HP',
+                        'komputer All-in-One (AIO)',
+                        'kemudahan upgrade RAM dan SSD',
+                        'efisiensi daya PSU 80+ Bronze',
+                        'garansi per komponen vs garansi unit',
+                        'total cost of ownership (TCO)',
+                        'ergonomi meja kantor',
+                    ],
+                    'field_problem' => 'Tim pengadaan sering bimbang memilih antara PC rakitan atau PC Built-up/AIO; salah pilih bisa membuat biaya perawatan membengkak atau ruang meja kerja sempit dan sulit di-upgrade di kemudian hari.',
+                    'visual_scene' => 'Side-by-side modern workstation showcase comparing a sleek minimalist All-in-One business PC and a high-airflow custom corporate desktop tower on a clean office desk with spec comparison cards',
+                ],
+                [
+                    'title' => 'Pengadaan Server Kantor & Storage NAS di Bogor: Solusi Penyimpanan Data Aman dan Anti Ransomware',
+                    'focus_keyword' => 'pengadaan server kantor dan storage nas bogor',
+                    'topic_angle' => 'membangun pusat penyimpanan data terpusat dengan Server Kantor atau Storage NAS (Synology/QNAP) berkonfigurasi RAID dan snapshot otomatis anti ransomware untuk bisnis di Bogor',
+                    'target_audience' => 'Direktur perusahaan, akuntansi, klinik, notaris, dan pabrik yang mengelola data sensitif di Bogor',
+                    'secondary_keywords' => [
+                        'jasa instalasi storage nas synology bogor',
+                        'pengadaan server lokal kantor bogor',
+                        'solusi penyimpanan data perusahaan anti ransomware',
+                        'setting raid dan backup otomatis kantor',
+                    ],
+                    'lsi_entities' => [
+                        'Network Attached Storage (NAS)',
+                        'konfigurasi RAID 1 / RAID 5 / RAID 10',
+                        'harddisk kelas enterprise / NAS grade',
+                        'immutable snapshot anti ransomware',
+                        'manajemen hak akses per divisi',
+                        'aturan backup 3-2-1',
+                        'UPS dengan auto-shutdown server',
+                        'file sharing aman jaringan lokal',
+                    ],
+                    'field_problem' => 'File keuangan, kontrak klien, dan database operasional tersimpan tercecer di laptop masing-masing karyawan tanpa backup terpusat, sehingga satu serangan ransomware atau harddisk rusak melumpuhkan bisnis.',
+                    'visual_scene' => 'Sleek corporate server and multi-bay NAS storage unit inside a clean glass-front rack with glowing orange and blue status indicators, holographic shield icon symbolizing RAID and anti-ransomware data protection',
+                ],
+                [
+                    'title' => 'Daftar Spesifikasi Komputer Kerja Terbaik Tahun 2026 untuk Admin, Desain Grafis, dan Akuntansi',
+                    'focus_keyword' => 'spesifikasi komputer kerja kantor terbaik 2026',
+                    'topic_angle' => 'rekomendasi spesifikasi hardware komputer kerja yang tepat guna dan hemat anggaran tahun 2026 dibagi per divisi: Admin/CS, Akuntansi/ERP, dan Desain Grafis/Video',
+                    'target_audience' => 'HR/GA, pemilik bisnis, dan tim purchasing yang sedang menyusun RAB pengadaan komputer 2026',
+                    'secondary_keywords' => [
+                        'rekomendasi spek pc admin kantor 2026',
+                        'spek komputer akuntansi dan excel berat',
+                        'spesifikasi pc desain grafis kantor hemat',
+                        'jasa rakit dan pengadaan komputer kantor bogor',
+                    ],
+                    'lsi_entities' => [
+                        'prosesor Intel Core / AMD Ryzen terbaru',
+                        'RAM minimal 16GB dual-channel',
+                        'penyimpanan SSD NVMe M.2',
+                        'kartu grafis GPU untuk desain',
+                        'monitor IPS Eye-Care Full HD',
+                        'Power Supply 80+ bersertifikat',
+                        'sistem operasi Windows Pro original',
+                        'rasio performa per anggaran',
+                    ],
+                    'field_problem' => 'Banyak perusahaan membeli spek komputer yang salah kaprah—terlalu rendah untuk divisi desain/akuntansi atau terlalu mahal untuk divisi admin—sehingga anggaran boros tapi produktivitas tetap rendah.',
+                    'visual_scene' => 'Three distinct modern office workstations representing Admin, Accounting spreadsheets, and Graphic Design dual-monitor setups in a bright Indonesian corporate workspace with clean hardware specification accents',
+                ],
+                [
+                    'title' => 'Tips Membeli Perangkat IT Kantor Tanpa Boncos: Menghindari Sparepart Bekas Berbalut Casing Baru',
+                    'focus_keyword' => 'tips membeli perangkat it kantor bergaransi resmi',
+                    'topic_angle' => 'edukasi cara mengenali sparepart rekondisi/bekas yang dijual berkedok baru serta checklist verifikasi keaslian garansi resmi distributor saat pengadaan komputer kantor',
+                    'target_audience' => 'Tim purchasing, pemilik UMKM, dan kepala sekolah/yayasan yang akan belanja perangkat IT',
+                    'secondary_keywords' => [
+                        'cara cek komputer baru atau rekondisi',
+                        'hindari sparepart pc bekas berkedok baru',
+                        'tips pengadaan komputer kantor anti boncos',
+                        'vendor komputer garansi resmi bogor',
+                    ],
+                    'lsi_entities' => [
+                        'kartu garansi distributor resmi',
+                        'cek SMART health SSD dan HDD',
+                        'serial number resmi pabrikan',
+                        'bahaya power supply abal-abal',
+                        'prosesor tray rekondisi vs box resmi',
+                        'nota dan faktur pajak resmi',
+                        'uji stres komponen (burn-in test)',
+                        'layanan purna jual (after-sales)',
+                    ],
+                    'field_problem' => 'Banyak pembeli tergiur harga komputer super miring di marketplace, padahal isinya harddisk bekas pakai ribuan jam dan motherboard rekondisi tanpa garansi resmi yang mati total dalam 6 bulan.',
+                    'visual_scene' => 'IT hardware specialist inspecting authentic sealed computer components, SSD NVMe drives, and official warranty stickers on a clean workbench with a verification checklist tablet',
+                ],
+            ],
         ],
         [
             'service_slug' => 'konsultan-it-murah-maintenance',
             'category' => 'KONSULTAN IT',
-            'focus_keyword' => 'jasa maintenance it kantor bogor',
-            'title_options' => [
-                'Jasa Maintenance IT Kantor & Komputer Panggilan di Bogor: Respons Cepat, Profesional, dan Bergaransi',
-                'Pentingnya Kontrak Pemeliharaan IT (SLA Maintenance) untuk Mencegah Down-Time Operasional Perusahaan',
-                'Panduan Menyelamatkan Komputer Kantor yang Terkena Virus & Ransomware: Prosedur Backup & Recovery',
-                'SOP Pemeliharaan Rutin Komputer & Jaringan Kantor: Rahasia Perangkat IT Awet Bertahun-tahun',
-                'Konsultan IT Berpengalaman di Ciawi & Bogor: Solusi Lengkap Tanpa Harus Rekrut Karyawan IT Bergaji Tetap',
-            ],
-            'field_problems' => [
-                'Perusahaan skala kecil-menengah (UMKM) tidak sanggup membayar gaji bulanan staff IT tetap, tapi operasional kacau jika komputer atau printer rusak.',
-                'Data laporan keuangan dan database bertahun-tahun hilang seketika karena harddisk server rusak tanpa pernah ada jadwal backup otomatis.',
-                'Komputer kantor penuh debu tebal di dalam kipas pendingin hingga processor overheat dan sering mati mendadak di tengah jam kerja.',
-            ],
             'geo_targets' => ['Ciawi', 'Bogor Kota', 'Sentul', 'Cibinong', 'Megamendung', 'Cisarua', 'Sukabumi'],
+            'topics' => [
+                [
+                    'title' => 'Jasa Maintenance IT Kantor & Komputer Panggilan di Bogor: Respons Cepat, Profesional, dan Bergaransi',
+                    'focus_keyword' => 'jasa maintenance it kantor bogor',
+                    'topic_angle' => 'layanan maintenance IT kantor berkala dan teknisi panggilan cepat di Bogor untuk menjaga komputer, printer, server, dan jaringan kantor tetap prima tanpa downtime',
+                    'target_audience' => 'Pemilik kantor, klinik, hotel, sekolah, dan perusahaan di Ciawi & Bogor',
+                    'secondary_keywords' => [
+                        'teknisi komputer kantor panggilan bogor',
+                        'jasa perawatan komputer perusahaan ciawi bogor',
+                        'service it kantor cepat dan bergaransi',
+                        'paket maintenance it bulanan bogor',
+                    ],
+                    'lsi_entities' => [
+                        'preventive maintenance bulanan',
+                        'corrective troubleshooting panggilan',
+                        'Service Level Agreement (SLA)',
+                        'pembersihan hardware dan thermal paste',
+                        'update keamanan OS dan antivirus',
+                        'audit kesehatan harddisk/SSD',
+                        'dukungan remote dan on-site',
+                        'laporan kesehatan perangkat IT',
+                    ],
+                    'field_problem' => 'Saat komputer akuntansi, printer faktur, atau jaringan kantor mendadak error di jam sibuk, operasional langsung lumpuh karena tidak ada teknisi IT siaga yang memahami sistem kantor.',
+                    'visual_scene' => 'Friendly certified IT maintenance technician in a neat corporate polo shirt diagnosing and servicing an office workstation in a bright Bogor office with diagnostic tools and system health checklist',
+                ],
+                [
+                    'title' => 'Pentingnya Kontrak Pemeliharaan IT (SLA Maintenance) untuk Mencegah Down-Time Operasional Perusahaan',
+                    'focus_keyword' => 'kontrak pemeliharaan it sla maintenance',
+                    'topic_angle' => 'mengapa perusahaan membutuhkan kontrak SLA Maintenance IT dibanding sistem panggil saat rusak saja, lengkap dengan perhitungan efisiensi biaya dan pencegahan downtime',
+                    'target_audience' => 'Direktur operasional, manajer keuangan, dan pimpinan perusahaan skala UMKM hingga menengah',
+                    'secondary_keywords' => [
+                        'manfaat kontrak maintenance it bulanan',
+                        'cara mencegah downtime sistem it kantor',
+                        'biaya sla maintenance it perusahaan bogor',
+                        'perbandingan it support panggilan vs kontrak sla',
+                    ],
+                    'lsi_entities' => [
+                        'Service Level Agreement (SLA)',
+                        'waktu respons (Response Time)',
+                        'preventive vs reactive maintenance',
+                        'perhitungan biaya downtime',
+                        'jadwal inspeksi rutin bulanan',
+                        'inventarisasi aset IT',
+                        'monitoring kesehatan server dan jaringan',
+                        'kontinuitas bisnis (Business Continuity)',
+                    ],
+                    'field_problem' => 'Perusahaan yang baru memanggil teknisi setelah sistem ambruk selalu membayar jauh lebih mahal—bukan hanya biaya perbaikan darurat, tetapi juga kerugian jam kerja karyawan yang terhenti.',
+                    'visual_scene' => 'Corporate operations director and IT consultant reviewing a clear SLA Maintenance dashboard showing 99.9% uptime metrics, scheduled maintenance calendar, and zero-downtime green indicators',
+                ],
+                [
+                    'title' => 'Panduan Menyelamatkan Komputer Kantor yang Terkena Virus & Ransomware: Prosedur Backup & Recovery',
+                    'focus_keyword' => 'menyelamatkan komputer kantor terkena virus ransomware',
+                    'topic_angle' => 'langkah darurat penanganan komputer kantor terinfeksi virus/ransomware (isolasi jaringan, identifikasi, pemulihan data) serta pembangunan sistem backup 3-2-1 agar kebal serangan',
+                    'target_audience' => 'Pemilik perusahaan, staf admin/keuangan, dan pengelola data kantor di Bogor',
+                    'secondary_keywords' => [
+                        'cara mengatasi ransomware di komputer kantor',
+                        'prosedur darurat komputer terkena virus',
+                        'jasa recovery dan backup data kantor bogor',
+                        'sistem keamanan komputer anti ransomware',
+                    ],
+                    'lsi_entities' => [
+                        'isolasi jaringan LAN dan Wi-Fi',
+                        'enkripsi file ransomware',
+                        'strategi backup 3-2-1',
+                        'offline dan cloud immutable backup',
+                        'pembersihan malware tingkat sistem',
+                        'patch keamanan Windows',
+                        'endpoint protection bisnis',
+                        'edukasi anti-phishing karyawan',
+                    ],
+                    'field_problem' => 'Satu klik lampiran email palsu oleh karyawan bisa mengenkripsi seluruh file pembukuan dan data klien dalam hitungan menit jika komputer tidak punya proteksi endpoint dan backup terpisah.',
+                    'visual_scene' => 'Cybersecurity IT specialist restoring encrypted office files from a secure cloud and NAS backup system onto a clean workstation with protective firewall shield graphics',
+                ],
+                [
+                    'title' => 'SOP Pemeliharaan Rutin Komputer & Jaringan Kantor: Rahasia Perangkat IT Awet Bertahun-tahun',
+                    'focus_keyword' => 'sop pemeliharaan rutin komputer dan jaringan kantor',
+                    'topic_angle' => 'panduan SOP pemeliharaan rutin mingguan, bulanan, dan triwulanan untuk komputer, UPS, dan perangkat jaringan kantor agar usia pakai perangkat meningkat 2-3 kali lipat',
+                    'target_audience' => 'Manajer GA, staf IT internal, dan pemilik kantor di Bogor',
+                    'secondary_keywords' => [
+                        'checklist perawatan komputer kantor bulanan',
+                        'cara merawat pc kantor agar tidak cepat rusak',
+                        'sop maintenance hardware dan jaringan perusahaan',
+                        'jadwal pembersihan debu dan thermal paste komputer',
+                    ],
+                    'lsi_entities' => [
+                        'SOP preventive maintenance',
+                        'pembersihan debu heatsink dan fan',
+                        'penggantian thermal paste berkala',
+                        'pengecekan kesehatan SSD (SMART)',
+                        'uji baterai UPS dan grounding listrik',
+                        'pembaruan firmware router dan OS',
+                        'log inventaris perangkat IT',
+                        'optimasi startup dan registry',
+                    ],
+                    'field_problem' => 'Di iklim lembap Bogor, debu yang menumpuk di kipas prosesor dan power supply membuat komputer cepat overheat, berisik, dan mati mendadak padahal usianya baru 1-2 tahun.',
+                    'visual_scene' => 'Clean IT maintenance SOP checklist board beside an open desktop PC being carefully cleaned and inspected with thermal monitoring gauges and neat maintenance logbook',
+                ],
+                [
+                    'title' => 'Konsultan IT Berpengalaman di Ciawi & Bogor: Solusi Lengkap Tanpa Harus Rekrut Karyawan IT Bergaji Tetap',
+                    'focus_keyword' => 'konsultan it di ciawi dan bogor',
+                    'topic_angle' => 'keuntungan strategis menggunakan jasa Konsultan IT outsourcing profesional di Ciawi & Bogor dibandingkan merekrut staf IT tetap (hemat gaji UMK, dapat tim lintas keahlian)',
+                    'target_audience' => 'Pemilik UMKM, CV, PT, yayasan, hotel, dan klinik di Ciawi, Puncak, dan Bogor',
+                    'secondary_keywords' => [
+                        'jasa konsultan it murah ciawi bogor',
+                        'it outsourcing untuk umkm dan perusahaan bogor',
+                        'hemat biaya it tanpa rekrut karyawan tetap',
+                        'partner it profesional bogor dan puncak',
+                    ],
+                    'lsi_entities' => [
+                        'IT Managed Services / outsourcing IT',
+                        'efisiensi biaya operasional (OPEX)',
+                        'tim spesialis Web, SEO, Jaringan, Hardware',
+                        'bebas risiko turnover karyawan',
+                        'konsultasi strategis transformasi digital',
+                        'dukungan on-site cepat area Ciawi Bogor',
+                        'dokumentasi sistem terstandar',
+                        'kontrak kerja sama badan usaha resmi',
+                    ],
+                    'field_problem' => 'Banyak bisnis skala UMKM dan menengah di Ciawi & Bogor merasa berat membayar gaji bulanan staf IT tetap Rp 5 jutaan, padahal satu orang pun jarang menguasai website, SEO, jaringan, dan hardware sekaligus.',
+                    'visual_scene' => 'Senior IT consultant from PT. Nazwa Graha Pratama presenting a unified IT roadmap on a tablet to a smiling Indonesian business owner in a modern meeting room in Ciawi Bogor',
+                ],
+            ],
         ],
     ];
 
     /**
-     * Tentukan topik berikutnya yang belum pernah ditulis atau paling mendesak.
+     * Tentukan topik berikutnya yang belum pernah ditulis atau berdasarkan topik kustom.
      */
     public function determineNextTopic(?string $customTopic = null): array
     {
@@ -116,12 +662,12 @@ class KeywordStrategist
         // Ambil semua judul artikel yang sudah ada di database untuk mencegah duplikasi
         $existingTitles = Article::pluck('title')->toArray();
 
-        // Cari opsi judul dari pilar layanan yang belum pernah dipakai
+        // Cari topik dari pilar layanan yang belum pernah dipakai
         foreach ($this->serviceTopicPillars as $pillar) {
-            foreach ($pillar['title_options'] as $candidateTitle) {
+            foreach ($pillar['topics'] as $topic) {
+                $candidateTitle = $topic['title'];
                 $isUsed = false;
                 foreach ($existingTitles as $usedTitle) {
-                    // Gunakan similar_text atau substring check untuk deteksi kesamaan judul
                     similar_text(strtolower($candidateTitle), strtolower($usedTitle), $percent);
                     if ($percent > 75) {
                         $isUsed = true;
@@ -131,70 +677,146 @@ class KeywordStrategist
 
                 if (! $isUsed) {
                     $randomGeo = $pillar['geo_targets'][array_rand($pillar['geo_targets'])];
-                    $randomProblem = $pillar['field_problems'][array_rand($pillar['field_problems'])];
 
                     return [
                         'title' => $candidateTitle,
                         'service_slug' => $pillar['service_slug'],
                         'category' => $pillar['category'],
-                        'focus_keyword' => $pillar['focus_keyword'],
+                        'focus_keyword' => $topic['focus_keyword'],
+                        'topic_angle' => $topic['topic_angle'],
+                        'target_audience' => $topic['target_audience'],
+                        'secondary_keywords_seed' => $topic['secondary_keywords'],
+                        'lsi_entities_seed' => $topic['lsi_entities'],
                         'geo_target' => $randomGeo.', Bogor, Jawa Barat',
-                        'field_problem_highlight' => $randomProblem,
-                        'all_problems' => $pillar['field_problems'],
+                        'field_problem_highlight' => $topic['field_problem'],
+                        'visual_scene_hint' => $topic['visual_scene'],
                     ];
                 }
             }
         }
 
-        // Jika semua judul template sudah pernah dipakai, buat variasi turunan solutif baru
+        // Jika semua judul preset sudah terpakai, buat variasi baru yang spesifik & fokus pada salah satu topik
         $randomPillar = $this->serviceTopicPillars[array_rand($this->serviceTopicPillars)];
+        $baseTopic = $randomPillar['topics'][array_rand($randomPillar['topics'])];
         $randomGeo = $randomPillar['geo_targets'][array_rand($randomPillar['geo_targets'])];
-        $freshTitle = 'Solusi Terpercaya '.Str::title($randomPillar['focus_keyword']).' di Area '.$randomGeo.': Solutif, Cepat, dan Bergaransi Resmi';
+        $year = date('Y');
+        $freshTitle = 'Panduan '.Str::title($baseTopic['focus_keyword']).' di '.$randomGeo.' '.$year.': Strategi Tepat, Biaya Transparan & Bergaransi';
 
         return [
             'title' => $freshTitle,
             'service_slug' => $randomPillar['service_slug'],
             'category' => $randomPillar['category'],
-            'focus_keyword' => $randomPillar['focus_keyword'],
+            'focus_keyword' => strtolower($baseTopic['focus_keyword'].' '.$randomGeo),
+            'topic_angle' => $baseTopic['topic_angle'].' khusus untuk wilayah '.$randomGeo,
+            'target_audience' => $baseTopic['target_audience'],
+            'secondary_keywords_seed' => $baseTopic['secondary_keywords'],
+            'lsi_entities_seed' => $baseTopic['lsi_entities'],
             'geo_target' => $randomGeo.', Bogor, Jawa Barat',
-            'field_problem_highlight' => $randomPillar['field_problems'][0],
-            'all_problems' => $randomPillar['field_problems'],
+            'field_problem_highlight' => $baseTopic['field_problem'],
+            'visual_scene_hint' => $baseTopic['visual_scene'],
         ];
     }
 
     /**
-     * Build payload jika pengguna menginput topik spesifik manual.
+     * Build payload yang ketat dan terfokus jika pengguna menginput judul/topik spesifik manual.
      */
     protected function buildCustomTopicPayload(string $customTopic): array
     {
+        $cleanTitle = trim($customTopic);
+        $lower = strtolower($cleanTitle);
+
+        // Deteksi kategori dan pilar terdekat untuk referensi layanan internal
         $category = 'WEBSITE';
         $serviceSlug = 'jasa-pembuatan-website-murah';
+        $visualScene = "Professional Indonesian business consultant and client reviewing a modern solution directly illustrating '{$cleanTitle}' on a sleek laptop in a bright Bogor office";
 
-        if (Str::contains(strtolower($customTopic), ['seo', 'ranking', 'google', 'maps'])) {
+        if (Str::contains($lower, ['seo', 'ranking', 'google', 'maps', 'geo', 'searchgpt', 'ai overview', 'kata kunci', 'schema', 'on-page'])) {
             $category = 'SEO & DIGITAL';
             $serviceSlug = 'jasa-seo-murah';
-        } elseif (Str::contains(strtolower($customTopic), ['lan', 'jaringan', 'wifi', 'kabel', 'mikrotik'])) {
+            $visualScene = "Digital SEO strategist analyzing #1 Google search rankings, organic growth analytics, and search visibility dashboard specifically illustrating '{$cleanTitle}'";
+        } elseif (Str::contains($lower, ['lan', 'jaringan', 'wifi', 'wi-fi', 'kabel', 'mikrotik', 'rack', 'fiber', 'switch', 'router', 'rto'])) {
             $category = 'INFRASTRUKTUR IT';
             $serviceSlug = 'instalasi-jaringan-lan';
-        } elseif (Str::contains(strtolower($customTopic), ['komputer', 'pc', 'hardware', 'server', 'laptop'])) {
+            $visualScene = "Certified network engineer configuring neat Cat6 LAN cables, Mikrotik router, and high-speed enterprise Wi-Fi infrastructure illustrating '{$cleanTitle}'";
+        } elseif (Str::contains($lower, ['komputer', 'pc', 'hardware', 'server', 'laptop', 'nas', 'aio', 'rakitan', 'sparepart', 'spek'])) {
             $category = 'HARDWARE PC';
             $serviceSlug = 'pengadaan-komputer-murah';
-        } elseif (Str::contains(strtolower($customTopic), ['maintenance', 'rusak', 'troubleshooting', 'perbaikan'])) {
+            $visualScene = "Modern corporate IT hardware setup with brand-new business desktop PCs, server/NAS storage, and hardware verification checklist illustrating '{$cleanTitle}'";
+        } elseif (Str::contains($lower, ['maintenance', 'rusak', 'troubleshooting', 'perbaikan', 'sla', 'virus', 'ransomware', 'backup', 'konsultan', 'sop'])) {
             $category = 'KONSULTAN IT';
             $serviceSlug = 'konsultan-it-murah-maintenance';
+            $visualScene = "Experienced IT consultant performing system diagnostics, security backup recovery, and preventive office IT maintenance illustrating '{$cleanTitle}'";
         }
 
+        // Ekstrak focus keyword bersih dari bagian utama judul (sebelum titik dua / tanda pisah)
+        $primaryClause = preg_split('/[:\-\|\?]/', $cleanTitle)[0] ?? $cleanTitle;
+        $focusKeyword = trim(Str::lower(Str::limit(trim($primaryClause), 65, '')));
+        if (str_word_count($focusKeyword) < 2) {
+            $focusKeyword = trim(Str::lower(Str::limit($cleanTitle, 65, '')));
+        }
+
+        // Deteksi target wilayah dari judul jika disebut
+        $geoTarget = 'Bogor, Ciawi, Jawa Barat';
+        $knownAreas = ['Ciawi', 'Sentul', 'Cibinong', 'Citeureup', 'Gunung Putri', 'Depok', 'Sukabumi', 'Jakarta', 'Bekasi', 'Tangerang', 'Jabodetabek', 'Bogor'];
+        $matchedAreas = [];
+        foreach ($knownAreas as $area) {
+            if (Str::contains($lower, strtolower($area))) {
+                $matchedAreas[] = $area;
+            }
+        }
+        if (! empty($matchedAreas)) {
+            $geoTarget = implode(', ', array_unique($matchedAreas)).(in_array('Bogor', $matchedAreas) ? ', Jawa Barat' : ', Bogor, Jawa Barat');
+        }
+
+        $cleanBase = preg_replace('/^jasa\s+/i', '', $focusKeyword);
+
         return [
-            'title' => $customTopic,
+            'title' => $cleanTitle,
             'service_slug' => $serviceSlug,
             'category' => $category,
-            'focus_keyword' => strtolower($customTopic),
-            'geo_target' => 'Bogor, Jawa Barat',
-            'field_problem_highlight' => 'Banyak bisnis mengalami kendala teknis akibat tidak memiliki partner IT profesional di lapangan.',
-            'all_problems' => [
-                'Kendala sistem yang sering berhenti saat jam operasional puncak.',
-                'Biaya tak terduga yang membengkak karena penanganan coba-coba.',
+            'focus_keyword' => $focusKeyword,
+            'topic_angle' => 'pembahasan mendalam, praktis, dan 100% terfokus pada inti judul: "'.$cleanTitle.'" tanpa melebar ke topik lain',
+            'target_audience' => 'Pemilik bisnis, UMKM, dan pengambil keputusan perusahaan yang mencari solusi '.$focusKeyword,
+            'secondary_keywords_seed' => [
+                $focusKeyword.' terbaik',
+                'biaya '.$cleanBase,
+                'jasa '.$cleanBase.' profesional',
+                'panduan '.$cleanBase,
+                'rekomendasi '.$cleanBase.' terpercaya',
             ],
+            'lsi_entities_seed' => $this->defaultLsiByCategory($category),
+            'geo_target' => $geoTarget,
+            'field_problem_highlight' => 'Banyak pelaku usaha yang membutuhkan solusi '.$focusKeyword.' masih sering salah langkah karena kurangnya panduan teknis yang fokus dan transparan.',
+            'visual_scene_hint' => $visualScene,
         ];
+    }
+
+    /**
+     * Daftar LSI / Semantic Entities awal yang ketat sesuai kategori.
+     */
+    protected function defaultLsiByCategory(string $category): array
+    {
+        return match ($category) {
+            'SEO & DIGITAL' => [
+                'SEO On-Page', 'Technical SEO', 'Google Search Console', 'Google Business Profile',
+                'riset kata kunci transaksional', 'Schema Markup JSON-LD', 'Google AI Overviews', 'organic leads',
+            ],
+            'INFRASTRUKTUR IT' => [
+                'kabel UTP Cat6', 'router Mikrotik', 'manajemen bandwidth QoS', 'Access Point bisnis',
+                'topologi jaringan LAN', 'rack server & patch panel', 'pipa conduit pelindung', 'bebas RTO',
+            ],
+            'HARDWARE PC' => [
+                'garansi resmi distributor', 'SSD NVMe dan RAM DDR4/DDR5', 'PC Rakitan vs Built-up', 'Storage NAS & RAID',
+                'UPS stabilizer daya', 'spesifikasi kerja kantor', 'burn-in test hardware', 'efisiensi anggaran IT',
+            ],
+            'KONSULTAN IT' => [
+                'SLA Maintenance IT', 'preventive maintenance', 'troubleshooting cepat', 'backup data 3-2-1',
+                'proteksi anti ransomware', 'audit sistem IT kantor', 'dukungan on-site & remote', 'IT outsourcing hemat',
+            ],
+            default => [
+                'domain .com dan .co.id', 'cloud hosting SSD cepat', 'sertifikat SSL HTTPS', 'desain mobile responsive',
+                'Google PageSpeed 95+', 'struktur SEO friendly', 'integrasi tombol WhatsApp', 'garansi maintenance resmi',
+            ],
+        };
     }
 }

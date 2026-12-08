@@ -35,7 +35,7 @@ class PublishingManager
             'title' => $topicData['title'],
             'slug' => $slug,
             'meta_title' => $metaData['meta_title'],
-            'focus_keyword' => $topicData['focus_keyword'],
+            'focus_keyword' => $metaData['focus_keyword'] ?? $topicData['focus_keyword'],
             'secondary_keywords' => $metaData['secondary_keywords'],
             'lsi_keywords' => $metaData['lsi_keywords'],
             'geo_target' => $topicData['geo_target'],

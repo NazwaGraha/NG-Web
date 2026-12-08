@@ -720,20 +720,13 @@
           </div>
           @endif
 
-          {{-- Table of Contents (Daftar Isi Cepat) --}}
-          <div class="article-toc" id="articleToc">
+          {{-- Table of Contents (Daftar Isi Cepat Dinamis dari Heading H2 Artikel) --}}
+          <div class="article-toc" id="articleToc" style="display:none;">
             <div class="article-toc-header" onclick="document.getElementById('articleToc').classList.toggle('collapsed')">
               <span>📑 Daftar Isi Panduan Ini</span>
               <span class="article-toc-toggle-icon">▼</span>
             </div>
-            <ul class="article-toc-list">
-              <li><a href="#faktor-penentu-biaya"><span class="toc-num">01.</span> Mengapa Biaya Pembuatan Website Bisa Berbeda-beda?</a></li>
-              <li><a href="#rincian-paket-harga"><span class="toc-num">02.</span> Daftar Estimasi Biaya Pembuatan Website Bogor 2026</a></li>
-              <li><a href="#tabel-perbandingan"><span class="toc-num">03.</span> Tabel Rincian Biaya & Komparasi Fitur Lengkap</a></li>
-              <li><a href="#waspada-biaya-tersembunyi"><span class="toc-num">04.</span> Waspadai 5 Tanda Jasa Pembuatan Web Abal-Abal</a></li>
-              <li><a href="#keunggulan-nazwagraha"><span class="toc-num">05.</span> Mengapa Bisnis di Bogor Mempercayakan NazwaGraha?</a></li>
-              <li><a href="#cara-konsultasi"><span class="toc-num">06.</span> Cara Memulai Pembuatan Website di NazwaGraha</a></li>
-            </ul>
+            <ul class="article-toc-list" id="articleTocList"></ul>
           </div>
 
           {{-- Rich HTML Content --}}
@@ -968,6 +961,39 @@
         toast.classList.remove('show');
       }, 2500);
     }
+
+    // Dynamic Table of Contents Generator from actual article H2 headings
+    (function buildDynamicToc() {
+      var contentEl = document.querySelector('.article-body-content');
+      var tocBox = document.getElementById('articleToc');
+      var tocList = document.getElementById('articleTocList');
+      if (!contentEl || !tocBox || !tocList) return;
+
+      var headings = contentEl.querySelectorAll('h2');
+      if (!headings || headings.length === 0) return;
+
+      headings.forEach(function(h2, idx) {
+        var text = (h2.textContent || '').trim().replace(/^\d+\.\s*/, '');
+        if (!text) return;
+        if (!h2.id) {
+          h2.id = 'bagian-' + (idx + 1) + '-' + text.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 45);
+        }
+        var li = document.createElement('li');
+        var a = document.createElement('a');
+        a.href = '#' + h2.id;
+        var num = document.createElement('span');
+        num.className = 'toc-num';
+        num.textContent = String(idx + 1).padStart(2, '0') + '.';
+        a.appendChild(num);
+        a.appendChild(document.createTextNode(' ' + text));
+        li.appendChild(a);
+        tocList.appendChild(li);
+      });
+
+      if (tocList.children.length > 0) {
+        tocBox.style.display = 'block';
+      }
+    })();
   </script>
 </body>
 </html>
