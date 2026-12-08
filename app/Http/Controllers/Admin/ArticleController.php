@@ -299,6 +299,47 @@ class ArticleController extends Controller
     }
 
     /**
+     * Aksi massal (bulk action) untuk menerbitkan, menjadikan draft, atau menghapus artikel terpilih.
+     */
+    public function bulkAction(Request $request)
+    {
+        $validated = $request->validate([
+            'article_ids' => ['required', 'array', 'min:1'],
+            'article_ids.*' => ['integer', 'exists:articles,id'],
+            'action' => ['required', 'string', 'in:publish,draft,delete'],
+        ], [
+            'article_ids.required' => 'Silakan pilih minimal satu artikel terlebih dahulu.',
+            'article_ids.min' => 'Silakan pilih minimal satu artikel terlebih dahulu.',
+        ]);
+
+        $ids = array_values(array_unique($validated['article_ids']));
+        $count = count($ids);
+
+        if ($validated['action'] === 'publish') {
+            $articles = Article::whereIn('id', $ids)->get();
+            foreach ($articles as $article) {
+                $article->is_published = true;
+                if (! $article->published_at || $article->published_at->isFuture()) {
+                    $article->published_at = now();
+                }
+                $article->save();
+            }
+
+            return back()->with('success', $count.' artikel terpilih berhasil diubah menjadi TERBIT (Live).');
+        }
+
+        if ($validated['action'] === 'draft') {
+            Article::whereIn('id', $ids)->update(['is_published' => false]);
+
+            return back()->with('success', $count.' artikel terpilih berhasil diubah menjadi DRAFT.');
+        }
+
+        Article::whereIn('id', $ids)->delete();
+
+        return back()->with('success', $count.' artikel terpilih berhasil dihapus secara permanen.');
+    }
+
+    /**
      * Remove the specified article from storage.
      */
     public function destroy(Article $article)

@@ -58,6 +58,7 @@ Route::prefix('admin')->middleware('auth')->name('admin.')->group(function () {
 
     // Articles Management
     Route::post('/articles/generate-agent', [AdminArticleController::class, 'generateWithAgent'])->name('articles.generate_agent');
+    Route::post('/articles/bulk-action', [AdminArticleController::class, 'bulkAction'])->name('articles.bulk_action');
     Route::resource('articles', AdminArticleController::class);
 
     // Inquiries / Leads Management
