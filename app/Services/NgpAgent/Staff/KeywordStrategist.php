@@ -793,24 +793,19 @@ class KeywordStrategist
         // Deteksi kategori dan pilar terdekat untuk referensi layanan internal
         $category = 'WEBSITE';
         $serviceSlug = 'jasa-pembuatan-website-murah';
-        $visualScene = "Professional Indonesian business consultant and client reviewing a modern solution directly illustrating '{$cleanTitle}' on a sleek laptop in a bright Bogor office";
 
         if (Str::contains($lower, ['seo', 'ranking', 'google', 'maps', 'geo', 'searchgpt', 'ai overview', 'kata kunci', 'schema', 'on-page'])) {
             $category = 'SEO & DIGITAL';
             $serviceSlug = 'jasa-seo-murah';
-            $visualScene = "Digital SEO strategist analyzing #1 Google search rankings, organic growth analytics, and search visibility dashboard specifically illustrating '{$cleanTitle}'";
         } elseif (Str::contains($lower, ['lan', 'jaringan', 'wifi', 'wi-fi', 'kabel', 'mikrotik', 'rack', 'fiber', 'switch', 'router', 'rto'])) {
             $category = 'INFRASTRUKTUR IT';
             $serviceSlug = 'instalasi-jaringan-lan';
-            $visualScene = "Certified network engineer configuring neat Cat6 LAN cables, Mikrotik router, and high-speed enterprise Wi-Fi infrastructure illustrating '{$cleanTitle}'";
         } elseif (Str::contains($lower, ['komputer', 'pc', 'hardware', 'server', 'laptop', 'nas', 'aio', 'rakitan', 'sparepart', 'spek'])) {
             $category = 'HARDWARE PC';
             $serviceSlug = 'pengadaan-komputer-murah';
-            $visualScene = "Modern corporate IT hardware setup with brand-new business desktop PCs, server/NAS storage, and hardware verification checklist illustrating '{$cleanTitle}'";
         } elseif (Str::contains($lower, ['maintenance', 'rusak', 'troubleshooting', 'perbaikan', 'sla', 'virus', 'ransomware', 'backup', 'konsultan', 'sop'])) {
             $category = 'KONSULTAN IT';
             $serviceSlug = 'konsultan-it-murah-maintenance';
-            $visualScene = "Experienced IT consultant performing system diagnostics, security backup recovery, and preventive office IT maintenance illustrating '{$cleanTitle}'";
         }
 
         // Ekstrak focus keyword bersih dari bagian utama judul (sebelum titik dua / tanda pisah)
@@ -852,7 +847,7 @@ class KeywordStrategist
             'lsi_entities_seed' => $this->defaultLsiByCategory($category),
             'geo_target' => $geoTarget,
             'field_problem_highlight' => 'Banyak pelaku usaha yang membutuhkan solusi '.$focusKeyword.' masih sering salah langkah karena kurangnya panduan teknis yang fokus dan transparan.',
-            'visual_scene_hint' => $visualScene,
+            'visual_scene_hint' => null,
         ];
     }
 

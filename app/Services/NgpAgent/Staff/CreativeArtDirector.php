@@ -31,18 +31,20 @@ class CreativeArtDirector
         $fullPath = $storageDir.'/'.$filename;
         $publicRelativePath = 'assets/images/articles/'.$filename;
 
-        // 1. Susun prompt visual storytelling yang benar-benar menceritakan isi artikel
+        // 1. Susun prompt visual storytelling yang 100% TERKUNCI pada judul & isi artikel (anti-melebar)
         $visualPrompt = $this->buildStorytellingPrompt($title, $category, $topicData, $contentHtml);
         $encodedPrompt = rawurlencode($visualPrompt);
         $width = (int) config('ngp_agent.image.width', 1200);
         $height = (int) config('ngp_agent.image.height', 675);
+        $seed = abs(crc32($title.'|'.$timestamp)) % 999999;
 
-        $imageUrl = "https://image.pollinations.ai/prompt/{$encodedPrompt}?width={$width}&height={$height}&nologo=true&model=flux";
+        // enhance=false mencegah Pollinations menulis ulang / membelokkan prompt kita ke topik lain
+        $imageUrl = "https://image.pollinations.ai/prompt/{$encodedPrompt}?width={$width}&height={$height}&nologo=true&enhance=false&seed={$seed}&model=flux";
         $imageSaved = false;
 
         // 2. Unduh gambar AI lalu WAJIB tempelkan logo resmi PT. Nazwa Graha Pratama (NGP)
         try {
-            $response = Http::timeout(25)->get($imageUrl);
+            $response = Http::timeout(35)->get($imageUrl);
             if ($response->successful() && strlen($response->body()) > 5000) {
                 $brandedBinary = $this->compositeOfficialNgpLogo($response->body(), $width, $height);
                 if ($brandedBinary !== null) {
@@ -70,6 +72,7 @@ class CreativeArtDirector
             'path' => $publicRelativePath,
             'alt' => 'Ilustrasi '.$title.' - PT. Nazwa Graha Pratama',
             'image_title' => Str::limit('Ilustrasi '.$title.' - PT. Nazwa Graha Pratama', 180, ''),
+            'visual_prompt' => $visualPrompt,
             'verified' => $verification['verified'],
             'logo_verified' => $verification['logo_verified'],
             'verification_error' => $verification['error'],
@@ -146,29 +149,35 @@ class CreativeArtDirector
     }
 
     /**
-     * Bangun prompt visual yang secara konkret mensimulasikan / menceritakan isi artikel.
-     * Jika Gemini API tersedia, Gemini merangkum isi artikel menjadi adegan visual editorial.
+     * Bangun prompt visual yang 100% TERKUNCI pada judul dan isi artikel aktual.
+     * DILARANG memasukkan kata bahasa Indonesia mentah, kode hex, atau objek dari kategori lain.
      */
     protected function buildStorytellingPrompt(string $title, string $category, array $topicData, string $contentHtml): string
     {
+        // Prioritas 1: Minta Gemini merangkum judul + isi artikel menjadi 1 adegan visual bahasa Inggris murni
         $sceneDescription = $this->generateVisualSceneWithGemini($title, $category, $contentHtml);
 
+        // Prioritas 2: Gunakan visual_scene_hint terkurasi (jika bebas kutipan bahasa Indonesia)
+        if (empty($sceneDescription) && ! empty($topicData['visual_scene_hint']) && ! str_contains($topicData['visual_scene_hint'], "'")) {
+            $sceneDescription = trim((string) $topicData['visual_scene_hint']);
+        }
+
+        // Prioritas 3: Composer visual cerdas berbasis analisis kata kunci judul & isi artikel
         if (empty($sceneDescription)) {
-            $sceneDescription = $topicData['visual_scene_hint'] ?? $this->defaultSceneByCategory($title, $category);
+            $sceneDescription = $this->composeExactSceneFromTitleAndContent($title, $category, $contentHtml);
         }
 
         return trim(
             $sceneDescription
-            .', editorial commercial photography style, realistic modern Indonesian corporate environment, '
-            .'warm orange (#F2801B) and deep navy (#0F172A) subtle lighting accents, crisp depth of field, '
-            .'clean uncluttered top-left corner for brand badge placement, ultra detailed, 8k, 16:9 widescreen, '
-            .'strictly NO text, NO words, NO letters, NO watermark'
+            .', realistic editorial corporate photography, natural daylight in a modern bright Indonesian office, '
+            .'subtle warm orange and deep navy visual accents, clean minimalist composition with uncluttered top-left corner, '
+            .'sharp focus, shallow depth of field, high resolution 16:9 widescreen, completely blank screens without readable text or watermarks'
         );
     }
 
     /**
-     * Minta Gemini merancang 1 kalimat deskripsi adegan visual (bahasa Inggris) yang
-     * mensimulasikan secara langsung isi penjabaran artikel.
+     * Minta Gemini merancang 1 kalimat deskripsi adegan visual (bahasa Inggris murni) yang
+     * 100% TERKUNCI pada judul dan penjabaran isi artikel — DILARANG melebar ke topik lain.
      */
     protected function generateVisualSceneWithGemini(string $title, string $category, string $contentHtml): ?string
     {
@@ -179,23 +188,27 @@ class CreativeArtDirector
 
         $headings = [];
         if (preg_match_all('/<h2[^>]*>(.*?)<\/h2>/is', $contentHtml, $matches)) {
-            $headings = array_map(fn ($h) => trim(strip_tags($h)), array_slice($matches[1], 0, 4));
+            $headings = array_map(fn ($h) => trim(strip_tags($h)), array_slice($matches[1], 0, 5));
         }
-        $summarySnippet = Str::limit(trim(preg_replace('/\s+/', ' ', strip_tags($contentHtml))), 700, '');
-        $headingsStr = implode('; ', $headings);
+        $summarySnippet = Str::limit(trim(preg_replace('/\s+/', ' ', strip_tags($contentHtml))), 900, '');
+        $headingsStr = implode(' | ', $headings);
+        $forbiddenVisuals = $this->getForbiddenVisualObjects($category);
 
         $prompt = <<<PROMPT
-You are a Senior Creative Art Director. Create ONE vivid, concrete, photorealistic visual scene description in English (35 to 55 words) that visually simulates and tells the story of this Indonesian business/IT article.
+You are a Senior Creative Art Director for commercial editorial photography.
+Read the Indonesian article TITLE and CONTENT below, then write ONE concrete, photorealistic English visual scene description (30 to 45 words) that DIRECTLY depicts the exact subject and story of THIS article.
 
-Article Title: {$title}
-Category: {$category}
-Key Sections: {$headingsStr}
-Article Summary: {$summarySnippet}
+ARTICLE TITLE: {$title}
+CATEGORY: {$category}
+MAIN SECTIONS: {$headingsStr}
+CONTENT EXCERPT: {$summarySnippet}
 
-Rules:
-- Depict real people/objects/screens/environments that visually tell the exact story of the article (e.g., Indonesian business owners, web designers, SEO analytics dashboards, network engineers installing neat Cat6 cables/Mikrotik, corporate desktop PCs/NAS server, or IT maintenance specialists).
-- Do NOT include any text, letters, numbers, or logos inside the image prompt (logo will be overlaid programmatically).
-- Return ONLY the single scene description sentence.
+STRICT ANTI-DRIFT RULES (MANDATORY):
+1. Depict ONLY physical subjects, tools, screens, and environments that directly represent THIS article's exact title and explanation.
+2. FORBIDDEN OFF-TOPIC OBJECTS: {$forbiddenVisuals}
+3. Write in pure English ONLY (never copy Indonesian words from the title).
+4. Do NOT include hex color codes, readable text, letters, logos, or watermarks in the scene (the company logo is composited separately).
+5. Return ONLY the single scene description sentence, nothing else.
 PROMPT;
 
         try {
@@ -209,14 +222,14 @@ PROMPT;
                     ],
                 ],
                 'generationConfig' => [
-                    'temperature' => 0.5,
-                    'maxOutputTokens' => 160,
+                    'temperature' => 0.35,
+                    'maxOutputTokens' => 140,
                 ],
             ]);
 
             if ($response->successful()) {
                 $scene = trim((string) $response->json('candidates.0.content.parts.0.text', ''));
-                $scene = trim(preg_replace('/\s+/', ' ', str_replace(['"', "'", "\n"], ' ', $scene)));
+                $scene = trim(preg_replace('/\s+/', ' ', str_replace(['"', "'", "\n", "\r"], ' ', $scene)));
                 if (strlen($scene) >= 30) {
                     return $scene;
                 }
@@ -229,18 +242,84 @@ PROMPT;
     }
 
     /**
-     * Deskripsi adegan visual default yang spesifik per kategori & judul.
+     * Daftar objek visual terlarang per kategori agar gambar AI tidak pernah melebar ke topik lain.
      */
-    protected function defaultSceneByCategory(string $title, string $category): string
+    protected function getForbiddenVisualObjects(string $category): string
     {
-        $cleanTitle = Str::ascii($title);
+        return match ($category) {
+            'WEBSITE' => 'Do NOT draw server racks, Ethernet cables, Mikrotik routers, network switches, or computer hardware repair tools.',
+            'SEO & DIGITAL' => 'Do NOT draw network cables, server racks, computer assembly parts, or hardware maintenance tools.',
+            'INFRASTRUKTUR IT' => 'Do NOT draw website landing pages, e-commerce mockups, SEO charts, or graphic design studios.',
+            'HARDWARE PC' => 'Do NOT draw website mockups, SEO search pages, or messy network cabling ceilings.',
+            'KONSULTAN IT' => 'Do NOT draw e-commerce websites or unrelated marketing banners unless explicitly in the title.',
+            default => 'Do NOT include any objects unrelated to the article title.',
+        };
+    }
+
+    /**
+     * Composer adegan visual bahasa Inggris murni berbasis analisis mendalam pada judul & isi artikel
+     * (digunakan saat offline/tanpa Gemini API agar gambar tetap 100% sesuai topik spesifik artikel).
+     */
+    protected function composeExactSceneFromTitleAndContent(string $title, string $category, string $contentHtml): string
+    {
+        $combined = strtolower($title.' '.Str::limit(strip_tags($contentHtml), 600, ''));
+
+        // Deteksi sub-topik spesifik di dalam judul & isi artikel agar visual benar-benar menceritakan isi artikel
+        if (Str::contains($combined, ['laravel', 'custom', 'aplikasi web', 'web app'])) {
+            return 'Indonesian senior software engineer coding a custom web application on dual ultrawide monitors with clean UI layout wireframes and a glowing security shield icon on a modern desk';
+        }
+        if (Str::contains($combined, ['company profile', 'pabrik', 'manufaktur', 'industri', 'b2b'])) {
+            return 'Indonesian manufacturing director and web consultant in a glass-walled factory meeting room reviewing a sleek corporate company profile website on a large presentation display and tablet';
+        }
+        if (Str::contains($combined, ['biaya', 'harga', 'estimasi', 'rab', 'paket']) && $category === 'WEBSITE') {
+            return 'Indonesian business owner and digital agency consultant at a clean desk reviewing modern website layout mockups alongside a transparent budget planning chart on a laptop and tablet';
+        }
+        if (Str::contains($combined, ['cepat', 'pagespeed', 'speed', 'core web vitals', 'anti lemot'])) {
+            return 'Close-up of a sleek modern laptop and smartphone displaying a fast-loading business website alongside a green high-performance speedometer gauge in a bright modern digital studio';
+        }
+        if (Str::contains($combined, ['google maps', 'maps', 'lokal', 'local seo', 'riset kata kunci'])) {
+            return 'Indonesian local business owner and SEO strategist viewing a glowing city map with a highlighted top location pin and upward local customer growth analytics on a sleek laptop';
+        }
+        if (Str::contains($combined, ['geo', 'ai overview', 'gemini', 'chatgpt', 'searchgpt'])) {
+            return 'Modern digital marketing workspace with an ultrawide monitor showing glowing AI search summary cards, connected knowledge graph nodes, and rising organic visibility analytics';
+        }
+        if (Str::contains($combined, ['audit seo', 'search console', 'schema', 'on-page', 'sepi pengunjung'])) {
+            return 'SEO specialist examining a website technical health dashboard with green verification checkmarks, structured page hierarchy diagrams, and rising traffic trend charts on a large display';
+        }
+        if (Str::contains($combined, ['rack server', 'perapihan', 'cabling', 'patch panel'])) {
+            return 'Ultra-neat standing corporate server rack with perfectly combed, color-coded Ethernet patch cables plugged into illuminated Gigabit switches while a certified network technician inspects port labels';
+        }
+        if (Str::contains($combined, ['wi-fi', 'wifi', 'access point', 'bandwidth', 'qos'])) {
+            return 'Bright modern Indonesian open office with employees working smoothly on laptops beneath a sleek white ceiling-mounted enterprise Wi-Fi 6 access point while a network engineer checks signal balance on a tablet';
+        }
+        if (Str::contains($combined, ['fiber optic', 'anti tikus', 'pabrik']) && $category === 'INFRASTRUKTUR IT') {
+            return 'Clean modern industrial corridor with neatly mounted armored cable conduit trays and glowing fiber optic network switches inspected by an Indonesian network engineer holding a diagnostic laptop';
+        }
+        if (Str::contains($combined, ['kabel lan', 'cat6', 'mikrotik', 'jaringan lan'])) {
+            return 'Certified Indonesian network engineer installing neat blue Cat6 Ethernet cables into a corporate patch panel and Mikrotik router inside a clean office IT cabinet with a handheld cable tester';
+        }
+        if (Str::contains($combined, ['nas', 'server kantor', 'raid', 'penyimpanan data'])) {
+            return 'Modern corporate IT desk featuring a sleek multi-bay enterprise NAS storage unit with glowing green drive status lights connected to a secure office backup monitor';
+        }
+        if (Str::contains($combined, ['rakitan', 'built-up', 'aio', 'all-in-one'])) {
+            return 'Side-by-side comparison on a clean bright corporate desk showing a minimalist All-in-One desktop computer next to a sleek custom business desktop tower with dual IPS monitors';
+        }
+        if (Str::contains($combined, ['ransomware', 'virus', 'recovery', 'backup'])) {
+            return 'Indonesian cybersecurity IT specialist performing clean data recovery from a secure external backup drive onto a protected office workstation with a glowing shield status screen';
+        }
+        if (Str::contains($combined, ['sop', 'pemeliharaan rutin', 'debu', 'thermal'])) {
+            return 'Professional IT maintenance technician in a neat corporate shirt carefully inspecting and cleaning an open office desktop computer with precision diagnostic tools on a bright clean workbench';
+        }
+        if (Str::contains($combined, ['sla', 'konsultan it', 'rekrut', 'outsourcing'])) {
+            return 'Senior Indonesian IT consultant presenting a clear IT maintenance roadmap and 99 percent uptime dashboard on a tablet to a smiling business director in a modern office meeting room';
+        }
 
         return match ($category) {
-            'SEO & DIGITAL' => "Indonesian digital marketing consultant and business owner reviewing a rising #1 Google search analytics dashboard and local Bogor map visibility on a sleek laptop illustrating {$cleanTitle}",
-            'INFRASTRUKTUR IT' => "Certified Indonesian network engineer installing neatly organized Cat6 Ethernet cables into a clean corporate patch panel and Mikrotik router rack with enterprise Wi-Fi access point illustrating {$cleanTitle}",
-            'HARDWARE PC' => "Modern Indonesian corporate office workstation showcasing brand-new business desktop computers, dual IPS monitors, and secure enterprise NAS storage rack illustrating {$cleanTitle}",
-            'KONSULTAN IT' => "Professional Indonesian IT consultant diagnosing an office computer workstation with a system health tablet and secure cloud backup architecture illustrating {$cleanTitle}",
-            default => "Indonesian business owner and web developer collaborating over a sleek modern responsive business website on a laptop and smartphone with incoming customer order alerts illustrating {$cleanTitle}",
+            'SEO & DIGITAL' => 'Indonesian digital marketing strategist and business owner reviewing rising organic search ranking charts and website analytics on a sleek laptop in a bright office',
+            'INFRASTRUKTUR IT' => 'Certified Indonesian network engineer configuring neat Cat6 Ethernet cables, router, and enterprise Wi-Fi equipment inside a clean modern corporate office',
+            'HARDWARE PC' => 'Modern Indonesian corporate workspace equipped with brand-new business desktop computers, dual crisp IPS monitors, and sealed official warranty hardware boxes',
+            'KONSULTAN IT' => 'Friendly Indonesian IT consultant diagnosing an office computer workstation with a system health checklist tablet in a bright modern company office',
+            default => 'Indonesian UMKM business owner and web designer reviewing a sleek responsive modern business website on a laptop and smartphone with incoming customer order alerts',
         };
     }
 
