@@ -76,7 +76,7 @@ class NgpAgentManager
             $this->updateLogStage($agentLog, $currentStage);
             $metaData = $this->seoAuditor->auditAndPackMetadata($topicData, $contentHtml);
 
-            // 4. Featured Image Storytelling + Logo Resmi PT. Nazwa Graha Pratama + Image Verification
+            // 4. Featured Image Fotografi Profesional dari Judul + Quick Summary + Isi Artikel + Logo Resmi NGP
             $currentStage = 'featured_image_generation';
             $this->updateLogStage($agentLog, $currentStage);
             $slugTemp = Str::slug($topicData['title']);
@@ -85,7 +85,8 @@ class NgpAgentManager
                 $topicData['category'],
                 $slugTemp,
                 $topicData,
-                $contentHtml
+                $contentHtml,
+                (string) ($metaData['ai_summary'] ?? '')
             );
 
             // 5. Internal Quality Control Engine (QC 1 - QC 10)
@@ -260,7 +261,8 @@ class NgpAgentManager
             $topicData['category'],
             $article->slug ?: Str::slug($article->title),
             $topicData,
-            (string) $article->content
+            (string) $article->content,
+            (string) ($article->ai_summary ?? '')
         );
 
         $metaData = [

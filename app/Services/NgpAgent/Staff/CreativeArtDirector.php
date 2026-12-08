@@ -10,7 +10,8 @@ use Illuminate\Support\Str;
 class CreativeArtDirector
 {
     /**
-     * Hasilkan gambar utama artikel (16:9) yang mensimulasikan / menceritakan isi artikel
+     * Hasilkan gambar utama artikel (16:9, 1200x675) bergaya FOTOGRAFI KAMERA PROFESIONAL (DSLR)
+     * yang 100% menggambarkan Judul Artikel + Quick Summary & Key Takeaways,
      * serta WAJIB menyematkan logo resmi PT. Nazwa Graha Pratama (NGP).
      */
     public function generateArticleImage(
@@ -18,7 +19,8 @@ class CreativeArtDirector
         string $category,
         string $slug,
         array $topicData = [],
-        string $contentHtml = ''
+        string $contentHtml = '',
+        string $aiSummary = ''
     ): array {
         $storageDir = public_path('assets/images/articles');
         if (! File::isDirectory($storageDir)) {
@@ -31,33 +33,49 @@ class CreativeArtDirector
         $fullPath = $storageDir.'/'.$filename;
         $publicRelativePath = 'assets/images/articles/'.$filename;
 
-        // 1. Susun prompt visual storytelling yang 100% TERKUNCI pada judul & isi artikel (anti-melebar)
-        $visualPrompt = $this->buildStorytellingPrompt($title, $category, $topicData, $contentHtml);
-        $encodedPrompt = rawurlencode($visualPrompt);
+        // 1. Susun prompt fotografi profesional 100% terkunci pada Judul + Quick Summary & Key Takeaways
+        $visualPrompt = $this->buildStorytellingPrompt($title, $category, $topicData, $contentHtml, $aiSummary);
         $width = (int) config('ngp_agent.image.width', 1200);
         $height = (int) config('ngp_agent.image.height', 675);
-        $seed = abs(crc32($title.'|'.$timestamp)) % 999999;
+        $rawImageBinary = null;
 
-        // enhance=false mencegah Pollinations menulis ulang / membelokkan prompt kita ke topik lain
-        $imageUrl = "https://image.pollinations.ai/prompt/{$encodedPrompt}?width={$width}&height={$height}&nologo=true&enhance=false&seed={$seed}&model=flux";
-        $imageSaved = false;
-
-        // 2. Unduh gambar AI lalu WAJIB tempelkan logo resmi PT. Nazwa Graha Pratama (NGP)
-        try {
-            $response = Http::timeout(35)->get($imageUrl);
-            if ($response->successful() && strlen($response->body()) > 5000) {
-                $brandedBinary = $this->compositeOfficialNgpLogo($response->body(), $width, $height);
-                if ($brandedBinary !== null) {
-                    File::put($fullPath, $brandedBinary);
-                    $imageSaved = true;
-                }
-            }
-        } catch (\Throwable $e) {
-            Log::warning('NGP Agent CreativeArtDirector unduh gambar eksternal gagal: '.$e->getMessage());
-            $imageSaved = false;
+        // 2. Prioritas 1: Google Gemini Imagen / Native Image Generation (Kualitas Foto DSLR Nyata, memakai GEMINI_API_KEY)
+        $apiKey = config('ngp_agent.gemini.api_key');
+        if (! empty($apiKey)) {
+            $rawImageBinary = $this->generatePhotoWithGeminiImagen($visualPrompt, $apiKey);
         }
 
-        // 3. Fallback: Gambar Editorial SVG Berilustrasi Cerita Artikel + Logo Resmi PT. Nazwa Graha Pratama (Base64)
+        // 3. Prioritas 2: Pollinations.ai (hanya jika tidak sedang dalam PHPUnit test & Gemini Image tidak tersedia)
+        if ($rawImageBinary === null && ! app()->runningUnitTests()) {
+            $encodedPrompt = rawurlencode($visualPrompt);
+            $seed = abs(crc32($title.'|'.$timestamp)) % 999999;
+            $imageUrl = "https://image.pollinations.ai/prompt/{$encodedPrompt}?width={$width}&height={$height}&nologo=true&enhance=false&seed={$seed}&model=flux";
+            try {
+                $response = Http::timeout(45)->get($imageUrl);
+                if ($response->successful() && strlen($response->body()) > 10000) {
+                    $rawImageBinary = $response->body();
+                }
+            } catch (\Throwable $e) {
+                Log::warning('NGP Agent CreativeArtDirector unduh gambar eksternal gagal: '.$e->getMessage());
+            }
+        }
+
+        // 4. Prioritas 3 (Photo Fallback): Gunakan foto fotografi asli beresolusi tinggi sesuai kategori layanan (bukan kartun!)
+        if ($rawImageBinary === null) {
+            $rawImageBinary = $this->loadRealCategoryPhotoFallback($category);
+        }
+
+        // 5. Tempelkan WAJIB Logo Resmi PT. Nazwa Graha Pratama + potong/tutup tepi bawah agar 100% bebas watermark pihak ketiga
+        $imageSaved = false;
+        if ($rawImageBinary !== null) {
+            $brandedBinary = $this->compositeOfficialNgpLogo($rawImageBinary, $width, $height);
+            if ($brandedBinary !== null) {
+                File::put($fullPath, $brandedBinary);
+                $imageSaved = true;
+            }
+        }
+
+        // 6. Fallback terakhir jika PHP GD tidak aktif di server: SVG editorial berlogo resmi NGP
         if (! $imageSaved) {
             $fallbackSvg = $this->generateBrandedStoryFallbackSvg($title, $category, $topicData);
             $filenameSvg = $timestamp.'_'.$safeSlug.'.svg';
@@ -65,13 +83,13 @@ class CreativeArtDirector
             $publicRelativePath = 'assets/images/articles/'.$filenameSvg;
         }
 
-        // 4. Image Quality Check & Verifikasi Integrasi Logo Resmi PT. Nazwa Graha Pratama
+        // 7. Image Quality Check & Verifikasi Integrasi Logo Resmi PT. Nazwa Graha Pratama
         $verification = $this->verifyImageAndLogo($publicRelativePath);
 
         return [
             'path' => $publicRelativePath,
-            'alt' => 'Ilustrasi '.$title.' - PT. Nazwa Graha Pratama',
-            'image_title' => Str::limit('Ilustrasi '.$title.' - PT. Nazwa Graha Pratama', 180, ''),
+            'alt' => 'Foto ilustrasi '.$title.' - PT. Nazwa Graha Pratama',
+            'image_title' => Str::limit('Foto ilustrasi '.$title.' - PT. Nazwa Graha Pratama', 180, ''),
             'visual_prompt' => $visualPrompt,
             'verified' => $verification['verified'],
             'logo_verified' => $verification['logo_verified'],
@@ -79,6 +97,94 @@ class CreativeArtDirector
             'width' => $verification['width'],
             'height' => $verification['height'],
         ];
+    }
+
+    /**
+     * Hasilkan foto DSLR fotorealistik langsung menggunakan Google Imagen 3 / Gemini Image API
+     * (memakai GEMINI_API_KEY yang sama, tanpa watermark pihak ketiga).
+     */
+    protected function generatePhotoWithGeminiImagen(string $visualPrompt, string $apiKey): ?string
+    {
+        // Coba Imagen 3 terlebih dahulu (hasil foto DSLR terbaik, rasio 16:9 asli)
+        try {
+            $imagenEndpoint = "https://generativelanguage.googleapis.com/v1beta/models/imagen-3.0-generate-002:predict?key={$apiKey}";
+            $response = Http::timeout(45)->post($imagenEndpoint, [
+                'instances' => [
+                    ['prompt' => $visualPrompt],
+                ],
+                'parameters' => [
+                    'sampleCount' => 1,
+                    'aspectRatio' => '16:9',
+                    'personGeneration' => 'allow_adult',
+                ],
+            ]);
+
+            if ($response->successful()) {
+                $b64 = $response->json('predictions.0.bytesBase64Encoded');
+                if (! empty($b64)) {
+                    $decoded = base64_decode($b64, true);
+                    if ($decoded !== false && strlen($decoded) > 10000) {
+                        return $decoded;
+                    }
+                }
+            }
+        } catch (\Throwable $e) {
+            Log::info('NGP Agent Imagen 3 tidak tersedia, mencoba Gemini native image generation: '.$e->getMessage());
+        }
+
+        // Fallback: Gemini 2.0 Flash Image Generation (free tier supported)
+        try {
+            $geminiImgEndpoint = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash-preview-image-generation:generateContent?key={$apiKey}";
+            $response = Http::timeout(45)->post($geminiImgEndpoint, [
+                'contents' => [
+                    [
+                        'role' => 'user',
+                        'parts' => [['text' => 'Generate a crisp, realistic 16:9 DSLR photograph: '.$visualPrompt]],
+                    ],
+                ],
+                'generationConfig' => [
+                    'responseModalities' => ['IMAGE', 'TEXT'],
+                ],
+            ]);
+
+            if ($response->successful()) {
+                $parts = $response->json('candidates.0.content.parts', []);
+                foreach ($parts as $part) {
+                    if (! empty($part['inlineData']['data'])) {
+                        $decoded = base64_decode($part['inlineData']['data'], true);
+                        if ($decoded !== false && strlen($decoded) > 10000) {
+                            return $decoded;
+                        }
+                    }
+                }
+            }
+        } catch (\Throwable $e) {
+            Log::warning('NGP Agent Gemini native image generation gagal: '.$e->getMessage());
+        }
+
+        return null;
+    }
+
+    /**
+     * Fallback fotografi asli beresolusi tinggi milik NazwaGraha sesuai kategori layanan
+     * agar tidak pernah jatuh ke gambar kartun/tidak relevan saat API gambar offline.
+     */
+    protected function loadRealCategoryPhotoFallback(string $category): ?string
+    {
+        $map = [
+            'WEBSITE' => 'assets/images/hero-jasa-website-bogor.webp',
+            'SEO & DIGITAL' => 'assets/images/hero-jasa-seo-bogor.webp',
+            'INFRASTRUKTUR IT' => 'assets/images/hero-jasa-lan-bogor.webp',
+            'HARDWARE PC' => 'assets/images/hero-pengadaan-komputer-bogor.webp',
+            'KONSULTAN IT' => 'assets/images/hero-konsultan-it-bogor.webp',
+        ];
+
+        $candidate = public_path($map[$category] ?? 'assets/images/hero-jasa-website-bogor.webp');
+        if (File::exists($candidate) && File::size($candidate) > 5000) {
+            return File::get($candidate);
+        }
+
+        return null;
     }
 
     /**
@@ -149,38 +255,47 @@ class CreativeArtDirector
     }
 
     /**
-     * Bangun prompt visual yang 100% TERKUNCI pada judul dan isi artikel aktual.
-     * DILARANG memasukkan kata bahasa Indonesia mentah, kode hex, atau objek dari kategori lain.
+     * Bangun prompt fotografi kamera profesional (DSLR) yang 100% TERKUNCI pada
+     * Judul Artikel + Quick Summary & Key Takeaways + isi artikel aktual (anti-mengada-ada).
      */
-    protected function buildStorytellingPrompt(string $title, string $category, array $topicData, string $contentHtml): string
-    {
-        // Prioritas 1: Minta Gemini merangkum judul + isi artikel menjadi 1 adegan visual bahasa Inggris murni
-        $sceneDescription = $this->generateVisualSceneWithGemini($title, $category, $contentHtml);
+    protected function buildStorytellingPrompt(
+        string $title,
+        string $category,
+        array $topicData,
+        string $contentHtml,
+        string $aiSummary = ''
+    ): string {
+        // Prioritas 1: Minta Gemini merangkum Judul + Quick Summary & Key Takeaways menjadi 1 adegan foto DSLR nyata
+        $sceneDescription = $this->generateVisualSceneWithGemini($title, $category, $contentHtml, $aiSummary);
 
         // Prioritas 2: Gunakan visual_scene_hint terkurasi (jika bebas kutipan bahasa Indonesia)
         if (empty($sceneDescription) && ! empty($topicData['visual_scene_hint']) && ! str_contains($topicData['visual_scene_hint'], "'")) {
             $sceneDescription = trim((string) $topicData['visual_scene_hint']);
         }
 
-        // Prioritas 3: Composer visual cerdas berbasis analisis kata kunci judul & isi artikel
+        // Prioritas 3: Composer adegan foto DSLR berbasis analisis kata kunci Judul + Quick Summary & Isi Artikel
         if (empty($sceneDescription)) {
-            $sceneDescription = $this->composeExactSceneFromTitleAndContent($title, $category, $contentHtml);
+            $sceneDescription = $this->composeExactSceneFromTitleAndContent($title, $category, $contentHtml, $aiSummary);
         }
 
         return trim(
-            $sceneDescription
-            .', realistic editorial corporate photography, natural daylight in a modern bright Indonesian office, '
-            .'subtle warm orange and deep navy visual accents, clean minimalist composition with uncluttered top-left corner, '
-            .'sharp focus, shallow depth of field, high resolution 16:9 widescreen, completely blank screens without readable text or watermarks'
+            'Authentic professional DSLR photograph shot on Canon EOS R5 with 35mm lens at f/2.8, tack-sharp focus, natural bright daylight, '
+            .$sceneDescription
+            .', genuine Indonesian modern corporate environment, realistic skin tones and crisp physical textures, '
+            .'clean uncluttered top-left corner, true documentary commercial photography, 16:9 widescreen, no illustration, no 3D render, no cartoon, no floating holograms'
         );
     }
 
     /**
-     * Minta Gemini merancang 1 kalimat deskripsi adegan visual (bahasa Inggris murni) yang
-     * 100% TERKUNCI pada judul dan penjabaran isi artikel — DILARANG melebar ke topik lain.
+     * Minta Gemini merancang 1 kalimat deskripsi adegan FOTO KAMERA NYATA (bahasa Inggris murni)
+     * yang 100% menggambarkan Judul Artikel + Quick Summary & Key Takeaways — DILARANG mengada-ada.
      */
-    protected function generateVisualSceneWithGemini(string $title, string $category, string $contentHtml): ?string
-    {
+    protected function generateVisualSceneWithGemini(
+        string $title,
+        string $category,
+        string $contentHtml,
+        string $aiSummary = ''
+    ): ?string {
         $apiKey = config('ngp_agent.gemini.api_key');
         if (empty($apiKey)) {
             return null;
@@ -190,25 +305,27 @@ class CreativeArtDirector
         if (preg_match_all('/<h2[^>]*>(.*?)<\/h2>/is', $contentHtml, $matches)) {
             $headings = array_map(fn ($h) => trim(strip_tags($h)), array_slice($matches[1], 0, 5));
         }
-        $summarySnippet = Str::limit(trim(preg_replace('/\s+/', ' ', strip_tags($contentHtml))), 900, '');
+        $summarySnippet = ! empty($aiSummary)
+            ? trim($aiSummary)
+            : Str::limit(trim(preg_replace('/\s+/', ' ', strip_tags($contentHtml))), 600, '');
         $headingsStr = implode(' | ', $headings);
         $forbiddenVisuals = $this->getForbiddenVisualObjects($category);
 
         $prompt = <<<PROMPT
-You are a Senior Creative Art Director for commercial editorial photography.
-Read the Indonesian article TITLE and CONTENT below, then write ONE concrete, photorealistic English visual scene description (30 to 45 words) that DIRECTLY depicts the exact subject and story of THIS article.
+You are a Senior Commercial Photographer directing a real DSLR photo shoot in Indonesia.
+Read the Indonesian ARTICLE TITLE and QUICK SUMMARY & KEY TAKEAWAYS below, then describe ONE concrete, realistic, real-world photograph in English (30 to 45 words) that literally depicts the exact subject of THIS article.
 
 ARTICLE TITLE: {$title}
+QUICK SUMMARY & KEY TAKEAWAYS: {$summarySnippet}
 CATEGORY: {$category}
 MAIN SECTIONS: {$headingsStr}
-CONTENT EXCERPT: {$summarySnippet}
 
-STRICT ANTI-DRIFT RULES (MANDATORY):
-1. Depict ONLY physical subjects, tools, screens, and environments that directly represent THIS article's exact title and explanation.
-2. FORBIDDEN OFF-TOPIC OBJECTS: {$forbiddenVisuals}
-3. Write in pure English ONLY (never copy Indonesian words from the title).
-4. Do NOT include hex color codes, readable text, letters, logos, or watermarks in the scene (the company logo is composited separately).
-5. Return ONLY the single scene description sentence, nothing else.
+STRICT REALISM & ANTI-DRIFT RULES (MANDATORY):
+1. Describe ONLY a real-world photograph that a professional camera can capture in a real Indonesian office/business/factory — NO sci-fi, NO floating holograms, NO glowing neon icons, NO fantasy elements, NO cartoon/3D CGI.
+2. Depict ONLY physical people, real screens, and real equipment directly matching the ARTICLE TITLE and QUICK SUMMARY.
+3. FORBIDDEN OFF-TOPIC OBJECTS: {$forbiddenVisuals}
+4. Write in pure English ONLY (never copy Indonesian words). Do NOT include hex colors, readable text, or logos.
+5. Return ONLY the single concrete photograph description sentence.
 PROMPT;
 
         try {
@@ -260,9 +377,13 @@ PROMPT;
      * Composer adegan visual bahasa Inggris murni berbasis analisis mendalam pada judul & isi artikel
      * (digunakan saat offline/tanpa Gemini API agar gambar tetap 100% sesuai topik spesifik artikel).
      */
-    protected function composeExactSceneFromTitleAndContent(string $title, string $category, string $contentHtml): string
-    {
-        $combined = strtolower($title.' '.Str::limit(strip_tags($contentHtml), 600, ''));
+    protected function composeExactSceneFromTitleAndContent(
+        string $title,
+        string $category,
+        string $contentHtml,
+        string $aiSummary = ''
+    ): string {
+        $combined = strtolower($title.' '.$aiSummary.' '.Str::limit(strip_tags($contentHtml), 500, ''));
 
         // Deteksi sub-topik spesifik di dalam judul & isi artikel agar visual benar-benar menceritakan isi artikel
         if (Str::contains($combined, ['laravel', 'custom', 'aplikasi web', 'web app'])) {
@@ -348,7 +469,23 @@ PROMPT;
 
             $srcW = imagesx($src);
             $srcH = imagesy($src);
-            imagecopyresampled($canvas, $src, 0, 0, 0, 0, $targetWidth, $targetHeight, $srcW, $srcH);
+            // Crop 6% tepi bawah agar 100% bebas dari watermark pojok bawah provider pihak ketiga,
+            // sambil menjaga rasio 16:9 secara proporsional
+            $usableH = (int) round($srcH * 0.94);
+            $targetRatio = $targetWidth / max(1, $targetHeight);
+            $srcRatio = $srcW / max(1, $usableH);
+            if ($srcRatio > $targetRatio) {
+                $cropW = (int) round($usableH * $targetRatio);
+                $cropH = $usableH;
+                $srcX = (int) round(($srcW - $cropW) / 2);
+                $srcY = 0;
+            } else {
+                $cropW = $srcW;
+                $cropH = (int) round($srcW / $targetRatio);
+                $srcX = 0;
+                $srcY = 0;
+            }
+            imagecopyresampled($canvas, $src, 0, 0, $srcX, $srcY, $targetWidth, $targetHeight, $cropW, $cropH);
             imagedestroy($src);
 
             // Muat logo resmi PT. Nazwa Graha Pratama (.webp)
