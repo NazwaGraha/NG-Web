@@ -122,7 +122,7 @@ PROMPT;
         $userPrompt = "Tulis artikel mendalam minimal {$minWords} kata yang 100% fokus pada judul: \"{$title}\" | Kategori: {$category} | Wilayah: {$geo} | Focus Keyword: {$focus}.";
 
         $configuredModel = $this->agentConfig->aiModel();
-        $modelsToTry = array_values(array_unique([$configuredModel, 'gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-1.5-flash']));
+        $modelsToTry = array_values(array_unique([$configuredModel, 'gemini-flash-latest', 'gemini-3.1-flash-lite', 'gemini-3-flash-preview', 'gemini-2.5-flash']));
 
         foreach ($modelsToTry as $model) {
             try {

@@ -24,9 +24,9 @@ class NgpAgentConfig
             // Draft-Only Policy: dikunci keras sebagai 'draft'
             'publish_mode' => 'draft',
             'ai_provider' => $db['ngp_agent_ai_provider'] ?? 'google_gemini',
-            'ai_model' => $db['ngp_agent_ai_model'] ?? config('ngp_agent.gemini.model', 'gemini-2.5-flash'),
+            'ai_model' => $db['ngp_agent_ai_model'] ?? config('ngp_agent.gemini.model', 'gemini-flash-latest'),
             'image_provider' => $db['ngp_agent_image_provider'] ?? config('ngp_agent.image.provider', 'gemini_imagen'),
-            'image_model' => $db['ngp_agent_image_model'] ?? 'gemini-2.5-flash-image',
+            'image_model' => $db['ngp_agent_image_model'] ?? 'gemini-3.1-flash-image',
             'daily_time' => $this->sanitizeTime($db['ngp_agent_daily_time'] ?? '06:00'),
             'timezone' => $db['ngp_agent_timezone'] ?? 'Asia/Jakarta',
             'min_words' => max(2500, (int) ($db['ngp_agent_min_words'] ?? config('ngp_agent.content.min_words', 2500))),
@@ -67,7 +67,7 @@ class NgpAgentConfig
 
     public function aiModel(): string
     {
-        return (string) ($this->all()['ai_model'] ?? 'gemini-2.5-flash');
+        return (string) ($this->all()['ai_model'] ?? 'gemini-flash-latest');
     }
 
     public function hasGeminiApiKey(): bool

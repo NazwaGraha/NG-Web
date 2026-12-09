@@ -226,9 +226,10 @@
             <div class="form-group">
               <label>AI Model (Artikel SEO/GEO)</label>
               <select name="ai_model" class="form-control">
-                <option value="gemini-2.5-flash" {{ $config['ai_model'] === 'gemini-2.5-flash' ? 'selected' : '' }}>gemini-2.5-flash (Direkomendasikan)</option>
-                <option value="gemini-2.5-pro" {{ $config['ai_model'] === 'gemini-2.5-pro' ? 'selected' : '' }}>gemini-2.5-pro (Penalaran Mendalam)</option>
-                <option value="gemini-2.0-flash" {{ $config['ai_model'] === 'gemini-2.0-flash' ? 'selected' : '' }}>gemini-2.0-flash (Cepat)</option>
+                <option value="gemini-flash-latest" {{ $config['ai_model'] === 'gemini-flash-latest' ? 'selected' : '' }}>gemini-flash-latest (Direkomendasikan)</option>
+                <option value="gemini-3.1-flash-lite" {{ $config['ai_model'] === 'gemini-3.1-flash-lite' ? 'selected' : '' }}>gemini-3.1-flash-lite (Stabil &amp; Cepat)</option>
+                <option value="gemini-3-flash-preview" {{ $config['ai_model'] === 'gemini-3-flash-preview' ? 'selected' : '' }}>gemini-3-flash-preview</option>
+                <option value="gemini-3.1-pro-preview" {{ $config['ai_model'] === 'gemini-3.1-pro-preview' ? 'selected' : '' }}>gemini-3.1-pro-preview (Mendalam)</option>
               </select>
             </div>
           </div>
@@ -236,7 +237,7 @@
             <div class="form-group">
               <label>Image Provider</label>
               <select name="image_provider" class="form-control">
-                <option value="gemini_imagen" {{ $config['image_provider'] === 'gemini_imagen' ? 'selected' : '' }}>Google Gemini Image / Imagen (Foto Riil)</option>
+                <option value="gemini_imagen" {{ $config['image_provider'] === 'gemini_imagen' ? 'selected' : '' }}>Google Gemini Image (Foto Riil)</option>
                 <option value="pollinations" {{ $config['image_provider'] === 'pollinations' ? 'selected' : '' }}>Pollinations Fallback</option>
               </select>
             </div>
@@ -245,10 +246,10 @@
             <div class="form-group">
               <label>Image Model (Fotografer AI)</label>
               <select name="image_model" class="form-control">
-                <option value="gemini-2.5-flash-image" {{ $config['image_model'] === 'gemini-2.5-flash-image' ? 'selected' : '' }}>gemini-2.5-flash-image (Direkomendasikan)</option>
-                <option value="imagen-4.0-generate-001" {{ $config['image_model'] === 'imagen-4.0-generate-001' ? 'selected' : '' }}>imagen-4.0-generate-001 (Foto Studio)</option>
-                <option value="imagen-3.0-generate-002" {{ $config['image_model'] === 'imagen-3.0-generate-002' ? 'selected' : '' }}>imagen-3.0-generate-002</option>
-                <option value="flux" {{ $config['image_model'] === 'flux' ? 'selected' : '' }}>flux (Fallback)</option>
+                <option value="gemini-3.1-flash-image" {{ $config['image_model'] === 'gemini-3.1-flash-image' ? 'selected' : '' }}>gemini-3.1-flash-image (Terbaru)</option>
+                <option value="gemini-3.1-flash-lite-image" {{ $config['image_model'] === 'gemini-3.1-flash-lite-image' ? 'selected' : '' }}>gemini-3.1-flash-lite-image</option>
+                <option value="gemini-3-pro-image" {{ $config['image_model'] === 'gemini-3-pro-image' ? 'selected' : '' }}>gemini-3-pro-image (Pro)</option>
+                <option value="gemini-2.5-flash-image" {{ $config['image_model'] === 'gemini-2.5-flash-image' ? 'selected' : '' }}>gemini-2.5-flash-image</option>
               </select>
             </div>
           </div>

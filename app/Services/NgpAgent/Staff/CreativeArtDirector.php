@@ -147,9 +147,10 @@ class CreativeArtDirector
     {
         $lastError = '';
         $nativeModels = [
+            'gemini-3.1-flash-image',
+            'gemini-3.1-flash-lite-image',
+            'gemini-3-pro-image',
             'gemini-2.5-flash-image',
-            'gemini-2.0-flash-exp-image-generation',
-            'gemini-2.0-flash-preview-image-generation',
         ];
 
         foreach ($nativeModels as $model) {
@@ -167,7 +168,7 @@ class CreativeArtDirector
                     ],
                 ];
 
-                if ($model === 'gemini-2.5-flash-image') {
+                if (in_array($model, ['gemini-3.1-flash-image', 'gemini-3.1-flash-lite-image', 'gemini-3-pro-image', 'gemini-2.5-flash-image'], true)) {
                     $payload['generationConfig']['imageConfig'] = ['aspectRatio' => '16:9'];
                 }
 
@@ -698,7 +699,7 @@ MANDATORY RULES:
 PROMPT;
 
         try {
-            $model = config('ngp_agent.gemini.model', 'gemini-2.0-flash');
+            $model = config('ngp_agent.gemini.model', 'gemini-flash-latest');
             $endpoint = "https://generativelanguage.googleapis.com/v1beta/models/{$model}:generateContent?key={$apiKey}";
             $response = Http::timeout(20)->post($endpoint, [
                 'contents' => [

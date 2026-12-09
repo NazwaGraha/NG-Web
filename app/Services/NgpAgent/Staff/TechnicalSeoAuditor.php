@@ -242,8 +242,8 @@ ATURAN KETAT SETIAP FIELD JSON:
 Kembalikan HANYA JSON murni sesuai struktur kunci di atas tanpa markdown atau penjelasan tambahan.
 PROMPT;
 
-        $configuredModel = config('ngp_agent.gemini.model', 'gemini-2.0-flash');
-        $modelsToTry = array_values(array_unique([$configuredModel, 'gemini-2.0-flash', 'gemini-1.5-flash']));
+        $configuredModel = config('ngp_agent.gemini.model', 'gemini-flash-latest');
+        $modelsToTry = array_values(array_unique([$configuredModel, 'gemini-flash-latest', 'gemini-3.1-flash-lite', 'gemini-3-flash-preview']));
 
         foreach ($modelsToTry as $model) {
             try {
