@@ -68,6 +68,7 @@ Route::prefix('admin')->middleware('auth')->name('admin.')->group(function () {
     Route::post('/ngp-agent/config', [AdminNgpAgentController::class, 'updateConfig'])->name('ngp_agent.config.update');
     Route::post('/ngp-agent/knowledge-base', [AdminNgpAgentController::class, 'updateKnowledgeBase'])->name('ngp_agent.kb.update');
     Route::post('/ngp-agent/run', [AdminNgpAgentController::class, 'runNow'])->name('ngp_agent.run');
+    Route::post('/ngp-agent/test-connection', [AdminNgpAgentController::class, 'testConnection'])->name('ngp_agent.test_connection');
     Route::post('/ngp-agent/logs/{log}/retry', [AdminNgpAgentController::class, 'retryLog'])->name('ngp_agent.logs.retry');
 
     // Inquiries / Leads Management

@@ -4,6 +4,7 @@ namespace App\Services\NgpAgent\Staff;
 
 use App\Services\NgpAgent\CompanyKnowledgeBase;
 use App\Services\NgpAgent\NgpAgentConfig;
+use App\Services\NgpAgent\NgpAgentLearningMemory;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
@@ -12,7 +13,8 @@ class SeniorContentWriter
 {
     public function __construct(
         protected NgpAgentConfig $agentConfig,
-        protected CompanyKnowledgeBase $knowledgeBase
+        protected CompanyKnowledgeBase $knowledgeBase,
+        protected NgpAgentLearningMemory $learningMemory
     ) {}
 
     /**
@@ -78,12 +80,15 @@ class SeniorContentWriter
         $outlineText = implode("\n- ", $topicData['outline'] ?? []);
         $forbiddenOffTopics = $this->getForbiddenOffTopicsByCategory($category);
         $kbContext = $this->knowledgeBase->toPromptContext();
+        $learningContext = $this->learningMemory->buildPromptMemory($category);
         $style = $this->agentConfig->all()['writing_style'] ?? 'Profesional, Edukatif, Bahasa Manusia Indonesia';
 
         $systemPrompt = <<<PROMPT
 Anda adalah Principal SEO Strategist, Senior IT Consultant, dan Technical Writer di PT. Nazwa Graha Pratama (NazwaGraha).
 
 {$kbContext}
+
+{$learningContext}
 
 ====================================================================
 ATURAN MUTLAK (ROLE WAJIB - HARAM DILANGGAR):
@@ -117,7 +122,7 @@ PROMPT;
         $userPrompt = "Tulis artikel mendalam minimal {$minWords} kata yang 100% fokus pada judul: \"{$title}\" | Kategori: {$category} | Wilayah: {$geo} | Focus Keyword: {$focus}.";
 
         $configuredModel = $this->agentConfig->aiModel();
-        $modelsToTry = array_values(array_unique([$configuredModel, 'gemini-2.0-flash', 'gemini-1.5-flash']));
+        $modelsToTry = array_values(array_unique([$configuredModel, 'gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-1.5-flash']));
 
         foreach ($modelsToTry as $model) {
             try {

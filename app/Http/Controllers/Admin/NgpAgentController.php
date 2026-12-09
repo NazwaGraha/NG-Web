@@ -11,6 +11,7 @@ use App\Services\NgpAgent\NgpAgentManager;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Schema;
 
 class NgpAgentController extends Controller
@@ -129,6 +130,37 @@ class NgpAgentController extends Controller
 
         return redirect()->route('admin.ngp_agent.index', ['tab' => 'logs'])
             ->with('error', $result['message']);
+    }
+
+    public function testConnection(NgpAgentConfig $agentConfig)
+    {
+        $apiKey = config('ngp_agent.gemini.api_key');
+        if (empty($apiKey)) {
+            return redirect()->route('admin.ngp_agent.index', ['tab' => 'config'])
+                ->with('error', 'GEMINI_API_KEY belum terisi di file .env server. Tambahkan GEMINI_API_KEY=... di .env lalu jalankan php artisan config:clear.');
+        }
+
+        $model = $agentConfig->aiModel();
+        try {
+            $endpoint = "https://generativelanguage.googleapis.com/v1beta/models/{$model}:generateContent?key={$apiKey}";
+            $response = Http::timeout(20)->post($endpoint, [
+                'contents' => [
+                    ['role' => 'user', 'parts' => [['text' => 'Balas singkat: OK']]],
+                ],
+                'generationConfig' => ['maxOutputTokens' => 16],
+            ]);
+
+            if ($response->successful()) {
+                return redirect()->route('admin.ngp_agent.index', ['tab' => 'dashboard'])
+                    ->with('success', "Koneksi Google Gemini AI ({$model}) BERHASIL! NGP Agent siap menulis artikel SEO/GEO cerdas & menghasilkan foto DSLR profesional.");
+            }
+
+            return redirect()->route('admin.ngp_agent.index', ['tab' => 'config'])
+                ->with('error', "Koneksi Gemini ({$model}) ditolak (HTTP {$response->status()}). Periksa kembali GEMINI_API_KEY atau ganti AI Model ke gemini-2.5-flash / gemini-2.0-flash.");
+        } catch (\Throwable $e) {
+            return redirect()->route('admin.ngp_agent.index', ['tab' => 'config'])
+                ->with('error', 'Gagal menghubungi Google Gemini API: '.$e->getMessage());
+        }
     }
 
     public function retryLog(NgpAgentLog $log, NgpAgentManager $agentManager)

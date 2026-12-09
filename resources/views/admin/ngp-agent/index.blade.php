@@ -155,6 +155,15 @@
               </tr>
             </tbody>
           </table>
+          <div style="padding: 12px 15px; border-top: 1px solid #e2e8f0; display: flex; justify-content: space-between; align-items: center;">
+            <small class="text-muted">Uji koneksi langsung ke Google Gemini API</small>
+            <form action="{{ route('admin.ngp_agent.test_connection') }}" method="POST" style="margin:0;">
+              @csrf
+              <button type="submit" class="btn btn-xs btn-primary">
+                <i class="fa fa-plug fa-fw"></i> Test Koneksi AI
+              </button>
+            </form>
+          </div>
         </div>
       </div>
     </div>
@@ -167,8 +176,14 @@
       <i class="fa fa-sliders fa-fw"></i> Konfigurasi NGP Agent &amp; Strategi Konten
     </div>
     <div class="panel-body">
-      <div class="alert alert-info" style="font-size: 13px;">
-        <i class="fa fa-lock fa-fw"></i> <strong>Keamanan API Key:</strong> API Key AI disimpan aman di file <code>.env</code> server dan tidak pernah ditampilkan di antarmuka web. Status saat ini: <strong>{{ $systemHealth['has_gemini_key'] ? 'Terpasang' : 'Belum Diisi (Menggunakan Mode Fallback Terkurasi)' }}</strong>.
+      <div class="alert {{ $systemHealth['has_gemini_key'] ? 'alert-success' : 'alert-warning' }}" style="font-size: 13px;">
+        <i class="fa fa-lock fa-fw"></i> <strong>Keamanan &amp; Status API Key:</strong> API Key disimpan aman di file <code>.env</code> server dan tidak pernah ditampilkan di antarmuka web. Status saat ini:
+        <strong>{{ $systemHealth['has_gemini_key'] ? 'TERPASANG (Full AI + Foto DSLR Aktif)' : 'BELUM DIISI (Sedang Fallback Mode)' }}</strong>.
+        @if(!$systemHealth['has_gemini_key'])
+          <div style="margin-top:6px;">
+            Untuk mengaktifkan kecerdasan penuh SEO/GEO + Fotografer AI (<code>gemini-2.5-flash-image</code>), tambahkan <code>GEMINI_API_KEY=isi_api_key_anda</code> di file <code>.env</code> hosting lalu jalankan <code>php artisan config:clear</code>.
+          </div>
+        @endif
       </div>
       <form action="{{ route('admin.ngp_agent.config.update') }}" method="POST">
         @csrf
@@ -203,26 +218,38 @@
             <div class="form-group">
               <label>AI Provider</label>
               <select name="ai_provider" class="form-control">
-                <option value="google_gemini" {{ $config['ai_provider'] === 'google_gemini' ? 'selected' : '' }}>Google Gemini</option>
+                <option value="google_gemini" {{ $config['ai_provider'] === 'google_gemini' ? 'selected' : '' }}>Google Gemini AI</option>
               </select>
             </div>
           </div>
           <div class="col-md-3">
             <div class="form-group">
-              <label>AI Model</label>
-              <input type="text" name="ai_model" class="form-control" value="{{ $config['ai_model'] }}" required>
+              <label>AI Model (Artikel SEO/GEO)</label>
+              <select name="ai_model" class="form-control">
+                <option value="gemini-2.5-flash" {{ $config['ai_model'] === 'gemini-2.5-flash' ? 'selected' : '' }}>gemini-2.5-flash (Direkomendasikan)</option>
+                <option value="gemini-2.5-pro" {{ $config['ai_model'] === 'gemini-2.5-pro' ? 'selected' : '' }}>gemini-2.5-pro (Penalaran Mendalam)</option>
+                <option value="gemini-2.0-flash" {{ $config['ai_model'] === 'gemini-2.0-flash' ? 'selected' : '' }}>gemini-2.0-flash (Cepat)</option>
+              </select>
             </div>
           </div>
           <div class="col-md-3">
             <div class="form-group">
               <label>Image Provider</label>
-              <input type="text" name="image_provider" class="form-control" value="{{ $config['image_provider'] }}" required>
+              <select name="image_provider" class="form-control">
+                <option value="gemini_imagen" {{ $config['image_provider'] === 'gemini_imagen' ? 'selected' : '' }}>Google Gemini Image / Imagen (Foto Riil)</option>
+                <option value="pollinations" {{ $config['image_provider'] === 'pollinations' ? 'selected' : '' }}>Pollinations Fallback</option>
+              </select>
             </div>
           </div>
           <div class="col-md-3">
             <div class="form-group">
-              <label>Image Model</label>
-              <input type="text" name="image_model" class="form-control" value="{{ $config['image_model'] }}" required>
+              <label>Image Model (Fotografer AI)</label>
+              <select name="image_model" class="form-control">
+                <option value="gemini-2.5-flash-image" {{ $config['image_model'] === 'gemini-2.5-flash-image' ? 'selected' : '' }}>gemini-2.5-flash-image (Direkomendasikan)</option>
+                <option value="imagen-4.0-generate-001" {{ $config['image_model'] === 'imagen-4.0-generate-001' ? 'selected' : '' }}>imagen-4.0-generate-001 (Foto Studio)</option>
+                <option value="imagen-3.0-generate-002" {{ $config['image_model'] === 'imagen-3.0-generate-002' ? 'selected' : '' }}>imagen-3.0-generate-002</option>
+                <option value="flux" {{ $config['image_model'] === 'flux' ? 'selected' : '' }}>flux (Fallback)</option>
+              </select>
             </div>
           </div>
         </div>

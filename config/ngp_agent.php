@@ -35,8 +35,8 @@ return [
     */
     'gemini' => [
         'api_key' => env('GEMINI_API_KEY', env('GOOGLE_API_KEY', '')),
-        'model' => env('GEMINI_MODEL', 'gemini-2.0-flash'),
-        'temperature' => 0.7,
+        'model' => env('GEMINI_MODEL', 'gemini-2.5-flash'),
+        'temperature' => 0.55,
         'max_tokens' => 8192,
     ],
 
