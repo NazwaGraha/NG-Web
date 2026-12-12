@@ -31,19 +31,19 @@
   <meta property="og:locale" content="id_ID">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="NazwaGraha">
-  <meta property="og:title" content="{{ $settings['meta_title'] ?? 'Jasa Pembuatan Website Murah & Konsultan IT Murah Bogor | NazwaGraha' }}">
-  <meta property="og:description" content="{{ $settings['meta_description'] ?? 'Jasa pembuatan website murah & konsultan IT murah terpercaya. Desain responsif, super cepat, dan ramah SEO.' }}">
+  <meta property="og:title" content="{{ $settings['meta_title'] ?? 'Jasa Pembuatan Website Murah & Profesional Bogor | NazwaGraha' }}">
+  <meta property="og:description" content="{{ $settings['meta_description'] ?? 'Jasa pembuatan website murah & profesional di Bogor & Jabodetabek. Desain cepat, mobile-first, SEO friendly, gratis konsultasi & garansi resmi.' }}">
   <meta property="og:url" content="{{ $settings['canonical_url'] ?? url()->current() }}">
-  <meta property="og:image" content="{{ asset('assets/images/hero-technology.webp') }}">
-  <meta property="og:image:width" content="764">
-  <meta property="og:image:height" content="1024">
-  <meta property="og:image:alt" content="NazwaGraha - Jasa Pembuatan Website Murah & Konsultan IT Murah">
+  <meta property="og:image" content="{{ asset('assets/images/hero-jasa-website-bogor.webp') }}">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="675">
+  <meta property="og:image:alt" content="NazwaGraha - Jasa Pembuatan Website Murah & Konsultan IT Bogor">
 
   {{-- Twitter Card --}}
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="{{ $settings['meta_title'] ?? 'Jasa Pembuatan Website Murah & Konsultan IT Murah' }}">
-  <meta name="twitter:description" content="{{ $settings['meta_description'] ?? 'Solusi digital dan IT terbaik untuk mendongkrak omset dan ranking 1 Google.' }}">
-  <meta name="twitter:image" content="{{ asset('assets/images/hero-technology.webp') }}">
+  <meta name="twitter:title" content="{{ $settings['meta_title'] ?? 'Jasa Pembuatan Website Murah & Profesional Bogor | NazwaGraha' }}">
+  <meta name="twitter:description" content="{{ $settings['meta_description'] ?? 'Jasa pembuatan website murah, cepat, mobile-first, dan SEO friendly oleh PT. Nazwa Graha Pratama.' }}">
+  <meta name="twitter:image" content="{{ asset('assets/images/hero-jasa-website-bogor.webp') }}">
 
   {{-- Core Web Vitals Optimization (Preload LCP & Styles) --}}
   <link rel="preload" as="image" href="{{ asset('assets/images/hero-technology.webp') }}" fetchpriority="high">
@@ -214,7 +214,7 @@
       <div class="container services-container">
         <div class="section-heading centered">
           <span class="eyebrow">LAYANAN UNGGULAN KAMI</span>
-          <h2>Solusi Lengkap: <span>Website Murah & Dukungan IT Handal</span></h2>
+          <h2>Solusi Lengkap: <span>Jasa Pembuatan Website Murah &amp; IT Handal</span></h2>
           <p>Pilih paket layanan yang paling sesuai dengan target pertumbuhan dan anggaran perusahaan Anda.</p>
         </div>
 
@@ -384,7 +384,7 @@
             <span>01</span>
             <div>
               <b>Fokus pada Hasil & Penjualan</b>
-              <p>Website dirancang khusus untuk mengubah pengunjung menjadi pembeli aktif (*high conversion rate*).</p>
+              <p>Website dirancang khusus untuk mengubah pengunjung menjadi pembeli aktif (<em>high conversion rate</em>).</p>
             </div>
           </div>
           <div class="why-item">
@@ -582,7 +582,7 @@
       <div class="container faq-grid">
         <div class="faq-intro">
           <span class="eyebrow">FAQ</span>
-          <h2>Pertanyaan yang <span>Sering Ditanyakan</span></h2>
+          <h2>Pertanyaan Seputar <span>Jasa Pembuatan Website Murah &amp; IT</span></h2>
           <p>Temukan jawaban cepat atas pertanyaan seputar jasa pembuatan website murah, konsultasi IT, dan instalasi jaringan.</p>
           <a class="text-link" href="https://wa.me/62{{ ltrim($settings['whatsapp'] ?? '081298506111', '0') }}?text=Halo%20NazwaGraha%2C%20saya%20mau%20tanya%20seputar%20layanan%20IT." target="_blank" rel="noopener">
             Tanyakan langsung via WhatsApp <span>→</span>
