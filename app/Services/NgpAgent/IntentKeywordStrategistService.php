@@ -6,6 +6,7 @@ use App\Models\Article;
 use App\Models\NgpAgentKeywordOpportunity;
 use App\Models\Service;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 
@@ -17,6 +18,7 @@ class IntentKeywordStrategistService
         'Cibinong',
         'Sentul',
         'Citeureup',
+        'Gunung Putri',
         'Sukabumi',
     ];
 
@@ -154,7 +156,7 @@ class IntentKeywordStrategistService
             ],
         ];
 
-        // Tambahkan variasi dinamis dari layanan aktif di tabel `services` bila ada
+        // Tambahkan variasi dinamis dari layanan aktif di tabel `services` & `products` bila ada
         try {
             if (Schema::hasTable('services')) {
                 $activeServices = Service::where('is_active', true)->get(['name', 'price_starting_from']);
@@ -172,6 +174,26 @@ class IntentKeywordStrategistService
             }
         } catch (\Throwable $e) {
             // fallback ke template inti
+        }
+
+        try {
+            if (Schema::hasTable('products')) {
+                $products = DB::table('products')->take(10)->get();
+                foreach ($products as $prod) {
+                    $rawName = $prod->name ?? ($prod->title ?? '');
+                    $cleanName = strtolower(trim((string) $rawName));
+                    if ($cleanName !== '') {
+                        $serviceTemplates[] = [
+                            'base' => 'jual '.$cleanName,
+                            'intent' => 'transactional',
+                            'gap' => 'Produk resmi tersedia di katalog nazwagraha.com dengan target pembeli lokal siap transaksi.',
+                            'score' => 90,
+                        ];
+                    }
+                }
+            }
+        } catch (\Throwable $e) {
+            // ignore jika tabel products belum tersedia
         }
 
         $pool = [];

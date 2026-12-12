@@ -280,21 +280,43 @@ HTML;
             }
         }
 
-        // Ambil layanan aktif tambahan dari tabel services jika tersedia
+        // Ambil layanan aktif tambahan dari tabel services (kolom `name` & `slug`)
         try {
             if (Schema::hasTable('services')) {
-                $services = Service::where('is_active', true)->orderBy('sort_order')->take(4)->get();
+                $slugToUrl = [
+                    'website' => url('/jasa-pembuatan-website-murah'),
+                    'seo' => url('/jasa-seo-murah'),
+                    'jaringan' => url('/instalasi-jaringan-lan'),
+                    'lan' => url('/instalasi-jaringan-lan'),
+                    'komputer' => url('/pengadaan-komputer'),
+                    'hardware' => url('/pengadaan-komputer'),
+                    'maintenance' => url('/konsultan-it-maintenance'),
+                    'konsultan' => url('/konsultan-it-maintenance'),
+                ];
+
+                $services = Service::where('is_active', true)->orderBy('sort_order')->take(6)->get(['name', 'slug']);
                 foreach ($services as $svc) {
-                    if (! empty($svc->route_name) && \Illuminate\Support\Facades\Route::has($svc->route_name)) {
-                        $svcUrl = route($svc->route_name);
-                        if (! collect($ordered)->contains('url', $svcUrl)) {
-                            $ordered[] = [
-                                'url' => $svcUrl,
-                                'title' => $svc->title,
-                                'label' => $svc->title,
-                                'anchors' => [mb_strtolower($svc->title)],
-                            ];
+                    $svcName = trim((string) $svc->name);
+                    $svcSlug = strtolower(trim((string) $svc->slug));
+                    if ($svcName === '') {
+                        continue;
+                    }
+
+                    $svcUrl = null;
+                    foreach ($slugToUrl as $needle => $mappedUrl) {
+                        if (str_contains($svcSlug, $needle) || str_contains(strtolower($svcName), $needle)) {
+                            $svcUrl = $mappedUrl;
+                            break;
                         }
+                    }
+
+                    if ($svcUrl && ! collect($ordered)->contains('url', $svcUrl)) {
+                        $ordered[] = [
+                            'url' => $svcUrl,
+                            'title' => $svcName,
+                            'label' => $svcName,
+                            'anchors' => [mb_strtolower($svcName)],
+                        ];
                     }
                 }
             }

@@ -80,4 +80,11 @@ return [
     |--------------------------------------------------------------------------
     */
     'indexnow_key' => env('INDEXNOW_KEY', ''),
+
+    /*
+    |--------------------------------------------------------------------------
+    | Batas Aman Publikasi Artikel Mingguan (Anti Google Scaled Content Abuse)
+    |--------------------------------------------------------------------------
+    */
+    'weekly_publish_limit' => (int) env('NGP_WEEKLY_PUBLISH_LIMIT', 3),
 ];

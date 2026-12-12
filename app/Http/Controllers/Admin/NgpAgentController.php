@@ -149,6 +149,7 @@ class NgpAgentController extends Controller
         EeatAntiSpamGuardrailService $guardrailService,
         SearchEngineIndexingService $indexingService
     ) {
+        $quotaStatusBefore = $guardrailService->getWeeklyQuotaStatus();
         $quotaWeek = $guardrailService->currentQuotaWeek();
 
         $article->update([
@@ -165,9 +166,12 @@ class NgpAgentController extends Controller
 
         $ping = $indexingService->pingUrl(route('articles.show', $article->slug));
         $pingNote = $ping['sent'] ? ' + IndexNow ping terkirim (HTTP '.$ping['status'].').' : ' ('.$ping['message'].')';
+        $quotaNote = $quotaStatusBefore['warning_active']
+            ? ' [Peringatan Anti-Spam: Kuota aman mingguan ('.$quotaStatusBefore['label'].') telah terlampaui!]'
+            : '';
 
         return redirect()->route('admin.ngp_agent.index', ['tab' => 'review'])
-            ->with('success', 'Artikel "'.$article->title.'" berhasil di-Approve & Publish'.$pingNote);
+            ->with('success', 'Artikel "'.$article->title.'" berhasil di-Approve & Publish'.$pingNote.$quotaNote);
     }
 
     public function updateGuardrailConfig(Request $request)

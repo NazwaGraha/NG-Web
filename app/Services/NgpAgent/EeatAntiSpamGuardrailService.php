@@ -20,6 +20,7 @@ class EeatAntiSpamGuardrailService
 
     /**
      * Batas aman publikasi per minggu (default 3 artikel/minggu untuk mencegah Google Scaled Content Abuse).
+     * Prioritas: pengaturan admin di site_settings -> config('ngp_agent.weekly_publish_limit') / NGP_WEEKLY_PUBLISH_LIMIT -> default 3.
      */
     public function weeklyQuotaLimit(): int
     {
@@ -34,7 +35,9 @@ class EeatAntiSpamGuardrailService
             // fallback
         }
 
-        return self::DEFAULT_WEEKLY_QUOTA;
+        $envLimit = (int) config('ngp_agent.weekly_publish_limit', self::DEFAULT_WEEKLY_QUOTA);
+
+        return max(1, min(14, $envLimit > 0 ? $envLimit : self::DEFAULT_WEEKLY_QUOTA));
     }
 
     /**

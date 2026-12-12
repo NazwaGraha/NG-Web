@@ -210,6 +210,14 @@ class ArticleController extends Controller
 
         $article = Article::create($validated);
 
+        if ($article->isLive()) {
+            $article->update([
+                'review_status' => 'published',
+                'published_quota_week' => app(EeatAntiSpamGuardrailService::class)->currentQuotaWeek(),
+            ]);
+            app(SearchEngineIndexingService::class)->pingUrl(route('articles.show', $article->slug));
+        }
+
         $statusMsg = $article->isScheduled()
             ? ' dijadwalkan tayang pada '.$article->published_at->format('d M Y H:i')
             : ($article->is_published ? ' berhasil diterbitkan (live)' : ' disimpan sebagai draft');
