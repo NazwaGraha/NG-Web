@@ -5,6 +5,7 @@ namespace App\Services\NgpAgent\Staff;
 use App\Services\NgpAgent\CompanyKnowledgeBase;
 use App\Services\NgpAgent\NgpAgentConfig;
 use App\Services\NgpAgent\NgpAgentLearningMemory;
+use App\Services\NgpAgent\RagContextBuilderService;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
@@ -14,7 +15,8 @@ class SeniorContentWriter
     public function __construct(
         protected NgpAgentConfig $agentConfig,
         protected CompanyKnowledgeBase $knowledgeBase,
-        protected NgpAgentLearningMemory $learningMemory
+        protected NgpAgentLearningMemory $learningMemory,
+        protected RagContextBuilderService $ragBuilder
     ) {}
 
     /**
@@ -80,6 +82,7 @@ class SeniorContentWriter
         $outlineText = implode("\n- ", $topicData['outline'] ?? []);
         $forbiddenOffTopics = $this->getForbiddenOffTopicsByCategory($category);
         $kbContext = $this->knowledgeBase->toPromptContext();
+        $ragContext = $this->ragBuilder->buildContext()['prompt_block'] ?? '';
         $learningContext = $this->learningMemory->buildPromptMemory($category);
         $style = $this->agentConfig->all()['writing_style'] ?? 'Profesional, Edukatif, Bahasa Manusia Indonesia';
 
@@ -87,6 +90,8 @@ class SeniorContentWriter
 Anda adalah Principal SEO Strategist, Senior IT Consultant, dan Technical Writer di PT. Nazwa Graha Pratama (NazwaGraha).
 
 {$kbContext}
+
+{$ragContext}
 
 {$learningContext}
 

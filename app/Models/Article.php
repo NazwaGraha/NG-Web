@@ -4,6 +4,9 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Article extends Model
 {
@@ -16,11 +19,19 @@ class Article extends Model
         'lsi_keywords',
         'semantic_entities',
         'search_intent',
+        'cluster_pillar_id',
         'geo_target',
         'category',
         'excerpt',
         'meta_description',
         'ai_summary',
+        'ai_tldr_summary',
+        'schema_json_ld',
+        'eeat_score',
+        'cta_service_slug',
+        'cta_whatsapp_text',
+        'published_quota_week',
+        'review_status',
         'content',
         'faqs',
         'references',
@@ -53,7 +64,24 @@ class Article extends Model
         'quality_report' => 'array',
         'word_count' => 'integer',
         'seo_quality_score' => 'integer',
+        'eeat_score' => 'integer',
+        'cluster_pillar_id' => 'integer',
     ];
+
+    public function clusterPillar(): BelongsTo
+    {
+        return $this->belongsTo(self::class, 'cluster_pillar_id');
+    }
+
+    public function clusterChildren(): HasMany
+    {
+        return $this->hasMany(self::class, 'cluster_pillar_id');
+    }
+
+    public function keywordOpportunity(): HasOne
+    {
+        return $this->hasOne(NgpAgentKeywordOpportunity::class, 'article_id');
+    }
 
     /**
      * Scope for articles that are currently live and visible to the public.

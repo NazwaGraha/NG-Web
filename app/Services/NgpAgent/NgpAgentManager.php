@@ -24,7 +24,11 @@ class NgpAgentManager
         protected CreativeArtDirector $artDirector,
         protected TechnicalSeoAuditor $seoAuditor,
         protected QualityControlAuditor $qcAuditor,
-        protected PublishingManager $publisher
+        protected PublishingManager $publisher,
+        protected IntentKeywordStrategistService $intentStrategist,
+        protected GeoSchemaGeneratorService $geoSchemaGenerator,
+        protected EeatAntiSpamGuardrailService $guardrailService,
+        protected CroWhatsappInjectorService $croInjector
     ) {}
 
     /**
@@ -66,15 +70,35 @@ class NgpAgentManager
                 $agentLog->update(['topic' => Str::limit($topicData['title'], 250, '')]);
             }
 
-            // 2. Penulisan Artikel Mendalam >= 2.500 Kata Berbasis Knowledge Base
+            // 2. Penulisan Artikel Mendalam >= 2.500 Kata Berbasis Knowledge Base & RAG Database
             $currentStage = 'content_generation';
             $this->updateLogStage($agentLog, $currentStage);
             $contentHtml = $this->writer->writeArticle($topicData);
+
+            // 2b. Modul D — CRO WhatsApp Injector (sisipkan kotak CTA di tengah & akhir artikel)
+            $croResult = $this->croInjector->injectIntoHtml(
+                $contentHtml,
+                $topicData['title'],
+                $topicData['service_slug'] ?? 'jasa-pembuatan-website-murah',
+                $topicData['geo_target'] ?? 'Bogor'
+            );
+            $contentHtml = $croResult['html'];
 
             // 3. SEO & GEO Metadata + References + Internal/External Links
             $currentStage = 'seo_geo_metadata';
             $this->updateLogStage($agentLog, $currentStage);
             $metaData = $this->seoAuditor->auditAndPackMetadata($topicData, $contentHtml);
+
+            // 3b. Modul C — Direct Answer TL;DR (45-60 kata) + Topic Cluster Pillar
+            $metaData['ai_tldr_summary'] = $this->geoSchemaGenerator->buildAiTldrSummary(
+                $topicData['title'],
+                $metaData['focus_keyword'] ?? $topicData['focus_keyword'],
+                $topicData['geo_target'] ?? 'Bogor',
+                (string) ($metaData['ai_summary'] ?? '')
+            );
+            $metaData['cluster_pillar_id'] = $this->intentStrategist->findClusterPillarId($topicData['category']);
+            $metaData['cta_service_slug'] = $croResult['cta_service_slug'];
+            $metaData['cta_whatsapp_text'] = $croResult['cta_whatsapp_text'];
 
             // 4. Featured Image Fotografi Profesional dari Judul + Quick Summary + Isi Artikel + Logo Resmi NGP
             $currentStage = 'featured_image_generation';
@@ -86,8 +110,23 @@ class NgpAgentManager
                 $slugTemp,
                 $topicData,
                 $contentHtml,
-                (string) ($metaData['ai_summary'] ?? '')
+                (string) ($metaData['ai_tldr_summary'] ?: ($metaData['ai_summary'] ?? ''))
             );
+
+            // 4b. Modul C — JSON-LD Valid (Article + FAQPage + LocalBusiness PT. Nazwa Graha Pratama Ciawi Bogor)
+            $metaData['schema_json_ld'] = $this->geoSchemaGenerator->buildArticleSchemaJsonLd([
+                'title' => $topicData['title'],
+                'slug' => $slugTemp,
+                'category' => $topicData['category'],
+                'focus_keyword' => $metaData['focus_keyword'] ?? $topicData['focus_keyword'],
+                'meta_description' => $metaData['meta_description'] ?? '',
+                'excerpt' => $metaData['excerpt'] ?? '',
+                'ai_tldr_summary' => $metaData['ai_tldr_summary'],
+                'image' => $imageData['path'] ?? null,
+            ], $metaData['faqs'] ?? []);
+
+            // 4c. Modul D — Skor E-E-A-T Internal
+            $metaData['eeat_score'] = $this->guardrailService->calculateEeatScore($metaData);
 
             // 5. Internal Quality Control Engine (QC 1 - QC 10)
             $currentStage = 'quality_control';

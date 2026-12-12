@@ -72,4 +72,11 @@ return [
         'dpi' => 300,
         'save_path' => 'public/assets/images/articles',
     ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | IndexNow Multi-Search Engine Ping (Bing, Copilot, Yandex, AI Crawlers)
+    |--------------------------------------------------------------------------
+    */
+    'indexnow_key' => env('INDEXNOW_KEY', ''),
 ];

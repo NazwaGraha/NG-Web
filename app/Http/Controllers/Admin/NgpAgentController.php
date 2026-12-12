@@ -4,20 +4,32 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Article;
+use App\Models\NgpAgentKeywordOpportunity;
 use App\Models\NgpAgentLog;
+use App\Models\SiteSetting;
 use App\Services\NgpAgent\CompanyKnowledgeBase;
+use App\Services\NgpAgent\CroWhatsappInjectorService;
+use App\Services\NgpAgent\EeatAntiSpamGuardrailService;
+use App\Services\NgpAgent\IntentKeywordStrategistService;
 use App\Services\NgpAgent\NgpAgentConfig;
 use App\Services\NgpAgent\NgpAgentManager;
+use App\Services\NgpAgent\SearchEngineIndexingService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Str;
 
 class NgpAgentController extends Controller
 {
-    public function index(NgpAgentConfig $agentConfig, CompanyKnowledgeBase $knowledgeBase)
-    {
+    public function index(
+        NgpAgentConfig $agentConfig,
+        CompanyKnowledgeBase $knowledgeBase,
+        EeatAntiSpamGuardrailService $guardrailService,
+        CroWhatsappInjectorService $croInjector,
+        SearchEngineIndexingService $indexingService
+    ) {
         $config = $agentConfig->all();
         $kb = $knowledgeBase->load();
 
@@ -37,7 +49,26 @@ class NgpAgentController extends Controller
             $lastRun = $logs->first();
         }
 
-        // Hitung jadwal harian berikutnya sesuai timezone Asia/Jakarta
+        // Data Riset & Peluang Keyword (Modul A)
+        $keywordOpportunities = Schema::hasTable('ngp_agent_keyword_opportunities')
+            ? NgpAgentKeywordOpportunity::with('article')->orderByDesc('priority_score')->orderByDesc('id')->take(30)->get()
+            : collect();
+
+        // Data Antrean Review & Skor E-E-A-T (Modul D)
+        $pendingReviewArticles = Schema::hasTable('articles')
+            ? Article::where('is_published', false)->orderByDesc('id')->take(25)->get()
+            : collect();
+
+        // Status Kuota Mingguan Anti-Spam & IndexNow
+        $weeklyQuota = $guardrailService->getWeeklyQuotaStatus();
+        $guardrailSettings = [
+            'weekly_quota_limit' => $guardrailService->weeklyQuotaLimit(),
+            'conversion_whatsapp' => $croInjector->conversionWhatsappNumber(),
+            'indexnow_configured' => $indexingService->isConfigured(),
+            'indexnow_verify_url' => $indexingService->keyVerificationUrl(),
+            'llms_txt_url' => route('llms.txt'),
+        ];
+
         $tz = $config['timezone'] ?? 'Asia/Jakarta';
         $dailyTime = $config['daily_time'] ?? '06:00';
         $nowTz = Carbon::now($tz);
@@ -49,7 +80,7 @@ class NgpAgentController extends Controller
         $systemHealth = [
             'has_gemini_key' => $agentConfig->hasGeminiApiKey(),
             'logo_exists' => File::exists(public_path('assets/images/logo-nazwagraha.webp')),
-            'gd_available' => function_exists('imagecreatefromstring') && function_exists('imagewebp'),
+            'gd_available' => function_exists('imagecreatefromstring') && function_exists('imagejpeg'),
             'queue_connection' => config('queue.default', 'database'),
         ];
 
@@ -64,8 +95,79 @@ class NgpAgentController extends Controller
             'lastRun',
             'nextRun',
             'logs',
-            'systemHealth'
+            'systemHealth',
+            'keywordOpportunities',
+            'pendingReviewArticles',
+            'weeklyQuota',
+            'guardrailSettings'
         ));
+    }
+
+    public function generateKeywords(IntentKeywordStrategistService $intentStrategist)
+    {
+        $created = $intentStrategist->generateOpportunities(5);
+
+        return redirect()->route('admin.ngp_agent.index', ['tab' => 'keywords'])
+            ->with('success', $created->count().' peluang kata kunci lokal baru (Commercial & Transactional) berhasil dianalisis tanpa kanibalisasi.');
+    }
+
+    public function draftFromKeyword(NgpAgentKeywordOpportunity $opportunity, NgpAgentManager $agentManager)
+    {
+        $titleProposal = Str::title($opportunity->keyword).': Panduan Lengkap & Solusi Resmi '.$opportunity->target_location;
+        $result = $agentManager->produceArticle($titleProposal, 'draft', false, 'keyword_opportunity');
+
+        if ($result['success']) {
+            $opportunity->update([
+                'status' => 'drafted',
+                'article_id' => $result['article']->id,
+            ]);
+
+            return redirect()->route('admin.ngp_agent.index', ['tab' => 'review'])
+                ->with('success', 'Draf artikel berhasil dibuat dari keyword "'.$opportunity->keyword.'" dan masuk Antrean Review (pending_review).');
+        }
+
+        return redirect()->route('admin.ngp_agent.index', ['tab' => 'keywords'])
+            ->with('error', $result['message']);
+    }
+
+    public function approveAndPublish(
+        Article $article,
+        EeatAntiSpamGuardrailService $guardrailService,
+        SearchEngineIndexingService $indexingService
+    ) {
+        $quotaWeek = $guardrailService->currentQuotaWeek();
+
+        $article->update([
+            'is_published' => true,
+            'review_status' => 'published',
+            'published_at' => now(),
+            'published_quota_week' => $quotaWeek,
+        ]);
+
+        if (Schema::hasTable('ngp_agent_keyword_opportunities')) {
+            NgpAgentKeywordOpportunity::where('article_id', $article->id)
+                ->update(['status' => 'published']);
+        }
+
+        $ping = $indexingService->pingUrl(route('articles.show', $article->slug));
+        $pingNote = $ping['sent'] ? ' + IndexNow ping terkirim (HTTP '.$ping['status'].').' : ' ('.$ping['message'].')';
+
+        return redirect()->route('admin.ngp_agent.index', ['tab' => 'review'])
+            ->with('success', 'Artikel "'.$article->title.'" berhasil di-Approve & Publish'.$pingNote);
+    }
+
+    public function updateGuardrailConfig(Request $request)
+    {
+        $validated = $request->validate([
+            'weekly_quota_limit' => ['required', 'integer', 'min:1', 'max:14'],
+            'conversion_whatsapp' => ['required', 'string', 'max:25'],
+        ]);
+
+        SiteSetting::set('ngp_agent_weekly_quota_limit', (string) $validated['weekly_quota_limit'], 'ngp_agent');
+        SiteSetting::set('ngp_agent_conversion_whatsapp', preg_replace('/[^0-9]/', '', $validated['conversion_whatsapp']), 'ngp_agent');
+
+        return redirect()->route('admin.ngp_agent.index', ['tab' => 'guardrail'])
+            ->with('success', 'Pengaturan Anti-Spam Guardrail & WhatsApp Konversi berhasil diperbarui.');
     }
 
     public function updateConfig(Request $request, NgpAgentConfig $agentConfig)

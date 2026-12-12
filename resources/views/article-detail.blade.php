@@ -585,6 +585,14 @@
   </style>
 
   {{-- Structured Data (JSON-LD) --}}
+  @if(!empty($article->schema_json_ld))
+  <script type="application/ld+json">
+  {!! $article->schema_json_ld !!}
+  </script>
+  <script type="application/ld+json">
+  {!! json_encode($schemaBreadcrumb, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT) !!}
+  </script>
+  @else
   <script type="application/ld+json">
   {!! json_encode($schemaArticle, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT) !!}
   </script>
@@ -595,6 +603,7 @@
   <script type="application/ld+json">
   {!! json_encode($schemaFaq, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT) !!}
   </script>
+  @endif
   @endif
 
   {{-- Google Tag & GA4 Conversion Tracker --}}
@@ -706,7 +715,8 @@
           </div>
 
           {{-- AI Quick Summary & Key Takeaways (Optimasi Google AI Overviews & SearchGPT) --}}
-          @if(!empty($article->ai_summary))
+          @php $directAnswerText = $article->ai_tldr_summary ?: $article->ai_summary; @endphp
+          @if(!empty($directAnswerText))
           <div class="ai-overview-box" style="background:linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%); border:1px solid #cbd5e1; border-left:4px solid #10b981; border-radius:12px; padding:18px 20px; margin-bottom:26px; box-shadow:0 2px 10px rgba(0,0,0,0.02);">
             <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:10px;">
               <span style="display:inline-flex; align-items:center; gap:6px; font-size:12px; font-weight:800; color:#047857; text-transform:uppercase; letter-spacing:0.5px;">
@@ -716,7 +726,7 @@
               <span style="font-size:11px; color:#64748b; font-weight:600;">Ringkasan Inti Terverifikasi</span>
             </div>
             <p style="margin:0; font-size:14.5px; line-height:1.75; color:#1e293b; font-weight:500;">
-              {{ $article->ai_summary }}
+              {{ $directAnswerText }}
             </p>
           </div>
           @endif

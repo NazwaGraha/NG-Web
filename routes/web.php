@@ -13,6 +13,7 @@ use App\Http\Controllers\ArticleController;
 use App\Http\Controllers\ContactController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\InquiryController;
+use App\Http\Controllers\LlmsTxtController;
 use App\Http\Controllers\SitemapController;
 use Illuminate\Support\Facades\Route;
 
@@ -72,6 +73,17 @@ Route::get('/layanan/{slug?}', function (?string $slug = null) {
 })->where('slug', '.*');
 
 Route::get('/sitemap.xml', [SitemapController::class, 'index'])->name('sitemap');
+Route::get('/llms.txt', [LlmsTxtController::class, 'index'])->name('llms.txt');
+
+// Verifikasi kepemilikan IndexNow: /{INDEXNOW_KEY}.txt
+Route::get('/{indexnowKey}.txt', function (string $indexnowKey) {
+    $configured = trim((string) config('ngp_agent.indexnow_key', env('INDEXNOW_KEY', '')));
+    if ($configured === '' || ! hash_equals($configured, $indexnowKey)) {
+        abort(404);
+    }
+
+    return response($configured, 200, ['Content-Type' => 'text/plain; charset=utf-8']);
+})->where('indexnowKey', '[A-Za-z0-9\-_]{8,128}')->name('indexnow.verify');
 
 // Admin Authentication Routes
 Route::prefix('admin')->group(function () {
@@ -95,13 +107,17 @@ Route::prefix('admin')->middleware('auth')->name('admin.')->group(function () {
     Route::post('/articles/{article}/regenerate', [AdminArticleController::class, 'regenerateComponent'])->name('articles.regenerate');
     Route::resource('articles', AdminArticleController::class);
 
-    // NGP AI Agent Control Center (Dashboard, Config, Knowledge Base, Execution Logs)
+    // NGP AI Agent Control Center (Dashboard, Keywords, Review Queue/E-E-A-T, Guardrail/IndexNow, Config, KB, Logs)
     Route::get('/ngp-agent', [AdminNgpAgentController::class, 'index'])->name('ngp_agent.index');
     Route::post('/ngp-agent/config', [AdminNgpAgentController::class, 'updateConfig'])->name('ngp_agent.config.update');
     Route::post('/ngp-agent/knowledge-base', [AdminNgpAgentController::class, 'updateKnowledgeBase'])->name('ngp_agent.kb.update');
     Route::post('/ngp-agent/run', [AdminNgpAgentController::class, 'runNow'])->name('ngp_agent.run');
     Route::post('/ngp-agent/test-connection', [AdminNgpAgentController::class, 'testConnection'])->name('ngp_agent.test_connection');
     Route::post('/ngp-agent/logs/{log}/retry', [AdminNgpAgentController::class, 'retryLog'])->name('ngp_agent.logs.retry');
+    Route::post('/ngp-agent/keywords/generate', [AdminNgpAgentController::class, 'generateKeywords'])->name('ngp_agent.keywords.generate');
+    Route::post('/ngp-agent/keywords/{opportunity}/draft', [AdminNgpAgentController::class, 'draftFromKeyword'])->name('ngp_agent.keywords.draft');
+    Route::post('/ngp-agent/articles/{article}/approve-publish', [AdminNgpAgentController::class, 'approveAndPublish'])->name('ngp_agent.articles.approve_publish');
+    Route::post('/ngp-agent/guardrail', [AdminNgpAgentController::class, 'updateGuardrailConfig'])->name('ngp_agent.guardrail.update');
 
     // Inquiries / Leads Management
     Route::get('/inquiries', [AdminInquiryController::class, 'index'])->name('inquiries.index');

@@ -5,7 +5,9 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Article;
 use App\Models\Category;
+use App\Services\NgpAgent\EeatAntiSpamGuardrailService;
 use App\Services\NgpAgent\NgpAgentManager;
+use App\Services\NgpAgent\SearchEngineIndexingService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -323,7 +325,17 @@ class ArticleController extends Controller
         }
         unset($validated['publish_type']);
 
+        $wasPublished = (bool) $article->is_published;
         $article->update($validated);
+
+        // Jika berubah dari Draft / pending_review menjadi Terbit (Live), catat kuota mingguan & ping IndexNow
+        if (! $wasPublished && $article->fresh()->isLive()) {
+            $article->update([
+                'review_status' => 'published',
+                'published_quota_week' => app(EeatAntiSpamGuardrailService::class)->currentQuotaWeek(),
+            ]);
+            app(SearchEngineIndexingService::class)->pingUrl(route('articles.show', $article->slug));
+        }
 
         return redirect()->route('admin.articles.index')
             ->with('success', 'Artikel "'.$article->title.'" berhasil diperbarui.');
@@ -348,15 +360,23 @@ class ArticleController extends Controller
 
         if ($validated['action'] === 'publish') {
             $articles = Article::whereIn('id', $ids)->get();
+            $quotaWeek = app(EeatAntiSpamGuardrailService::class)->currentQuotaWeek();
+            $indexer = app(SearchEngineIndexingService::class);
             foreach ($articles as $article) {
+                $wasPublished = (bool) $article->is_published;
                 $article->is_published = true;
+                $article->review_status = 'published';
+                $article->published_quota_week = $quotaWeek;
                 if (! $article->published_at || $article->published_at->isFuture()) {
                     $article->published_at = now();
                 }
                 $article->save();
+                if (! $wasPublished) {
+                    $indexer->pingUrl(route('articles.show', $article->slug));
+                }
             }
 
-            return back()->with('success', $count.' artikel terpilih berhasil diubah menjadi TERBIT (Live).');
+            return back()->with('success', $count.' artikel terpilih berhasil diubah menjadi TERBIT (Live) & diping ke IndexNow.');
         }
 
         if ($validated['action'] === 'draft') {
