@@ -145,7 +145,17 @@ class ArticleController extends Controller
         if (! auth()->check()) {
             $articleQuery->published();
         }
-        $article = $articleQuery->firstOrFail();
+        $article = $articleQuery->first();
+
+        if (! $article) {
+            // Jika slug merupakan artikel Draft/Terjadwal yang memang ada di DB, tetap jaga privasi dengan 404
+            if (! auth()->check() && Article::where('slug', $slug)->exists()) {
+                abort(404);
+            }
+
+            // Jika URL memang tidak ada sama sekali (misal halaman lama / typo), redirect 301 ke halaman utama
+            return redirect()->route('home', [], 301);
+        }
 
         $settings = $this->getCommonSettings();
 

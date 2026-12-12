@@ -39,6 +39,38 @@ Route::get('/hubungi-kami', function () {
     return redirect()->route('contact.index', [], 301);
 });
 
+// Smart 301 Redirects untuk URL Website Lama (Mengatasi 404 di Google Search Console)
+Route::get('/bantuan', fn () => redirect()->route('contact.index', [], 301));
+Route::get('/tentang-kami', fn () => redirect()->route('home', [], 301));
+Route::get('/about', fn () => redirect()->route('home', [], 301));
+Route::get('/about-us', fn () => redirect()->route('home', [], 301));
+Route::get('/portofolio', fn () => redirect()->route('home', [], 301));
+Route::get('/portfolio', fn () => redirect()->route('home', [], 301));
+Route::get('/artikel', fn () => redirect()->route('articles.index', [], 301));
+Route::get('/artikel/{any}', fn () => redirect()->route('articles.index', [], 301))->where('any', '.*');
+Route::get('/blog', fn () => redirect()->route('articles.index', [], 301));
+Route::get('/blog/{any}', fn () => redirect()->route('articles.index', [], 301))->where('any', '.*');
+Route::get('/layanan/{slug?}', function (?string $slug = null) {
+    $lower = strtolower((string) $slug);
+    if (str_contains($lower, 'web')) {
+        return redirect()->route('services.website', [], 301);
+    }
+    if (str_contains($lower, 'seo') || str_contains($lower, 'geo') || str_contains($lower, 'digital')) {
+        return redirect()->route('services.seo', [], 301);
+    }
+    if (str_contains($lower, 'lan') || str_contains($lower, 'jaringan') || str_contains($lower, 'wifi') || str_contains($lower, 'server')) {
+        return redirect()->route('services.network', [], 301);
+    }
+    if (str_contains($lower, 'pengadaan') || str_contains($lower, 'hardware') || str_contains($lower, 'pc')) {
+        return redirect()->route('services.hardware', [], 301);
+    }
+    if (str_contains($lower, 'servis') || str_contains($lower, 'troubleshooting') || str_contains($lower, 'maintenance') || str_contains($lower, 'konsultan') || str_contains($lower, 'komputer')) {
+        return redirect()->route('services.maintenance', [], 301);
+    }
+
+    return redirect()->route('home', [], 301);
+})->where('slug', '.*');
+
 Route::get('/sitemap.xml', [SitemapController::class, 'index'])->name('sitemap');
 
 // Admin Authentication Routes
@@ -93,3 +125,17 @@ Route::prefix('admin')->middleware('auth')->name('admin.')->group(function () {
 // Root-Level Article Detail Route (e.g. /{slug})
 // Placed at the end so all fixed system & admin routes take precedence
 Route::get('/{slug}', [ArticleController::class, 'show'])->name('articles.show');
+
+// Global 404 Auto-Redirect ke Halaman Utama (301) untuk halaman HTML publik yang tidak ditemukan
+// (Mengecualikan /admin/*, /api/*, request JSON, dan file aset statis seperti .css/.js/.webp/.png)
+Route::fallback(function (\Illuminate\Http\Request $request) {
+    if (
+        $request->expectsJson()
+        || $request->is('admin', 'admin/*', 'api', 'api/*')
+        || preg_match('/\.(css|js|map|png|jpe?g|gif|webp|svg|ico|pdf|xml|txt|woff2?|ttf|eot|json)$/i', $request->path())
+    ) {
+        abort(404);
+    }
+
+    return redirect()->route('home', [], 301);
+});
