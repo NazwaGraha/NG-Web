@@ -17,10 +17,12 @@ class NgpAgentKeywordOpportunity extends Model
         'priority_score',
         'status',
         'article_id',
+        'wa_clicks_count',
     ];
 
     protected $casts = [
         'priority_score' => 'integer',
+        'wa_clicks_count' => 'integer',
     ];
 
     public function article(): BelongsTo

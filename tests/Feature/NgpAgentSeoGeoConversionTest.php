@@ -104,4 +104,87 @@ class NgpAgentSeoGeoConversionTest extends TestCase
         $this->actingAs($admin)->get(route('admin.ngp_agent.index', ['tab' => 'review']))->assertStatus(200);
         $this->actingAs($admin)->get(route('admin.ngp_agent.index', ['tab' => 'guardrail']))->assertStatus(200);
     }
+
+    public function test_v2_anti_stuffing_linter_faq_schema_4_items_smart_internal_links_and_wa_click_tracking(): void
+    {
+        Config::set('ngp_agent.gemini.api_key', '');
+        $admin = User::first() ?? User::factory()->create();
+
+        // Buat 1 artikel pilar published agar auto-internal linking punya target artikel pilar
+        Article::create([
+            'title' => 'Panduan Keamanan Website Bisnis di Bogor',
+            'slug' => 'panduan-keamanan-website-bisnis-di-bogor',
+            'category' => 'WEBSITE',
+            'excerpt' => 'Ringkasan panduan keamanan website bisnis.',
+            'content' => '<p>Konten artikel pilar keamanan website.</p>',
+            'focus_keyword' => 'keamanan website bisnis',
+            'image' => 'assets/images/logo-nazwagraha.webp',
+            'is_published' => true,
+            'published_at' => now()->subDay(),
+        ]);
+
+        // 1. Uji linter keyword stuffing langsung (> 6 kali harus warning = true)
+        $guardrail = app(EeatAntiSpamGuardrailService::class);
+        $stuffedHtml = str_repeat('<p>Gunakan jasa website bogor terpercaya untuk bisnis Anda.</p>', 7);
+        $lintStuffed = $guardrail->lintKeywordStuffing('Panduan Jasa Website Bogor', $stuffedHtml, 'jasa website bogor');
+        $this->assertGreaterThan(6, $lintStuffed['count']);
+        $this->assertTrue($lintStuffed['warning']);
+
+        // 2. Jalankan NGP Agent V2 dan verifikasi anti-stuffing, 4 FAQ Schema, dan 2-3 internal link
+        $this->artisan('ngp:run-agent', ['--mode' => 'draft'])->assertExitCode(0);
+        $article = Article::latest('id')->first();
+
+        $this->assertNotNull($article);
+        $this->assertFalse((bool) $article->keyword_stuffing_warning, 'Artikel V2 tidak boleh memicu peringatan keyword stuffing.');
+        $this->assertLessThanOrEqual(6, (int) $article->focus_keyword_count);
+
+        // Pastikan tidak ada boilerplate generik V1
+        $this->assertStringNotContainsString('Evaluasi 30-60-90 Hari', $article->content);
+
+        // Pastikan 2-3 internal link cerdas disisipkan
+        $internalLinkCount = substr_count($article->content, 'data-ngp-internal-link="1"');
+        $this->assertGreaterThanOrEqual(2, $internalLinkCount);
+        $this->assertLessThanOrEqual(3, $internalLinkCount);
+
+        // Pastikan FAQPage Schema mengekstrak tepat 4 pasang Q&A dari konten FAQ
+        $decoded = json_decode((string) $article->schema_json_ld, true);
+        $faqNode = collect($decoded['@graph'] ?? [])->firstWhere('@type', 'FAQPage');
+        $this->assertNotNull($faqNode);
+        $this->assertCount(4, $faqNode['mainEntity'] ?? []);
+
+        // 3. Publikasikan dan uji pelacakan klik WhatsApp (Order Attribution Tracking)
+        $article->update(['is_published' => true, 'published_at' => now()]);
+        $opp = NgpAgentKeywordOpportunity::create([
+            'keyword' => $article->focus_keyword ?: 'jasa website bogor',
+            'intent' => 'transactional',
+            'target_location' => 'Bogor & Sukabumi',
+            'priority_score' => 92,
+            'status' => 'published',
+            'article_id' => $article->id,
+        ]);
+
+        // Pastikan halaman publik artikel memuat JSON-LD dan script track-wa-click
+        $this->get(route('articles.show', $article->slug))
+            ->assertStatus(200)
+            ->assertSee('FAQPage')
+            ->assertSee('track-wa-click');
+
+        // Kirim 2 klik ke POST /api/articles/{article}/track-wa-click
+        $this->postJson(route('api.articles.track_wa_click', $article->id))
+            ->assertStatus(200)
+            ->assertJson(['ok' => true, 'wa_clicks_count' => 1]);
+
+        $this->postJson(route('api.articles.track_wa_click', $article->id))
+            ->assertStatus(200)
+            ->assertJson(['ok' => true, 'wa_clicks_count' => 2]);
+
+        $this->assertEquals(2, (int) $article->fresh()->wa_clicks_count);
+        $this->assertEquals(2, (int) $opp->fresh()->wa_clicks_count);
+
+        // Pastikan dashboard admin menampilkan kolom Klik WA & angka 2
+        $this->actingAs($admin)
+            ->get(route('admin.ngp_agent.index', ['tab' => 'dashboard']))
+            ->assertStatus(200)
+            ->assertSee('Klik WA');
+    }
 }

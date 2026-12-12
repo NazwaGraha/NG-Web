@@ -59,6 +59,18 @@ class NgpAgentController extends Controller
             ? Article::where('is_published', false)->orderByDesc('id')->take(25)->get()
             : collect();
 
+        // Daftar Artikel Terbit & Atribusi Klik WA (Order Tracking V2)
+        $publishedArticlesList = Schema::hasTable('articles')
+            ? Article::published()
+                ->when(Schema::hasColumn('articles', 'wa_clicks_count'), fn ($q) => $q->orderByDesc('wa_clicks_count'))
+                ->orderByDesc('published_at')
+                ->take(25)
+                ->get()
+            : collect();
+        $totalWaClicks = Schema::hasTable('articles') && Schema::hasColumn('articles', 'wa_clicks_count')
+            ? (int) Article::sum('wa_clicks_count')
+            : 0;
+
         // Status Kuota Mingguan Anti-Spam & IndexNow
         $weeklyQuota = $guardrailService->getWeeklyQuotaStatus();
         $guardrailSettings = [
@@ -98,6 +110,8 @@ class NgpAgentController extends Controller
             'systemHealth',
             'keywordOpportunities',
             'pendingReviewArticles',
+            'publishedArticlesList',
+            'totalWaClicks',
             'weeklyQuota',
             'guardrailSettings'
         ));
@@ -180,7 +194,7 @@ class NgpAgentController extends Controller
             'image_model' => ['required', 'string', 'max:50'],
             'daily_time' => ['required', 'regex:/^([01]\d|2[0-3]):[0-5]\d$/'],
             'timezone' => ['required', 'string', 'max:60'],
-            'min_words' => ['required', 'integer', 'min:2500', 'max:6000'],
+            'min_words' => ['required', 'integer', 'min:1000', 'max:6000'],
             'language' => ['required', 'string', 'max:10'],
             'writing_style' => ['nullable', 'string', 'max:255'],
             'target_regions' => ['nullable', 'string', 'max:1000'],

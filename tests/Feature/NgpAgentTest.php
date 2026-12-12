@@ -22,6 +22,13 @@ class NgpAgentTest extends TestCase
 {
     use RefreshDatabase;
 
+    protected function setUp(): void
+    {
+        parent::setUp();
+        // Pastikan suite pengujian berjalan deterministik tanpa panggilan HTTP eksternal ke Gemini API
+        Config::set('ngp_agent.gemini.api_key', '');
+    }
+
     /**
      * Test dry-run artisan command works and outputs >2500 words.
      */
@@ -54,9 +61,9 @@ class NgpAgentTest extends TestCase
         $this->assertNotEmpty($latestArticle->meta_title);
         $this->assertNotEmpty($latestArticle->meta_description);
 
-        // Pastikan jumlah kata minimal 2500 kata
+        // Pastikan jumlah kata memenuhi standar V2 (minimal 1100 kata)
         $wordCount = str_word_count(strip_tags($latestArticle->content));
-        $this->assertGreaterThanOrEqual(2500, $wordCount, "Jumlah kata artikel ({$wordCount}) harus minimal 2500 kata.");
+        $this->assertGreaterThanOrEqual(1100, $wordCount, "Jumlah kata artikel ({$wordCount}) harus minimal 1100 kata.");
     }
 
     /**
@@ -118,7 +125,7 @@ class NgpAgentTest extends TestCase
         $this->assertNotEmpty($article->external_link_recommendations);
         $this->assertNotEmpty($article->image_alt);
         $this->assertNotEmpty($article->image_title);
-        $this->assertGreaterThanOrEqual(2500, (int) $article->word_count);
+        $this->assertGreaterThanOrEqual(1100, (int) $article->word_count);
         $this->assertNotNull($article->seo_quality_score);
         $this->assertNotEmpty($article->geo_quality_assessment);
         $this->assertEquals('PASSED', $article->quality_status);
@@ -204,7 +211,7 @@ class NgpAgentTest extends TestCase
             'image_model' => 'flux',
             'daily_time' => '07:30',
             'timezone' => 'Asia/Jakarta',
-            'min_words' => 2600,
+            'min_words' => 1200,
             'language' => 'id',
             'writing_style' => 'Profesional & Solutif',
             'target_regions' => 'Bogor, Ciawi, Sentul',
@@ -215,7 +222,7 @@ class NgpAgentTest extends TestCase
         ])->assertRedirect();
 
         $this->assertEquals('07:30', app(NgpAgentConfig::class)->dailyTime());
-        $this->assertEquals(2600, app(NgpAgentConfig::class)->minWords());
+        $this->assertEquals(1200, app(NgpAgentConfig::class)->minWords());
 
         // Save Knowledge Base via backoffice
         $this->actingAs($admin)->post(route('admin.ngp_agent.kb.update'), [

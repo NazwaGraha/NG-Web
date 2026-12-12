@@ -83,15 +83,46 @@ class EeatAntiSpamGuardrailService
     }
 
     /**
+     * Post-Generation Anti-Stuffing Linter (V2):
+     * Menghitung jumlah kemunculan persis focus_keyword (case-insensitive) pada judul + isi artikel.
+     * Jika muncul > 6 kali, tandai keyword_stuffing_warning = true agar direvisi sebelum publikasi.
+     */
+    public function lintKeywordStuffing(string $title, string $contentHtml, string $focusKeyword): array
+    {
+        $kw = trim(preg_replace('/\s+/', ' ', strip_tags($focusKeyword)));
+        if ($kw === '') {
+            return [
+                'count' => 0,
+                'warning' => false,
+                'max_recommended' => 5,
+                'threshold' => 6,
+            ];
+        }
+
+        // Hapus blok CTA injeksi agar hitungan fokus pada teks editorial artikel + judul H1
+        $cleanHtml = preg_replace('/<div[^>]*data-ngp-cro-cta="[^"]*"[^>]*>.*?<\/div>/is', ' ', $contentHtml) ?? $contentHtml;
+        $plainText = trim(preg_replace('/\s+/', ' ', $title.' '.strip_tags($cleanHtml)));
+        $pattern = '/(?<!\p{L})'.preg_quote($kw, '/').'(?!\p{L})/iu';
+        $count = (int) preg_match_all($pattern, $plainText);
+
+        return [
+            'count' => $count,
+            'warning' => $count > 6,
+            'max_recommended' => 5,
+            'threshold' => 6,
+        ];
+    }
+
+    /**
      * Hitung Skor E-E-A-T internal (0-100) berdasarkan sinyal kualitas terverifikasi.
      */
     public function calculateEeatScore(array $data): int
     {
         $score = 0;
         $wordCount = (int) ($data['word_count'] ?? 0);
-        if ($wordCount >= 2500) {
+        if ($wordCount >= 1100) {
             $score += 25;
-        } elseif ($wordCount >= 1500) {
+        } elseif ($wordCount >= 800) {
             $score += 15;
         }
 
@@ -124,6 +155,11 @@ class EeatAntiSpamGuardrailService
         // Identitas bisnis & CTA WA konversi
         if (! empty($data['cta_whatsapp_text'])) {
             $score += 15;
+        }
+
+        // Penalti jika terdeteksi keyword stuffing (> 6 exact-match)
+        if (! empty($data['keyword_stuffing_warning'])) {
+            $score = max(0, $score - 10);
         }
 
         return min(100, $score);

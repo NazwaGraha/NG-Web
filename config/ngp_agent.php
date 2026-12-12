@@ -46,7 +46,8 @@ return [
     |--------------------------------------------------------------------------
     */
     'content' => [
-        'min_words' => env('NGP_AGENT_MIN_WORDS', 2500),
+        'min_words' => env('NGP_AGENT_MIN_WORDS', 1100),
+        'max_words' => env('NGP_AGENT_MAX_WORDS', 1400),
         'author_default' => 'Tim Ahli IT Nazwa Graha Pratama',
         'contact_phone' => '081298506111',
         'contact_wa_link' => 'https://wa.me/6281298506111',

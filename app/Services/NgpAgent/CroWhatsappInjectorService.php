@@ -2,8 +2,11 @@
 
 namespace App\Services\NgpAgent;
 
+use App\Models\Article;
+use App\Models\Service;
 use App\Models\SiteSetting;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Str;
 
 class CroWhatsappInjectorService
 {
@@ -94,5 +97,245 @@ HTML;
             'cta_service_slug' => $serviceSlug,
             'cta_whatsapp_text' => $prefilledText,
         ];
+    }
+
+    /**
+     * Auto-Internal Linking Cerdas (V2):
+     * Menyisipkan maksimal 2 hingga 3 internal link kontekstual di dalam paragraf <p>
+     * menuju URL halaman layanan utama (services) atau artikel pilar lain yang sudah berstatus published,
+     * tanpa merusak tag HTML atau membuat nested <a>.
+     */
+    public function injectSmartInternalLinks(
+        string $contentHtml,
+        string $category = '',
+        string $currentSlug = '',
+        int $maxLinks = 3
+    ): string {
+        if ($contentHtml === '' || str_contains($contentHtml, 'data-ngp-internal-link="1"')) {
+            return $contentHtml;
+        }
+
+        $maxLinks = max(2, min(3, $maxLinks));
+        $candidates = $this->buildInternalLinkCandidates($category, $currentSlug);
+        if (empty($candidates)) {
+            return $contentHtml;
+        }
+
+        $insertedCount = 0;
+        $usedUrls = [];
+
+        // Tahap 1: Ganti frasa kontekstual secara alami di dalam teks paragraf <p> (tanpa tag <a> & di luar CTA)
+        $updatedHtml = preg_replace_callback('/<p\b[^>]*>(.*?)<\/p>/is', function ($match) use (&$insertedCount, &$usedUrls, $candidates, $maxLinks) {
+            if ($insertedCount >= $maxLinks) {
+                return $match[0];
+            }
+
+            $fullTag = $match[0];
+            $inner = $match[1];
+
+            // Lewati paragraf yang sudah berisi link atau terlalu pendek
+            if (preg_match('/<a\b/i', $inner) || str_word_count(strip_tags($inner)) < 12) {
+                return $fullTag;
+            }
+
+            foreach ($candidates as $cand) {
+                if ($insertedCount >= $maxLinks) {
+                    break;
+                }
+                if (in_array($cand['url'], $usedUrls, true)) {
+                    continue;
+                }
+
+                foreach ($cand['anchors'] as $anchor) {
+                    $pattern = '/(?<![\p{L}\/>])('.preg_quote($anchor, '/').')(?![\p{L}<])/iu';
+                    // Split berdasarkan tag HTML agar tidak pernah menimpa atribut tag
+                    $parts = preg_split('/(<[^>]+>)/', $inner, -1, PREG_SPLIT_DELIM_CAPTURE);
+                    if (! is_array($parts)) {
+                        continue;
+                    }
+
+                    $replacedInThisP = false;
+                    foreach ($parts as $idx => $segment) {
+                        if ($idx % 2 === 1) {
+                            continue; // tag HTML, lewati
+                        }
+                        if (preg_match($pattern, $segment)) {
+                            $safeUrl = e($cand['url']);
+                            $safeTitle = e($cand['title']);
+                            $parts[$idx] = preg_replace(
+                                $pattern,
+                                '<a href="'.$safeUrl.'" title="'.$safeTitle.'" data-ngp-internal-link="1">$1</a>',
+                                $segment,
+                                1
+                            );
+                            $replacedInThisP = true;
+                            break;
+                        }
+                    }
+
+                    if ($replacedInThisP) {
+                        $inner = implode('', $parts);
+                        $usedUrls[] = $cand['url'];
+                        $insertedCount++;
+
+                        return preg_replace('/<p\b([^>]*)>.*<\/p>/is', '<p$1>'.$inner.'</p>', $fullTag, 1);
+                    }
+                }
+            }
+
+            return $fullTag;
+        }, $contentHtml) ?? $contentHtml;
+
+        // Tahap 2: Jika jumlah internal link yang tersisip masih < 2, sisipkan kalimat rekomendasi kontekstual
+        // pada paragraf isi yang aman agar tetap mencapai 2-3 internal link tanpa merusak HTML.
+        if ($insertedCount < 2) {
+            $remaining = array_values(array_filter(
+                $candidates,
+                fn ($c) => ! in_array($c['url'], $usedUrls, true)
+            ));
+
+            if (! empty($remaining)) {
+                $targetMore = min(2 - $insertedCount, count($remaining));
+                $linksToAppend = array_slice($remaining, 0, $targetMore);
+                $pIndex = 0;
+
+                $updatedHtml = preg_replace_callback('/<p\b[^>]*>(.*?)<\/p>/is', function ($match) use (&$pIndex, &$linksToAppend, &$insertedCount) {
+                    if (empty($linksToAppend)) {
+                        return $match[0];
+                    }
+
+                    $fullTag = $match[0];
+                    $inner = $match[1];
+
+                    if (preg_match('/<a\b/i', $inner) || str_word_count(strip_tags($inner)) < 18) {
+                        return $fullTag;
+                    }
+
+                    $pIndex++;
+                    if ($pIndex % 2 !== 0) {
+                        return $fullTag;
+                    }
+
+                    $cand = array_shift($linksToAppend);
+                    $safeUrl = e($cand['url']);
+                    $safeTitle = e($cand['title']);
+                    $safeLabel = e($cand['label']);
+
+                    $appended = rtrim($inner).' Pelajari rincian layanan terkait pada halaman <a href="'.$safeUrl.'" title="'.$safeTitle.'" data-ngp-internal-link="1">'.$safeLabel.'</a>.';
+                    $insertedCount++;
+
+                    return preg_replace('/<p\b([^>]*)>.*<\/p>/is', '<p$1>'.$appended.'</p>', $fullTag, 1);
+                }, $updatedHtml) ?? $updatedHtml;
+            }
+        }
+
+        return $updatedHtml;
+    }
+
+    /**
+     * Kumpulkan kandidat URL internal dari halaman layanan utama (services) & artikel pilar published.
+     */
+    protected function buildInternalLinkCandidates(string $category, string $currentSlug): array
+    {
+        $serviceMap = [
+            'WEBSITE' => [
+                'url' => url('/jasa-pembuatan-website-murah'),
+                'title' => 'Jasa Pembuatan Website Profesional PT. Nazwa Graha Pratama',
+                'label' => 'Jasa Pembuatan Website Murah & Profesional',
+                'anchors' => ['jasa pembuatan website', 'pembuatan website', 'website profesional', 'Laravel 13'],
+            ],
+            'SEO' => [
+                'url' => url('/jasa-seo-murah'),
+                'title' => 'Jasa SEO & GEO AI Search PT. Nazwa Graha Pratama',
+                'label' => 'Jasa SEO Murah & Optimasi GEO',
+                'anchors' => ['jasa SEO', 'optimasi SEO', 'Google Search Console', 'SEO lokal'],
+            ],
+            'NETWORKING' => [
+                'url' => url('/instalasi-jaringan-lan'),
+                'title' => 'Jasa Instalasi Jaringan LAN & Wi-Fi Kantor',
+                'label' => 'Instalasi Jaringan LAN & Wi-Fi Kantor',
+                'anchors' => ['instalasi jaringan LAN', 'jaringan LAN', 'kabel LAN', 'MikroTik'],
+            ],
+            'HARDWARE' => [
+                'url' => url('/pengadaan-komputer'),
+                'title' => 'Jasa Pengadaan Komputer & Perangkat IT Kantor',
+                'label' => 'Pengadaan Komputer & Perangkat IT',
+                'anchors' => ['pengadaan komputer', 'perangkat IT', 'komputer kantor', 'workstation'],
+            ],
+            'MAINTENANCE' => [
+                'url' => url('/konsultan-it-maintenance'),
+                'title' => 'Konsultan IT & Kontrak SLA Maintenance',
+                'label' => 'Konsultan IT & Kontrak SLA Maintenance',
+                'anchors' => ['kontrak SLA maintenance', 'maintenance IT', 'konsultan IT', 'SLA maintenance'],
+            ],
+        ];
+
+        $catUpper = strtoupper($category);
+        $ordered = [];
+
+        // Prioritaskan layanan sesuai kategori artikel
+        foreach ($serviceMap as $key => $item) {
+            if (str_contains($catUpper, $key)) {
+                $ordered[] = $item;
+            }
+        }
+
+        // Ambil layanan aktif tambahan dari tabel services jika tersedia
+        try {
+            if (Schema::hasTable('services')) {
+                $services = Service::where('is_active', true)->orderBy('sort_order')->take(4)->get();
+                foreach ($services as $svc) {
+                    if (! empty($svc->route_name) && \Illuminate\Support\Facades\Route::has($svc->route_name)) {
+                        $svcUrl = route($svc->route_name);
+                        if (! collect($ordered)->contains('url', $svcUrl)) {
+                            $ordered[] = [
+                                'url' => $svcUrl,
+                                'title' => $svc->title,
+                                'label' => $svc->title,
+                                'anchors' => [mb_strtolower($svc->title)],
+                            ];
+                        }
+                    }
+                }
+            }
+        } catch (\Throwable $e) {
+            // fallback ke serviceMap
+        }
+
+        // Tambahkan artikel pilar published lain yang relevan
+        try {
+            if (Schema::hasTable('articles')) {
+                $pillars = Article::where('is_published', true)
+                    ->when($currentSlug !== '', fn ($q) => $q->where('slug', '!=', $currentSlug))
+                    ->orderByDesc('published_at')
+                    ->take(4)
+                    ->get(['title', 'slug', 'focus_keyword']);
+
+                foreach ($pillars as $p) {
+                    $pUrl = url('/'.$p->slug);
+                    $anchors = array_values(array_filter([
+                        trim((string) $p->focus_keyword),
+                        Str::words($p->title, 4, ''),
+                    ]));
+                    $ordered[] = [
+                        'url' => $pUrl,
+                        'title' => $p->title,
+                        'label' => Str::limit($p->title, 58),
+                        'anchors' => $anchors,
+                    ];
+                }
+            }
+        } catch (\Throwable $e) {
+            // ignore
+        }
+
+        // Lengkapi dengan sisa layanan utama
+        foreach ($serviceMap as $item) {
+            if (! collect($ordered)->contains('url', $item['url'])) {
+                $ordered[] = $item;
+            }
+        }
+
+        return $ordered;
     }
 }

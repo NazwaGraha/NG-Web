@@ -189,6 +189,61 @@
       </div>
     </div>
   </div>
+
+  <!-- Performa Artikel Terbit & Atribusi Klik WA (Order Attribution Tracking V2) -->
+  <div class="panel panel-default" style="border-radius: 12px; margin-top: 10px;">
+    <div class="panel-heading" style="font-weight: 700; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+      <span><i class="fa fa-whatsapp fa-fw text-success"></i> Performa Artikel Terbit &amp; Atribusi Klik WA (Banjir Orderan)</span>
+      <span class="label label-success" style="font-size: 12px; padding: 5px 10px;">
+        Total Klik WA: {{ number_format($totalWaClicks ?? 0) }}
+      </span>
+    </div>
+    <div class="panel-body" style="padding: 0;">
+      <div class="table-responsive">
+        <table class="table table-striped table-hover" style="margin-bottom: 0; font-size: 13px;">
+          <thead>
+            <tr>
+              <th>Judul Artikel Terbit</th>
+              <th>Focus Keyword</th>
+              <th class="text-center">Skor E-E-A-T</th>
+              <th class="text-center">Klik WA</th>
+              <th class="text-right">Aksi</th>
+            </tr>
+          </thead>
+          <tbody>
+            @forelse($publishedArticlesList as $pub)
+              <tr>
+                <td>
+                  <a href="{{ route('articles.show', $pub->slug) }}" target="_blank"><strong>{{ Str::limit($pub->title, 70) }}</strong></a>
+                  <div class="small text-muted">{{ $pub->published_at ? $pub->published_at->format('d M Y') : '-' }} • {{ $pub->category }}</div>
+                </td>
+                <td>
+                  @if($pub->focus_keyword)
+                    <span class="label label-info">{{ $pub->focus_keyword }}</span>
+                  @else
+                    <span class="text-muted">-</span>
+                  @endif
+                </td>
+                <td class="text-center"><strong>{{ $pub->eeat_score ?? 0 }}</strong>/100</td>
+                <td class="text-center">
+                  <span class="label {{ ($pub->wa_clicks_count ?? 0) > 0 ? 'label-success' : 'label-default' }}" style="font-size: 12px;">
+                    <i class="fa fa-whatsapp"></i> {{ $pub->wa_clicks_count ?? 0 }}
+                  </span>
+                </td>
+                <td class="text-right">
+                  <a href="{{ route('admin.articles.edit', $pub->id) }}" class="btn btn-xs btn-default">Edit</a>
+                </td>
+              </tr>
+            @empty
+              <tr>
+                <td colspan="5" class="text-center text-muted" style="padding: 20px;">Belum ada artikel yang diterbitkan.</td>
+              </tr>
+            @endforelse
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
 @endif
 
 @if($activeTab === 'keywords')
@@ -212,6 +267,7 @@
               <th>Lokasi Target</th>
               <th>Catatan Celah Kompetitor</th>
               <th class="text-center">Prioritas</th>
+              <th class="text-center">Klik WA</th>
               <th class="text-center">Status</th>
               <th class="text-right">Aksi</th>
             </tr>
@@ -228,6 +284,11 @@
                 <td><i class="fa fa-map-marker text-danger"></i> {{ $opp->target_location }}</td>
                 <td style="max-width: 320px;"><small class="text-muted">{{ $opp->competitor_gap_note }}</small></td>
                 <td class="text-center"><strong>{{ $opp->priority_score }}</strong>/100</td>
+                <td class="text-center">
+                  <span class="label {{ ($opp->wa_clicks_count ?? 0) > 0 ? 'label-success' : 'label-default' }}">
+                    <i class="fa fa-whatsapp"></i> {{ $opp->wa_clicks_count ?? 0 }}
+                  </span>
+                </td>
                 <td class="text-center">
                   <span class="label {{ $opp->status === 'published' ? 'label-success' : ($opp->status === 'drafted' ? 'label-warning' : 'label-default') }}">
                     {{ strtoupper($opp->status) }}
@@ -250,7 +311,7 @@
               </tr>
             @empty
               <tr>
-                <td colspan="7" class="text-center text-muted" style="padding: 25px;">
+                <td colspan="8" class="text-center text-muted" style="padding: 25px;">
                   Belum ada peluang keyword. Klik <strong>Generate 5 Peluang Keyword Baru</strong> di pojok kanan atas.
                 </td>
               </tr>
@@ -294,7 +355,10 @@
                     <strong>AI TL;DR:</strong> {{ Str::limit($rev->ai_tldr_summary ?: ($rev->ai_summary ?: $rev->excerpt), 160) }}
                   </div>
                   @if($rev->focus_keyword)
-                    <span class="label label-info" style="font-size:10px; margin-top:4px; display:inline-block;">🎯 {{ $rev->focus_keyword }}</span>
+                    <span class="label label-info" style="font-size:10px; margin-top:4px; display:inline-block;">🎯 {{ $rev->focus_keyword }} ({{ $rev->focus_keyword_count ?? 0 }}x)</span>
+                  @endif
+                  @if($rev->keyword_stuffing_warning)
+                    <span class="label label-danger" style="font-size:10px; margin-top:4px; display:inline-block;"><i class="fa fa-warning"></i> Peringatan Keyword Stuffing (&gt;6x) — Revisi Dulu</span>
                   @endif
                 </td>
                 <td class="text-center" style="vertical-align:middle;">
@@ -494,7 +558,7 @@
           <div class="col-md-3">
             <div class="form-group">
               <label>Minimal Jumlah Kata</label>
-              <input type="number" name="min_words" class="form-control" min="2500" max="6000" value="{{ $config['min_words'] }}" required>
+              <input type="number" name="min_words" class="form-control" min="1000" max="6000" value="{{ $config['min_words'] }}" required>
             </div>
           </div>
           <div class="col-md-3">

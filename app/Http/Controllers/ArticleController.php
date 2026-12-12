@@ -3,7 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Models\Article;
+use App\Models\NgpAgentKeywordOpportunity;
 use App\Models\SiteSetting;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Schema;
 
@@ -273,5 +275,29 @@ class ArticleController extends Controller
             'schemaBreadcrumb',
             'schemaFaq'
         ));
+    }
+
+    /**
+     * Endpoint ringan pelacakan konversi klik WhatsApp per artikel (Order Attribution Tracking).
+     */
+    public function trackWaClick(Article $article): JsonResponse
+    {
+        if (Schema::hasColumn('articles', 'wa_clicks_count')) {
+            $article->increment('wa_clicks_count');
+        }
+
+        if (
+            Schema::hasTable('ngp_agent_keyword_opportunities')
+            && Schema::hasColumn('ngp_agent_keyword_opportunities', 'wa_clicks_count')
+        ) {
+            NgpAgentKeywordOpportunity::where('article_id', $article->id)
+                ->increment('wa_clicks_count');
+        }
+
+        return response()->json([
+            'ok' => true,
+            'article_id' => $article->id,
+            'wa_clicks_count' => (int) ($article->fresh()->wa_clicks_count ?? 0),
+        ]);
     }
 }

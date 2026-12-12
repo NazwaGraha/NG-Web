@@ -39,11 +39,72 @@ class GeoSchemaGeneratorService
     }
 
     /**
-     * Modul C (2): Hasilkan JSON-LD @graph valid berisi Article, FAQPage, dan LocalBusiness
-     * (PT. Nazwa Graha Pratama dengan koordinat presisi Ciawi, Bogor) untuk <head> halaman artikel.
+     * Ekstrak 4 pasang pertanyaan & jawaban dari bagian FAQ HTML artikel (<h3>...</h3><p>...</p>).
+     * Jika HTML belum memiliki 4 pasang lengkap, lengkapi secara otomatis dari $fallbackFaqs.
      */
-    public function buildArticleSchemaJsonLd(array $articleData, array $faqs = []): string
+    public function extractFaqsFromHtml(string $contentHtml, array $fallbackFaqs = [], int $limit = 4): array
     {
+        $extracted = [];
+
+        if ($contentHtml !== '') {
+            // Prioritaskan blok setelah heading FAQ / Pertanyaan
+            $faqChunk = $contentHtml;
+            if (preg_match('/<h2\b[^>]*>[^<]*(?:FAQ|Pertanyaan)[^<]*<\/h2>(.*)$/is', $contentHtml, $secMatch)) {
+                $faqChunk = $secMatch[1];
+                // Potong sebelum CTA akhir jika ada
+                $faqChunk = preg_replace('/<div[^>]*data-ngp-cro-cta="[^"]*"[^>]*>.*$/is', '', $faqChunk) ?? $faqChunk;
+            }
+
+            if (preg_match_all('/<h3\b[^>]*>(.*?)<\/h3>\s*<p\b[^>]*>(.*?)<\/p>/is', $faqChunk, $matches, PREG_SET_ORDER)) {
+                foreach ($matches as $m) {
+                    $q = trim(html_entity_decode(strip_tags($m[1]), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+                    $a = trim(html_entity_decode(strip_tags($m[2]), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+                    if ($q !== '' && $a !== '') {
+                        $extracted[] = [
+                            'question' => $q,
+                            'answer' => $a,
+                        ];
+                    }
+                    if (count($extracted) >= $limit) {
+                        break;
+                    }
+                }
+            }
+        }
+
+        // Lengkapi dari fallbackFaqs bila kurang dari $limit
+        if (count($extracted) < $limit) {
+            $existingQuestions = array_map(fn ($item) => mb_strtolower($item['question']), $extracted);
+            foreach ($fallbackFaqs as $fb) {
+                $q = trim(strip_tags((string) ($fb['question'] ?? '')));
+                $a = trim(strip_tags((string) ($fb['answer'] ?? '')));
+                if ($q === '' || $a === '') {
+                    continue;
+                }
+                if (in_array(mb_strtolower($q), $existingQuestions, true)) {
+                    continue;
+                }
+                $extracted[] = [
+                    'question' => $q,
+                    'answer' => $a,
+                ];
+                $existingQuestions[] = mb_strtolower($q);
+                if (count($extracted) >= $limit) {
+                    break;
+                }
+            }
+        }
+
+        return array_slice($extracted, 0, $limit);
+    }
+
+    /**
+     * Modul C (2): Hasilkan JSON-LD @graph valid berisi Article, FAQPage (4 Q&A), dan LocalBusiness
+     * (PT. Nazwa Graha Pratama dengan koordinat presisi Banjarwangi, Ciawi, Bogor) untuk <head> halaman artikel.
+     */
+    public function buildArticleSchemaJsonLd(array $articleData, array $faqs = [], string $contentHtml = ''): string
+    {
+        $resolvedFaqs = $this->extractFaqsFromHtml($contentHtml, $faqs, 4);
         $kb = $this->knowledgeBase->load();
         $slug = $articleData['slug'] ?? Str::slug($articleData['title'] ?? 'artikel');
         $articleUrl = url('/'.$slug);
@@ -89,7 +150,7 @@ class GeoSchemaGeneratorService
                 'address' => [
                     '@type' => 'PostalAddress',
                     'streetAddress' => $kb['address'],
-                    'addressLocality' => 'Ciawi, Bogor',
+                    'addressLocality' => 'Banjarwangi, Ciawi, Bogor',
                     'addressRegion' => 'Jawa Barat',
                     'postalCode' => '16720',
                     'addressCountry' => 'ID',
@@ -104,7 +165,7 @@ class GeoSchemaGeneratorService
         ];
 
         $faqEntities = [];
-        foreach ($faqs as $f) {
+        foreach ($resolvedFaqs as $f) {
             if (! empty($f['question']) && ! empty($f['answer'])) {
                 $faqEntities[] = [
                     '@type' => 'Question',

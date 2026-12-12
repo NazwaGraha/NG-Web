@@ -70,10 +70,19 @@ class NgpAgentManager
                 $agentLog->update(['topic' => Str::limit($topicData['title'], 250, '')]);
             }
 
-            // 2. Penulisan Artikel Mendalam >= 2.500 Kata Berbasis Knowledge Base & RAG Database
+            // 2. Penulisan Artikel V2 (Padat 1.100-1.400 Kata, Anti-Stuffing, Berbasis RAG Database)
             $currentStage = 'content_generation';
             $this->updateLogStage($agentLog, $currentStage);
             $contentHtml = $this->writer->writeArticle($topicData);
+
+            // 2a. Auto-Internal Linking Cerdas (2-3 internal link kontekstual ke layanan & artikel pilar)
+            $slugTemp = Str::slug($topicData['title']);
+            $contentHtml = $this->croInjector->injectSmartInternalLinks(
+                $contentHtml,
+                $topicData['category'],
+                $slugTemp,
+                3
+            );
 
             // 2b. Modul D — CRO WhatsApp Injector (sisipkan kotak CTA di tengah & akhir artikel)
             $croResult = $this->croInjector->injectIntoHtml(
@@ -89,7 +98,23 @@ class NgpAgentManager
             $this->updateLogStage($agentLog, $currentStage);
             $metaData = $this->seoAuditor->auditAndPackMetadata($topicData, $contentHtml);
 
-            // 3b. Modul C — Direct Answer TL;DR (45-60 kata) + Topic Cluster Pillar
+            // 3a. Ekstrak 4 pasang FAQ spesifik dari HTML konten artikel untuk FAQPage Schema & Accordion
+            $metaData['faqs'] = $this->geoSchemaGenerator->extractFaqsFromHtml(
+                $contentHtml,
+                $metaData['faqs'] ?? [],
+                4
+            );
+
+            // 3b. Post-Generation Anti-Stuffing Linter (hitung exact-match focus_keyword; warning jika > 6)
+            $stuffingLint = $this->guardrailService->lintKeywordStuffing(
+                $topicData['title'],
+                $contentHtml,
+                (string) ($metaData['focus_keyword'] ?? $topicData['focus_keyword'])
+            );
+            $metaData['focus_keyword_count'] = $stuffingLint['count'];
+            $metaData['keyword_stuffing_warning'] = $stuffingLint['warning'];
+
+            // 3c. Modul C — Direct Answer TL;DR (45-60 kata) + Topic Cluster Pillar
             $metaData['ai_tldr_summary'] = $this->geoSchemaGenerator->buildAiTldrSummary(
                 $topicData['title'],
                 $metaData['focus_keyword'] ?? $topicData['focus_keyword'],
@@ -103,7 +128,6 @@ class NgpAgentManager
             // 4. Featured Image Fotografi Profesional dari Judul + Quick Summary + Isi Artikel + Logo Resmi NGP
             $currentStage = 'featured_image_generation';
             $this->updateLogStage($agentLog, $currentStage);
-            $slugTemp = Str::slug($topicData['title']);
             $imageData = $this->artDirector->generateArticleImage(
                 $topicData['title'],
                 $topicData['category'],
@@ -113,7 +137,7 @@ class NgpAgentManager
                 (string) ($metaData['ai_tldr_summary'] ?: ($metaData['ai_summary'] ?? ''))
             );
 
-            // 4b. Modul C — JSON-LD Valid (Article + FAQPage + LocalBusiness PT. Nazwa Graha Pratama Ciawi Bogor)
+            // 4b. Modul C — JSON-LD Valid (Article + FAQPage 4 Q&A + LocalBusiness PT. Nazwa Graha Pratama Banjarwangi Ciawi Bogor)
             $metaData['schema_json_ld'] = $this->geoSchemaGenerator->buildArticleSchemaJsonLd([
                 'title' => $topicData['title'],
                 'slug' => $slugTemp,
@@ -123,7 +147,7 @@ class NgpAgentManager
                 'excerpt' => $metaData['excerpt'] ?? '',
                 'ai_tldr_summary' => $metaData['ai_tldr_summary'],
                 'image' => $imageData['path'] ?? null,
-            ], $metaData['faqs'] ?? []);
+            ], $metaData['faqs'] ?? [], $contentHtml);
 
             // 4c. Modul D — Skor E-E-A-T Internal
             $metaData['eeat_score'] = $this->guardrailService->calculateEeatScore($metaData);

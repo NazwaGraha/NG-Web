@@ -171,6 +171,10 @@ class QualityControlAuditor
         if (! $hasFocusInBody) {
             $issues[] = 'Focus keyword belum muncul di isi artikel';
         }
+        if (! empty($metaData['keyword_stuffing_warning'])) {
+            $kwCount = (int) ($metaData['focus_keyword_count'] ?? 0);
+            $issues[] = "Indikasi keyword stuffing ({$kwCount}x exact-match, batas aman <= 6x)";
+        }
 
         $passed = empty($issues);
 

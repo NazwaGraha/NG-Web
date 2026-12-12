@@ -32,6 +32,9 @@ class Article extends Model
         'cta_whatsapp_text',
         'published_quota_week',
         'review_status',
+        'wa_clicks_count',
+        'keyword_stuffing_warning',
+        'focus_keyword_count',
         'content',
         'faqs',
         'references',
@@ -66,6 +69,9 @@ class Article extends Model
         'seo_quality_score' => 'integer',
         'eeat_score' => 'integer',
         'cluster_pillar_id' => 'integer',
+        'wa_clicks_count' => 'integer',
+        'keyword_stuffing_warning' => 'boolean',
+        'focus_keyword_count' => 'integer',
     ];
 
     public function clusterPillar(): BelongsTo

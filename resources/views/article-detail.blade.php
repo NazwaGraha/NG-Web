@@ -584,24 +584,27 @@
     }
   </style>
 
-  {{-- Structured Data (JSON-LD) --}}
-  @if(!empty($article->schema_json_ld))
+  {{-- Structured Data (JSON-LD: Article + FAQPage + LocalBusiness) --}}
+  @php
+    $decodedSchemaGraph = !empty($article->schema_json_ld) ? json_decode($article->schema_json_ld, true) : null;
+  @endphp
+  @if(is_array($decodedSchemaGraph))
   <script type="application/ld+json">
-  {!! $article->schema_json_ld !!}
+  @json($decodedSchemaGraph, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT)
   </script>
   <script type="application/ld+json">
-  {!! json_encode($schemaBreadcrumb, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT) !!}
+  @json($schemaBreadcrumb, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT)
   </script>
   @else
   <script type="application/ld+json">
-  {!! json_encode($schemaArticle, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT) !!}
+  @json($schemaArticle, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT)
   </script>
   <script type="application/ld+json">
-  {!! json_encode($schemaBreadcrumb, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT) !!}
+  @json($schemaBreadcrumb, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT)
   </script>
   @if(!empty($schemaFaq))
   <script type="application/ld+json">
-  {!! json_encode($schemaFaq, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT) !!}
+  @json($schemaFaq, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT)
   </script>
   @endif
   @endif
@@ -1004,6 +1007,27 @@
       if (tocList.children.length > 0) {
         tocBox.style.display = 'block';
       }
+    })();
+
+    // Order Attribution Tracking: Non-blocking WhatsApp CTA Click Listener
+    (function bindWaClickAttribution() {
+      var endpoint = @json(route('api.articles.track_wa_click', $article->id));
+      document.addEventListener('click', function(e) {
+        var link = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+        if (!link) return;
+        var href = link.getAttribute('href') || '';
+        if (href.indexOf('wa.me') === -1 && href.indexOf('api.whatsapp.com') === -1) return;
+        // Abaikan tombol share artikel ke WhatsApp (hanya lacak CTA konsultasi/order)
+        if (link.classList.contains('btn-share-wa')) return;
+
+        try {
+          if (navigator.sendBeacon) {
+            navigator.sendBeacon(endpoint, new Blob(['{}'], { type: 'application/json' }));
+          } else if (window.fetch) {
+            fetch(endpoint, { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json' }, body: '{}' }).catch(function() {});
+          }
+        } catch (err) {}
+      }, { passive: true });
     })();
   </script>
 </body>
