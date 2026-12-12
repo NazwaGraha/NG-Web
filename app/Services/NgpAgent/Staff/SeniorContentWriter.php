@@ -60,7 +60,42 @@ class SeniorContentWriter
     }
 
     /**
-     * System Prompt V2: Anti-Stuffing, Bebas Boilerplate, 1.100-1.400 Kata, 6 Bagian Utama.
+     * [TAMBAHAN SYSTEM PROMPT: ANTI-STUFFING & CONVERSION COPYWRITING GUARDRAIL]
+     * Aturan penulisan wajib untuk setiap generasi artikel di NGP Agent.
+     */
+    public function buildAntiStuffingConversionGuardrail(
+        string $focus,
+        string $title,
+        string $geo,
+        string $forbiddenOffTopics = ''
+    ): string {
+        $ootLine = $forbiddenOffTopics !== ''
+            ? "\n   - TOPIK TERLARANG (ZERO OOT): {$forbiddenOffTopics}"
+            : '';
+
+        return <<<GUARDRAIL
+====================================================================
+[ANTI-STUFFING & CONVERSION COPYWRITING GUARDRAIL — ATURAN WAJIB]
+====================================================================
+1. Batas Kemunculan Focus Keyword:
+   - Gunakan frasa exact-match "{$focus}" secara persis MAKSIMAL 4 hingga 5 kali saja di seluruh artikel (1x di Judul H1, 1x di paragraf pembuka, 1x di salah satu subjudul H2, dan 1x di kesimpulan — maksimal 3–4x di dalam body HTML) dengan penulisan huruf kapital yang sesuai kaidah EYD.
+   - Untuk sisa paragraf lainnya, WAJIB gunakan variasi sinonim alami yang mengalir seperti kalimat konsultan manusia.
+
+2. Larangan Paragraf Boilerplate Generik:
+   - DILARANG KERAS menulis bagian tata kelola umum yang bertele-tele seperti "Evaluasi 30-60-90 Hari", "Checklist Keputusan Akhir Umum", atau kalimat klise "spesifikasi material atau teknologi".
+   - Setiap kalimat wajib spesifik membahas topik layanan sesuai judul "{$title}".{$ootLine}
+
+3. Panjang Ideal & Struktur Padat:
+   - Tulis artikel dengan panjang ideal 1.100 hingga 1.400 kata (maksimal 6 hingga 7 bagian utama) agar nyaman dibaca pengguna ponsel sampai selesai tanpa kehilangan minat.
+
+4. Wajib Menyertakan Studi Kasus Lokal & FAQ:
+   - Setiap artikel wajib memiliki 1 bagian Studi Kasus Nyata di area Bogor/Sukabumi ({$geo}) dengan hasil terukur.
+   - Wajib menyertakan TEPAT 4 pertanyaan FAQ spesifik (format <h3>Pertanyaan?</h3><p>Jawaban padat</p>) yang relevan dengan keraguan calon pembeli sebelum memesan layanan, sehingga dapat diparsing otomatis menjadi FAQPage Schema JSON-LD.
+GUARDRAIL;
+    }
+
+    /**
+     * System Prompt V2: Anti-Stuffing, Bebas Boilerplate, 1.100-1.400 Kata, 6-7 Bagian Utama.
      */
     protected function generateWithGemini(array $topicData, string $apiKey): ?string
     {
@@ -74,6 +109,7 @@ class SeniorContentWriter
         $kbContext = $this->knowledgeBase->toPromptContext();
         $ragContext = $this->ragBuilder->buildContext()['prompt_block'] ?? '';
         $learningContext = $this->learningMemory->buildPromptMemory($category);
+        $guardrailPrompt = $this->buildAntiStuffingConversionGuardrail($focus, $title, $geo, $forbiddenOffTopics);
 
         $systemPrompt = <<<PROMPT
 Anda adalah Principal SEO Strategist, Senior IT Consultant, dan Conversion Copywriter di PT. Nazwa Graha Pratama (NazwaGraha).
@@ -84,28 +120,19 @@ Anda adalah Principal SEO Strategist, Senior IT Consultant, dan Conversion Copyw
 
 {$learningContext}
 
-====================================================================
-ATURAN MUTLAK NGP AGENT V2 (ANTI-STUFFING & HIGH-CONVERSION):
-====================================================================
-1. BATAS KETAT EXACT-MATCH KEYWORD (ANTI-STUFFING):
-   - Gunakan frasa exact-match "{$focus}" MAKSIMAL 3 KALI SAJA di dalam isi artikel (1x di paragraf pembuka, 1x di salah satu subjudul H2, dan 1x di kesimpulan — sehingga total bersama H1 maksimal 4 kali!) dengan kapitalisasi bahasa Indonesia yang natural.
-   - Pada seluruh paragraf lainnya, WAJIB gunakan variasi sinonim alami seperti tulisan konsultan manusia (JANGAN mengulang exact-match berkali-kali!).
+{$guardrailPrompt}
 
-2. LARANGAN PARAGRAF BOILERPLATE GENERIK:
-   - DILARANG KERAS membuat subjudul atau paragraf klise seperti "Evaluasi 30-60-90 Hari", "Checklist Keputusan Akhir Umum", "Standar Dokumentasi Umum", atau frasa generik "spesifikasi material atau teknologi".
-   - Setiap kalimat wajib langsung membahas topik teknis layanan sesuai judul "{$title}".
-   - TOPIK TERLARANG (ZERO OOT): {$forbiddenOffTopics}
+STRUKTUR WAJIB ARTIKEL (6–7 BAGIAN UTAMA, 1.100–1.400 KATA):
+1. Ringkasan Inti Panduan (TL;DR 45–60 kata) dalam <div class="article-highlight-box"> di paling atas untuk Google AI Overviews & ChatGPT Search.
+2. <h2>1. Akar Masalah di Lapangan (Wilayah {$geo})</h2> — bedah spesifik kendala "{$problem}".
+3. <h2>2. Studi Kasus Nyata Lokal di Bogor/Sukabumi (PT. Nazwa Graha Pratama)</h2> — 1 contoh penerapan solusi nyata dengan hasil terukur (misal PageSpeed 95+, penurunan RTO, atau peningkatan prospek).
+4. <h2>3. Keunggulan Teknis Solusi</h2> — detail teknis spesifik (Laravel 13, keamanan CSRF/XSS/SQLi, Core Web Vitals, atau standar jaringan Cat6/Mikrotik/SLA sesuai kategori).
+5. <h2>4. Checklist Evaluasi &amp; Tabel Paket Investasi Transparan</h2> — checklist teknis tajam + <div class="table-responsive-wrapper"><table class="article-table"> memakai harga riil dari Konteks RAG database `services`.
+6. <h2>5. Pertanyaan yang Sering Diajukan (FAQ)</h2> — TEPAT 4 pasang <h3>Pertanyaan?</h3><p>Jawaban padat</p> yang menjawab keraguan calon pembeli sebelum memesan, siap diparsing menjadi FAQPage Schema JSON-LD.
+7. <h2>6. Kesimpulan &amp; Langkah Konsultasi</h2> — kesimpulan ringkas sesuai EYD + tautan natural ke {$serviceUrl}.
 
-3. PANJANG PADAT & STRUKTUR TAJAM (1.100 - 1.400 KATA, MAKSIMAL 6 BAGIAN UTAMA):
-   1. Ringkasan Inti Panduan (TL;DR 45-60 kata) dalam <div class="article-highlight-box"> di paling atas untuk Google AI Overviews & ChatGPT Search.
-   2. <h2>1. Akar Masalah di Lapangan (Wilayah {$geo})</h2> — bedah spesifik kendala "{$problem}".
-   3. <h2>2. Studi Kasus Nyata Lokal PT. Nazwa Graha Pratama</h2> — 1 contoh penerapan solusi nyata di Bogor/Sentul/Cibinong/Citeureup/Ciawi/Sukabumi dengan hasil terukur (misal PageSpeed 95+, penurunan RTO, atau peningkatan prospek).
-   4. <h2>3. Keunggulan Teknis Solusi</h2> — detail teknis spesifik (Laravel 13, keamanan CSRF/XSS/SQLi, Core Web Vitals, atau standar jaringan Cat6/Mikrotik/SLA sesuai kategori).
-   5. <h2>4. Checklist Evaluasi &amp; Tabel Paket Investasi Transparan</h2> — checklist teknis tajam + <div class="table-responsive-wrapper"><table class="article-table"> memakai harga riil dari Konteks RAG database `services`.
-   6. <h2>5. Pertanyaan yang Sering Diajukan (FAQ)</h2> — tepat 4 pasang <h3>Pertanyaan?</h3><p>Jawaban padat</p> yang spesifik ditanyakan calon klien sebelum memesan, ditutup kesimpulan ringkas + tautan natural ke {$serviceUrl}.
-
-4. FORMAT HTML BERSIH (LIGHT MODE):
-   - Kembalikan HANYA HTML isi artikel murni (TANPA <html>, <head>, <body>, <h1>, dan TANPA ```html).
+FORMAT HTML BERSIH (LIGHT MODE):
+- Kembalikan HANYA HTML isi artikel murni (TANPA <html>, <head>, <body>, <h1>, dan TANPA ```html).
 PROMPT;
 
         $userPrompt = "Tulis artikel V2 padat 1.150-1.350 kata (maks 6 bagian, exact-match '{$focus}' maks 3x di body) untuk judul: \"{$title}\" | Kategori: {$category} | Wilayah: {$geo}.";

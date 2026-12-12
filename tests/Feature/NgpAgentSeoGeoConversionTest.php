@@ -123,7 +123,15 @@ class NgpAgentSeoGeoConversionTest extends TestCase
             'published_at' => now()->subDay(),
         ]);
 
-        // 1. Uji linter keyword stuffing langsung (> 6 kali harus warning = true)
+        // 1. Uji System Prompt Guardrail Anti-Stuffing & Conversion Copywriting (4 poin wajib)
+        $writer = app(\App\Services\NgpAgent\Staff\SeniorContentWriter::class);
+        $guardrailPrompt = $writer->buildAntiStuffingConversionGuardrail('jasa website bogor', 'Jasa Website Bogor', 'Bogor & Sukabumi');
+        $this->assertStringContainsString('kaidah EYD', $guardrailPrompt);
+        $this->assertStringContainsString('Evaluasi 30-60-90 Hari', $guardrailPrompt);
+        $this->assertStringContainsString('1.100 hingga 1.400 kata', $guardrailPrompt);
+        $this->assertStringContainsString('FAQPage Schema JSON-LD', $guardrailPrompt);
+
+        // 1b. Uji linter keyword stuffing langsung (> 6 kali harus warning = true)
         $guardrail = app(EeatAntiSpamGuardrailService::class);
         $stuffedHtml = str_repeat('<p>Gunakan jasa website bogor terpercaya untuk bisnis Anda.</p>', 7);
         $lintStuffed = $guardrail->lintKeywordStuffing('Panduan Jasa Website Bogor', $stuffedHtml, 'jasa website bogor');
