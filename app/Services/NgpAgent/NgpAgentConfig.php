@@ -19,6 +19,10 @@ class NgpAgentConfig
             ? filter_var($db['ngp_agent_enabled'], FILTER_VALIDATE_BOOLEAN)
             : (bool) config('ngp_agent.enabled', true);
 
+        $rawMinWords = (int) ($db['ngp_agent_min_words'] ?? config('ngp_agent.content.min_words', 1100));
+        // Normalisasi otomatis nilai legacy V1 (>= 2000 kata) ke standar padat V2 (1.100-1.400 kata)
+        $normalizedMinWords = $rawMinWords >= 2000 ? 1100 : max(1000, $rawMinWords);
+
         return [
             'enabled' => $enabled,
             // Draft-Only Policy: dikunci keras sebagai 'draft'
@@ -29,7 +33,7 @@ class NgpAgentConfig
             'image_model' => $db['ngp_agent_image_model'] ?? 'gemini-3.1-flash-image',
             'daily_time' => $this->sanitizeTime($db['ngp_agent_daily_time'] ?? '06:00'),
             'timezone' => $db['ngp_agent_timezone'] ?? 'Asia/Jakarta',
-            'min_words' => max(1000, (int) ($db['ngp_agent_min_words'] ?? config('ngp_agent.content.min_words', 1100))),
+            'min_words' => $normalizedMinWords,
             'language' => $db['ngp_agent_language'] ?? 'id',
             'writing_style' => $db['ngp_agent_writing_style'] ?? 'Profesional, Edukatif, Bahasa Manusia Indonesia, Solutif & Transparan',
             'target_regions' => $this->parseCsv($db['ngp_agent_target_regions'] ?? 'Kabupaten Bogor, Kota Bogor, Ciawi, Sentul, Cibinong, Citeureup, Gunung Putri, Depok, Jabodetabek'),

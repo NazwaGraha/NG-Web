@@ -233,11 +233,11 @@ PROMPT;
         $pack = $this->getV2DomainPack($domainKey, $shortGeo, $company);
         $pricingRowsHtml = $this->buildRealDbPricingRows($domainKey, $shortGeo);
 
-        // Exact-match $focus digunakan TEPAT 3x di seluruh body (pembuka, H2 #3, kesimpulan) -> anti-stuffing!
+        // Exact-match $focus digunakan TEPAT 3x di seluruh body (pembuka, H2 #3, kesimpulan) -> total dgn H1 = 4x (anti-stuffing!)
         return <<<HTML
 <div class="article-highlight-box">
   <div class="article-highlight-title">Ringkasan Inti Panduan (TL;DR)</div>
-  <p><strong>{$title}</strong> disusun oleh {$company} untuk membantu pemilik bisnis di {$shortGeo} menyelesaikan kendala {$pack['synonym_short']} secara terukur. Panduan ini membahas akar masalah di lapangan, studi kasus nyata lokal, standar teknis terbaik, rincian paket investasi transparan dari layanan resmi kami, serta jawaban atas empat pertanyaan terpenting sebelum memesan.</p>
+  <p>Panduan praktis ini disusun oleh {$company} untuk membantu pemilik bisnis di {$shortGeo} menyelesaikan kendala {$pack['synonym_short']} secara terukur. Pembahasan mencakup akar masalah di lapangan, studi kasus nyata lokal, standar teknis terbaik, rincian paket investasi transparan dari layanan resmi kami, serta jawaban atas empat pertanyaan terpenting sebelum memesan.</p>
 </div>
 
 <p>Memilih layanan <strong>{$focus}</strong> yang benar-benar berdampak pada pertumbuhan usaha membutuhkan kejelasan teknis sejak hari pertama. Di kawasan <strong>{$geo}</strong>, banyak pelaku usaha UMKM maupun perusahaan berkembang telah mengalokasikan anggaran digital dan infrastruktur, tetapi hasil di lapangan sering belum sebanding karena pengerjaan dilakukan tanpa standar audit yang rapi. Melalui pembahasan ringkas namun mendalam ini, tim konsultan <strong>{$company}</strong> memaparkan langsung inti permasalahan, bukti penerapan lokal, dan acuan spesifikasi yang wajib Anda periksa sebelum bekerja sama dengan vendor mana pun.</p>

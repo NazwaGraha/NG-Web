@@ -664,19 +664,24 @@ class KeywordStrategist
     {
         $lower = strtolower(trim($categoryName));
 
-        if (Str::contains($lower, ['seo', 'digital', 'marketing', 'google', 'maps', 'geo', 'sosial'])) {
+        $hasWord = static fn (array $words): bool => (bool) preg_match(
+            '/\b(?:'.implode('|', array_map(static fn ($w) => preg_quote($w, '/'), $words)).')\b/iu',
+            $lower
+        );
+
+        if ($hasWord(['seo', 'digital', 'marketing', 'google', 'maps', 'geo', 'sosial', 'ranking', 'backlink'])) {
             return 'SEO & DIGITAL';
         }
-        if (Str::contains($lower, ['lan', 'jaringan', 'network', 'wifi', 'wi-fi', 'infrastruktur', 'kabel', 'mikrotik', 'rack', 'fiber'])) {
-            return 'INFRASTRUKTUR IT';
-        }
-        if (Str::contains($lower, ['hardware', 'komputer', 'pc', 'laptop', 'pengadaan', 'perangkat', 'nas'])) {
-            return 'HARDWARE PC';
-        }
-        if (Str::contains($lower, ['konsultan', 'maintenance', 'perawatan', 'service', 'servis', 'support', 'keamanan', 'cyber', 'backup'])) {
+        if ($hasWord(['memperbaiki', 'perbaikan', 'servis', 'service', 'troubleshooting', 'maintenance', 'perawatan', 'konsultan', 'support', 'keamanan', 'cyber', 'backup', 'ransomware', 'blank', 'blue screen', 'bsod', 'mati total'])) {
             return 'KONSULTAN IT';
         }
-        if (Str::contains($lower, ['web', 'website', 'laravel', 'aplikasi', 'toko online', 'company profile'])) {
+        if ($hasWord(['hardware', 'komputer', 'pc', 'laptop', 'pengadaan', 'perangkat', 'nas', 'intel', 'amd', 'ram', 'ssd', 'motherboard', 'workstation', 'printer', 'ups'])) {
+            return 'HARDWARE PC';
+        }
+        if ($hasWord(['lan', 'jaringan', 'network', 'wifi', 'wi-fi', 'infrastruktur', 'kabel', 'mikrotik', 'rack', 'fiber', 'router', 'switch', 'utp', 'cat6'])) {
+            return 'INFRASTRUKTUR IT';
+        }
+        if ($hasWord(['web', 'website', 'laravel', 'aplikasi', 'toko online', 'company profile', 'landing page', 'domain', 'hosting'])) {
             return 'WEBSITE';
         }
 
@@ -966,7 +971,7 @@ class KeywordStrategist
             ],
             'lsi_entities_seed' => $this->defaultLsiByCategory($category),
             'geo_target' => $geoTarget,
-            'field_problem_highlight' => 'Banyak pelaku usaha yang membutuhkan solusi '.$focusKeyword.' masih sering salah langkah karena kurangnya panduan teknis yang fokus dan transparan.',
+            'field_problem_highlight' => 'Banyak pengguna maupun tim operasional kantor masih sering salah langkah saat menangani kendala teknis ini karena kurangnya panduan diagnostik yang terstruktur dan transparan.',
             'visual_scene_hint' => null,
         ];
     }

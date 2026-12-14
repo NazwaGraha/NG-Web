@@ -194,5 +194,11 @@ class NgpAgentSeoGeoConversionTest extends TestCase
             ->get(route('admin.ngp_agent.index', ['tab' => 'dashboard']))
             ->assertStatus(200)
             ->assertSee('Klik WA');
+
+        // 4. Regresi klasifikasi topik kustom: "tips memperbaiki PC Intel Core I3 Blank" TIDAK boleh masuk INFRASTRUKTUR IT (karena substring "lan" di "blank")
+        $this->assertEquals(
+            'KONSULTAN IT',
+            \App\Services\NgpAgent\Staff\KeywordStrategist::resolveDomainKey('tips memperbaiki PC Intel Core I3 Blank')
+        );
     }
 }

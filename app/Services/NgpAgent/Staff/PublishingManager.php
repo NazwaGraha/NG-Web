@@ -3,6 +3,7 @@
 namespace App\Services\NgpAgent\Staff;
 
 use App\Models\Article;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 
 class PublishingManager
@@ -32,7 +33,7 @@ class PublishingManager
 
         $author = config('ngp_agent.content.author_default', 'Tim Ahli IT PT. Nazwa Graha Pratama');
 
-        return Article::create([
+        $payload = [
             'title' => $topicData['title'],
             'slug' => $slug,
             'meta_title' => $metaData['meta_title'],
@@ -50,8 +51,6 @@ class PublishingManager
             'ai_tldr_summary' => $metaData['ai_tldr_summary'] ?? $metaData['ai_summary'],
             'schema_json_ld' => $metaData['schema_json_ld'] ?? null,
             'eeat_score' => $metaData['eeat_score'] ?? 0,
-            'keyword_stuffing_warning' => (bool) ($metaData['keyword_stuffing_warning'] ?? false),
-            'focus_keyword_count' => (int) ($metaData['focus_keyword_count'] ?? 0),
             'cta_service_slug' => $metaData['cta_service_slug'] ?? ($topicData['service_slug'] ?? null),
             'cta_whatsapp_text' => $metaData['cta_whatsapp_text'] ?? null,
             'review_status' => 'pending_review',
@@ -73,6 +72,16 @@ class PublishingManager
             'generated_by_agent' => true,
             'published_at' => null,
             'is_published' => $isPublished,
-        ]);
+        ];
+
+        // Proteksi schema kolom V2 agar tidak gagal SQLSTATE 1054 bila migrasi belum dijalankan di server
+        if (Schema::hasColumn('articles', 'keyword_stuffing_warning')) {
+            $payload['keyword_stuffing_warning'] = (bool) ($metaData['keyword_stuffing_warning'] ?? false);
+        }
+        if (Schema::hasColumn('articles', 'focus_keyword_count')) {
+            $payload['focus_keyword_count'] = (int) ($metaData['focus_keyword_count'] ?? 0);
+        }
+
+        return Article::create($payload);
     }
 }
