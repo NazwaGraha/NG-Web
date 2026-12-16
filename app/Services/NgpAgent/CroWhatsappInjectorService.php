@@ -73,10 +73,10 @@ HTML;
 
         $endCta = <<<HTML
 
-<div class="article-highlight-box" data-ngp-cro-cta="end" style="border-left:5px solid #f47712; background:linear-gradient(135deg,#fff7ed 0%,#ffffff 100%);">
+<div class="article-highlight-box" data-ngp-cro-cta="end" style="border-left:5px solid #0070c8; background:linear-gradient(135deg,#eff6ff 0%,#ffffff 100%);">
   <div class="article-highlight-title">Siap Eksekusi Bersama Tim Ahli PT. Nazwa Graha Pratama?</div>
   <p>Dapatkan rekomendasi teknis, rincian penawaran resmi, dan jadwal konsultasi langsung bersama tim kami di Ciawi, Bogor.</p>
-  <p style="margin-bottom:0;"><a href="{$waUrl}" target="_blank" rel="noopener" style="display:inline-block; background:#f47712; color:#ffffff; text-decoration:none; padding:10px 18px; border-radius:8px; font-weight:700;">Konsultasi Gratis via WhatsApp &rarr;</a></p>
+  <p style="margin-bottom:0;"><a href="{$waUrl}" target="_blank" rel="noopener" style="display:inline-block; background:#0070c8; color:#ffffff; text-decoration:none; padding:10px 18px; border-radius:8px; font-weight:700;">Konsultasi Gratis via WhatsApp &rarr;</a></p>
 </div>
 HTML;
 

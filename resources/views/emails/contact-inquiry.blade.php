@@ -25,7 +25,7 @@
       background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
       padding: 28px 24px;
       text-align: center;
-      border-bottom: 3px solid #f47712;
+      border-bottom: 3px solid #0070c8;
     }
     .email-header h1 {
       color: #ffffff;
@@ -34,7 +34,7 @@
       font-weight: 800;
     }
     .email-header p {
-      color: #ff9a4b;
+      color: #38bdf8;
       font-size: 13px;
       margin: 0;
       font-weight: 600;
@@ -45,9 +45,9 @@
     }
     .badge {
       display: inline-block;
-      background: #fff4eb;
-      color: #df6508;
-      border: 1px solid #fed7aa;
+      background: #eff6ff;
+      color: #005299;
+      border: 1px solid #bae6fd;
       font-size: 12px;
       font-weight: 700;
       padding: 4px 10px;
@@ -76,7 +76,7 @@
     }
     .message-box {
       background: #f8fafc;
-      border-left: 4px solid #f47712;
+      border-left: 4px solid #0070c8;
       padding: 16px 18px;
       border-radius: 0 8px 8px 0;
       margin-bottom: 24px;
@@ -94,7 +94,7 @@
     }
     .action-btn {
       display: inline-block;
-      background: #f47712;
+      background: #0070c8;
       color: #ffffff !important;
       text-decoration: none;
       font-weight: 800;
@@ -102,7 +102,7 @@
       padding: 12px 24px;
       border-radius: 30px;
       margin-right: 10px;
-      box-shadow: 0 4px 12px rgba(244,119,18,0.25);
+      box-shadow: 0 4px 12px rgba(0,112,200,0.25);
     }
     .wa-btn {
       display: inline-block;
@@ -155,7 +155,7 @@
         <tr>
           <td class="label">Alamat Email</td>
           <td class="value">
-            <a href="mailto:{{ $data['email'] ?? '' }}" style="color:#f47712; text-decoration:none;">
+            <a href="mailto:{{ $data['email'] ?? '' }}" style="color:#0070c8; text-decoration:none;">
               {{ $data['email'] ?? '-' }}
             </a>
           </td>

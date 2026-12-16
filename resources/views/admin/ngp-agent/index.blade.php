@@ -68,7 +68,7 @@
       </div>
     </div>
     <div class="col-md-3 col-sm-6">
-      <div class="panel panel-default" style="border-radius: 10px; border-left: 4px solid #f47712;">
+      <div class="panel panel-default" style="border-radius: 10px; border-left: 4px solid #0070c8;">
         <div class="panel-body">
           <div class="text-muted small">ARTIKEL &amp; DRAFT</div>
           <h3 style="margin: 6px 0 4px; font-weight: 800; color: #0f172a;">

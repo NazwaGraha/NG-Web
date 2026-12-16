@@ -34,7 +34,7 @@
     }
     // Debug log for instant verification in browser console
     if (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') {
-      console.log('%c🎯 [NazwaGraha Tracker]', 'background: #f47712; color: #fff; padding: 2px 6px; border-radius: 4px; font-weight: bold;', name, params);
+      console.log('%c🎯 [NazwaGraha Tracker]', 'background: #0070c8; color: #fff; padding: 2px 6px; border-radius: 4px; font-weight: bold;', name, params);
     }
   }
 

@@ -7,7 +7,7 @@
   <meta name="format-detection" content="telephone=no">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="theme-color" content="#f47712">
+  <meta name="theme-color" content="#0070c8">
 
   {{-- SEO & Metadata Khusus Jasa SEO Murah --}}
   <title>{{ $settings['meta_title'] ?? 'Jasa SEO Murah Bergaransi Ranking 1 Google | NazwaGraha' }}</title>
@@ -38,7 +38,7 @@
   <meta name="twitter:image" content="{{ asset('assets/images/hero-technology.webp') }}">
 
   {{-- Favicon & Styles --}}
-  <link rel="icon" type="image/webp" href="{{ asset('assets/images/logo-nazwagraha.webp') }}">
+  <link rel="icon" type="image/webp" href="{{ asset('assets/images/favicon-nazwagraha.webp') }}">
   <link rel="stylesheet" href="{{ asset('assets/css/styles.css') }}">
 
   {{-- Structured Data (JSON-LD) Multi-Schema --}}
@@ -498,10 +498,10 @@
     {{-- Micro-CTA & Internal Linking Layanan Terkait --}}
     <section class="section" style="padding:28px 0;">
       <div class="container">
-        <div style="background:#f8fafc; border:1px solid #e2e8f0; border-left:4px solid #f47712; border-radius:14px; padding:20px 24px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:16px;">
+        <div style="background:#f8fafc; border:1px solid #e2e8f0; border-left:4px solid #0070c8; border-radius:14px; padding:20px 24px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:16px;">
           <div>
             <strong style="font-size:15px; color:#0f172a; display:block; margin-bottom:4px;">Ingin Audit SEO &amp; Peluang Kata Kunci Lokal Bogor Secara Gratis?</strong>
-            <span style="font-size:13.5px; color:#475569;">Optimalkan juga fondasi digital Anda bersama <a href="{{ route('services.website') }}" style="color:#f47712; font-weight:700;">Jasa Pembuatan Website Murah</a>, <a href="{{ route('services.network') }}" style="color:#f47712; font-weight:700;">Instalasi Jaringan LAN</a>, <a href="{{ route('services.hardware') }}" style="color:#f47712; font-weight:700;">Pengadaan Komputer Kantor</a>, dan <a href="{{ route('services.maintenance') }}" style="color:#f47712; font-weight:700;">Konsultan IT &amp; Maintenance</a>.</span>
+            <span style="font-size:13.5px; color:#475569;">Optimalkan juga fondasi digital Anda bersama <a href="{{ route('services.website') }}" style="color:#0070c8; font-weight:700;">Jasa Pembuatan Website Murah</a>, <a href="{{ route('services.network') }}" style="color:#0070c8; font-weight:700;">Instalasi Jaringan LAN</a>, <a href="{{ route('services.hardware') }}" style="color:#0070c8; font-weight:700;">Pengadaan Komputer Kantor</a>, dan <a href="{{ route('services.maintenance') }}" style="color:#0070c8; font-weight:700;">Konsultan IT &amp; Maintenance</a>.</span>
           </div>
           <a class="btn btn-primary" href="https://wa.me/62{{ ltrim($settings['whatsapp'] ?? '081298506111', '0') }}?text={{ rawurlencode('Halo NazwaGraha, saya ingin audit awal gratis & konsultasi paket Jasa SEO Murah.') }}" target="_blank" rel="noopener">
             <span class="wa-icon">◉</span> Chat WA 0812-9850-6111
@@ -620,7 +620,7 @@
     <div class="container footer-grid">
       <div class="footer-brand">
         <a href="{{ route('home') }}">
-          <img src="{{ asset('assets/images/logo-nazwagraha.webp') }}" alt="NazwaGraha" width="110" height="42" loading="lazy" decoding="async">
+          <img src="{{ asset('assets/images/logo-nazwagraha-white.webp') }}" alt="NazwaGraha" width="110" height="42" loading="lazy" decoding="async">
         </a>
         <p><strong>NazwaGraha</strong> — Jasa Pembuatan Website Murah & Konsultan IT Murah. Mendukung pertumbuhan digital dan kehandalan infrastruktur teknologi bisnis Anda di era modern.</p>
         <div class="footer-geo-box">

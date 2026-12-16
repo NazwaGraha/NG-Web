@@ -7,7 +7,7 @@
   <meta name="format-detection" content="telephone=no">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="theme-color" content="#f47712">
+  <meta name="theme-color" content="#0070c8">
 
   {{-- SEO & Metadata Dinamis Artikel --}}
   <title>{{ $settings['meta_title'] }}</title>
@@ -40,7 +40,7 @@
   <meta name="twitter:description" content="{{ $settings['meta_description'] }}">
   <meta name="twitter:image" content="{{ asset($article->image) }}">
 
-  <link rel="icon" type="image/webp" href="{{ asset('assets/images/logo-nazwagraha.webp') }}">
+  <link rel="icon" type="image/webp" href="{{ asset('assets/images/favicon-nazwagraha.webp') }}">
   <link rel="stylesheet" href="{{ asset('assets/css/styles.css') }}">
 
   <style>
@@ -51,7 +51,7 @@
       left: 0;
       height: 4px;
       width: 0%;
-      background: linear-gradient(90deg, #f47712, #ff9a4b);
+      background: linear-gradient(90deg, #0070c8, #38bdf8);
       z-index: 99999;
       transition: width 0.1s ease-out;
     }
@@ -262,11 +262,11 @@
     }
     .article-body-content blockquote {
       border-left: 4px solid var(--orange);
-      background: #fff7ed;
+      background: #eff6ff;
       padding: 16px 22px;
       margin: 26px 0;
       border-radius: 0 12px 12px 0;
-      color: #7c2d12;
+      color: #003870;
       font-style: italic;
       line-height: 1.7;
     }
@@ -331,14 +331,14 @@
       background: #f8fafc;
     }
     .article-table tr:hover td {
-      background: #fff7ed;
+      background: #eff6ff;
     }
 
     /* Highlight Card Callouts */
     .article-highlight-box {
-      background: linear-gradient(135deg, #fffaf5 0%, #fff 100%);
-      border: 1px solid #fed7aa;
-      border-left: 5px solid #f47712;
+      background: linear-gradient(135deg, #f0f9ff 0%, #fff 100%);
+      border: 1px solid #bae6fd;
+      border-left: 5px solid #0070c8;
       border-radius: 12px;
       padding: 18px 20px;
       margin: 26px 0;
@@ -346,7 +346,7 @@
     .article-highlight-title {
       font-size: 15px;
       font-weight: 800;
-      color: #9a3412;
+      color: #003870;
       margin: 0 0 8px;
       display: flex;
       align-items: center;
@@ -445,7 +445,7 @@
       display: flex;
       flex-direction: column;
       gap: 16px;
-      border: 1px solid rgba(244,119,18,0.4);
+      border: 1px solid rgba(0,112,200,0.4);
       box-shadow: 0 12px 35px rgba(15,23,42,0.18);
       position: relative;
       overflow: hidden;
@@ -457,7 +457,7 @@
       right: -30px;
       width: 140px;
       height: 140px;
-      background: radial-gradient(circle, rgba(244,119,18,0.22) 0%, transparent 70%);
+      background: radial-gradient(circle, rgba(0,112,200,0.22) 0%, transparent 70%);
       pointer-events: none;
     }
 
@@ -501,7 +501,7 @@
       transition: background 0.15s ease, color 0.15s ease;
     }
     .sidebar-services-list a:hover {
-      background: #fff7ed;
+      background: #eff6ff;
       color: var(--orange);
     }
     .sidebar-related-item {
@@ -762,7 +762,7 @@
           @if(!empty($article->faqs) && is_array($article->faqs) && count($article->faqs) > 0)
           <div class="article-faq-container" style="margin-top:40px; padding-top:28px; border-top:1.5px dashed #cbd5e1;">
             <div style="display:flex; align-items:center; gap:10px; margin-bottom:18px;">
-              <span style="display:grid; place-items:center; width:34px; height:34px; background:#fff2e8; color:var(--orange); border-radius:10px; font-weight:800; font-size:17px;">?</span>
+              <span style="display:grid; place-items:center; width:34px; height:34px; background:#eff6ff; color:var(--orange); border-radius:10px; font-weight:800; font-size:17px;">?</span>
               <h3 style="font-size:21px; font-weight:800; color:#0f172a; margin:0;">Pertanyaan Seputar Panduan Ini (FAQ)</h3>
             </div>
             <div class="article-faq-list" style="display:grid; gap:12px;">
@@ -805,7 +805,7 @@
           <div class="article-cta-box">
             <div style="display:flex; align-items:center; gap:10px;">
               <span style="font-size:24px;">💡</span>
-              <h3 style="color:#ff9a4b; font-size:19px; margin:0; line-height:1.3;">Konsultasi Kebutuhan IT & Website Bisnis Anda Sekarang!</h3>
+              <h3 style="color:#38bdf8; font-size:19px; margin:0; line-height:1.3;">Konsultasi Kebutuhan IT & Website Bisnis Anda Sekarang!</h3>
             </div>
             <p style="margin:0; font-size:14px; color:#cbd5e1; line-height:1.65;">
               Tim ahli <strong>NazwaGraha Ciawi Bogor</strong> siap membantu merancang solusi website profesional, optimasi SEO Google ranking 1, instalasi kabel LAN kantor, hingga pengadaan perangkat IT bergaransi resmi.
@@ -819,7 +819,7 @@
 
           {{-- Author Bio Card --}}
           <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:14px; padding:20px; display:flex; align-items:center; gap:16px; margin-top:35px;">
-            <div style="width:55px; height:55px; border-radius:50%; background:linear-gradient(135deg,#f47712,#ff9a4b); color:#fff; display:grid; place-items:center; font-weight:800; font-size:18px; flex-shrink:0;">
+            <div style="width:55px; height:55px; border-radius:50%; background:linear-gradient(135deg,#0070c8,#38bdf8); color:#fff; display:grid; place-items:center; font-weight:800; font-size:18px; flex-shrink:0;">
               NG
             </div>
             <div>
@@ -891,7 +891,7 @@
     <div class="container footer-grid">
       <div class="footer-brand">
         <a href="{{ route('home') }}">
-          <img src="{{ asset('assets/images/logo-nazwagraha.webp') }}" alt="NazwaGraha" width="110" height="42" loading="lazy" decoding="async">
+          <img src="{{ asset('assets/images/logo-nazwagraha-white.webp') }}" alt="NazwaGraha" width="110" height="42" loading="lazy" decoding="async">
         </a>
         <p><strong>NazwaGraha</strong> — Jasa Pembuatan Website Murah & Konsultan IT Murah. Mendukung pertumbuhan digital dan kehandalan infrastruktur teknologi bisnis Anda di era modern.</p>
         <div class="footer-geo-box">

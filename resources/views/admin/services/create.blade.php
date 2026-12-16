@@ -131,7 +131,7 @@
           <a href="{{ route('admin.services.index') }}" class="btn btn-default" style="margin-right: 8px; min-width: 120px;">
             Batal
           </a>
-          <button type="submit" class="btn btn-orange" style="min-width: 160px; box-shadow: 0 4px 12px rgba(244,119,18,0.25);">
+          <button type="submit" class="btn btn-orange" style="min-width: 160px; box-shadow: 0 4px 12px rgba(0,112,200,0.25);">
             <i class="fa fa-save fa-fw"></i> Simpan Layanan Baru
           </button>
         </div>

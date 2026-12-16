@@ -7,7 +7,7 @@
   <meta name="format-detection" content="telephone=no">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="theme-color" content="#f47712">
+  <meta name="theme-color" content="#0070c8">
 
   <title>Hubungi Kami - Jasa Website & Konsultan IT Murah Bogor | NazwaGraha</title>
   <meta name="description" content="Hubungi tim NazwaGraha untuk konsultasi gratis jasa pembuatan website murah, jasa SEO bergaransi, instalasi LAN, dan konsultan IT di Bogor & Ciawi. Respon cepat < 15 menit!">
@@ -36,7 +36,7 @@
   <meta name="twitter:description" content="Konsultasi gratis jasa website murah dan solusi IT handal di Bogor. Respon cepat & bergaransi.">
   <meta name="twitter:image" content="{{ asset('assets/images/hero-technology.webp') }}">
 
-  <link rel="icon" type="image/webp" href="{{ asset('assets/images/logo-nazwagraha.webp') }}">
+  <link rel="icon" type="image/webp" href="{{ asset('assets/images/favicon-nazwagraha.webp') }}">
   <link rel="stylesheet" href="{{ asset('assets/css/styles.css') }}">
 
   {{-- Google Analytics 4 & Google Tag Manager --}}
@@ -78,7 +78,7 @@
       letter-spacing: -1px;
     }
     .contact-hero h1 span {
-      color: #ff831e;
+      color: #10b8f8;
     }
     .contact-hero p {
       color: #d1d9e6;
@@ -147,7 +147,7 @@
     .contact-card:hover {
       transform: translateY(-3px);
       box-shadow: 0 12px 28px rgba(15, 23, 42, 0.08);
-      border-color: rgba(244, 119, 18, 0.35);
+      border-color: rgba(0, 112, 200, 0.35);
     }
     .contact-card-icon {
       width: 52px;
@@ -286,7 +286,7 @@
       outline: none;
       border-color: var(--orange);
       background: #ffffff;
-      box-shadow: 0 0 0 3px rgba(244, 119, 18, 0.15);
+      box-shadow: 0 0 0 3px rgba(0, 112, 200, 0.15);
     }
     textarea.form-control-custom {
       height: auto;
@@ -307,7 +307,7 @@
       align-items: center;
       justify-content: center;
       gap: 8px;
-      box-shadow: 0 8px 20px rgba(244, 119, 18, 0.25);
+      box-shadow: 0 8px 20px rgba(0, 112, 200, 0.25);
       transition: background 0.2s ease, transform 0.2s ease;
     }
     .form-submit-btn:hover {
@@ -718,7 +718,7 @@
     <div class="container footer-grid">
       <div class="footer-brand">
         <a href="{{ route('home') }}">
-          <img src="{{ asset('assets/images/logo-nazwagraha.webp') }}" alt="NazwaGraha" width="110" height="42" loading="lazy" decoding="async">
+          <img src="{{ asset('assets/images/logo-nazwagraha-white.webp') }}" alt="NazwaGraha" width="110" height="42" loading="lazy" decoding="async">
         </a>
         <p><strong>NazwaGraha</strong> — Jasa Pembuatan Website Murah &amp; Konsultan IT Murah. Mendukung pertumbuhan digital dan kehandalan infrastruktur teknologi bisnis Anda di era modern.</p>
         <div class="footer-geo-box">

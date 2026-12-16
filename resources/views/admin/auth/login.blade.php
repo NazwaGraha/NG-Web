@@ -16,7 +16,7 @@
   <!-- Custom Fonts -->
   <link href="{{ asset('admin-assets/css/font-awesome.min.css') }}" rel="stylesheet" type="text/css">
 
-  <link rel="icon" type="image/webp" href="{{ asset('assets/images/logo-nazwagraha.webp') }}">
+  <link rel="icon" type="image/webp" href="{{ asset('assets/images/favicon-nazwagraha.webp') }}">
 
   <style>
     body {
@@ -44,7 +44,7 @@
       color: #fff;
       text-align: center;
       padding: 28px 20px 22px;
-      border-bottom: 3px solid #f47712;
+      border-bottom: 3px solid #0070c8;
     }
     .login-panel .panel-title {
       font-size: 18px;
@@ -53,8 +53,8 @@
       margin-top: 10px;
     }
     .btn-login {
-      background-color: #f47712;
-      border-color: #f47712;
+      background-color: #0070c8;
+      border-color: #0070c8;
       color: #fff;
       font-weight: 800;
       font-size: 15px;
@@ -63,8 +63,8 @@
       transition: all 0.2s ease;
     }
     .btn-login:hover {
-      background-color: #df6508;
-      border-color: #df6508;
+      background-color: #005299;
+      border-color: #005299;
       color: #fff;
     }
     .security-badge {
@@ -84,7 +84,7 @@
 <div class="login-container">
   <div class="login-panel panel panel-default">
     <div class="panel-heading">
-      <img src="{{ asset('assets/images/logo-nazwagraha.webp') }}" alt="NazwaGraha" style="height: 38px; display: inline-block;">
+      <img src="{{ asset('assets/images/logo-nazwagraha-white.webp') }}" alt="NazwaGraha" style="height: 38px; display: inline-block;">
       <h3 class="panel-title">BACKOFFICE LOGIN</h3>
       <small style="color: #cbd5e1; font-size: 12px;">Sistem Administrasi Terproteksi</small>
     </div>

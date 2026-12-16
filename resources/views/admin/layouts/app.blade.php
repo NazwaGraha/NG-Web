@@ -18,13 +18,13 @@
   <!-- Custom Fonts -->
   <link href="{{ asset('admin-assets/css/font-awesome.min.css') }}" rel="stylesheet" type="text/css">
 
-  <link rel="icon" type="image/webp" href="{{ asset('assets/images/logo-nazwagraha.webp') }}">
+  <link rel="icon" type="image/webp" href="{{ asset('assets/images/favicon-nazwagraha.webp') }}">
 
   <style>
     :root {
       --admin-primary: #10151d;
-      --admin-orange: #f47712;
-      --admin-orange-hover: #df6508;
+      --admin-orange: #0070c8;
+      --admin-orange-hover: #005299;
     }
     .navbar-inverse {
       background-color: var(--admin-primary);
@@ -129,7 +129,7 @@
     .pagination > li > a:hover,
     .pagination > li > a:focus {
       color: var(--admin-orange);
-      background-color: #fff7ed;
+      background-color: #eff6ff;
       border-color: #fdba74;
       z-index: 2;
     }
@@ -144,7 +144,7 @@
       color: #ffffff !important;
       font-weight: 700;
       z-index: 3;
-      box-shadow: 0 2px 6px rgba(244, 119, 18, 0.35);
+      box-shadow: 0 2px 6px rgba(0, 112, 200, 0.35);
     }
     .pagination > .disabled > span,
     .pagination > .disabled > a,
@@ -167,7 +167,7 @@
   <nav class="navbar navbar-inverse navbar-fixed-top" role="navigation">
     <div class="navbar-header">
       <a class="navbar-brand" href="{{ route('admin.dashboard') }}">
-        <img src="{{ asset('assets/images/logo-nazwagraha.webp') }}" alt="NazwaGraha" style="height: 28px; display: inline-block;">
+        <img src="{{ asset('assets/images/logo-nazwagraha-white.webp') }}" alt="NazwaGraha" style="height: 28px; display: inline-block;">
         <span>BACKOFFICE</span>
       </a>
     </div>
@@ -244,7 +244,7 @@
               </li>
               <li>
                 <a href="{{ route('admin.ngp_agent.index') }}" class="{{ request()->routeIs('admin.ngp_agent.*') ? 'active' : '' }}">
-                  <i class="fa fa-magic fa-fw" style="color: #f47712;"></i> NGP AI Agent
+                  <i class="fa fa-magic fa-fw" style="color: #0070c8;"></i> NGP AI Agent
                 </a>
               </li>
             </ul>

@@ -84,7 +84,7 @@
         <a href="{{ url('/' . $currentPage->slug) }}" target="_blank" class="btn btn-default" style="border-radius: 8px; font-weight: 600;">
           <i class="fa fa-external-link fa-fw"></i> Lihat Halaman Publik ↗
         </a>
-        <button type="button" onclick="document.getElementById('servicePageForm').submit();" class="btn btn-orange" style="border-radius: 8px; font-weight: 800; box-shadow: 0 4px 14px rgba(244,119,18,0.25);">
+        <button type="button" onclick="document.getElementById('servicePageForm').submit();" class="btn btn-orange" style="border-radius: 8px; font-weight: 800; box-shadow: 0 4px 14px rgba(0,112,200,0.25);">
           <i class="fa fa-save fa-fw"></i> 💾 Simpan Semua Perubahan
         </button>
       </div>
@@ -359,7 +359,7 @@
   <!-- Bottom Submit Bar -->
   <div class="row" style="margin-bottom: 40px;">
     <div class="col-lg-12 text-right">
-      <button type="submit" class="btn btn-orange btn-lg" style="box-shadow: 0 4px 16px rgba(244,119,18,0.3); font-weight: 800; padding: 12px 36px; border-radius: 50px;">
+      <button type="submit" class="btn btn-orange btn-lg" style="box-shadow: 0 4px 16px rgba(0,112,200,0.3); font-weight: 800; padding: 12px 36px; border-radius: 50px;">
         <i class="fa fa-save fa-fw"></i> Simpan Seluruh Konten Halaman Ini
       </button>
     </div>

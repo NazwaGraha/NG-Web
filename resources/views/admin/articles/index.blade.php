@@ -220,7 +220,7 @@
       checkboxes.forEach(function (cb) {
         var row = cb.closest('tr');
         if (row) {
-          row.style.backgroundColor = cb.checked ? '#fff7ed' : '';
+          row.style.backgroundColor = cb.checked ? '#eff6ff' : '';
         }
       });
     }

@@ -11,7 +11,7 @@
     </p>
   </div>
   <div class="col-md-4 text-right">
-    <a href="{{ route('admin.portfolios.create') }}" class="btn btn-orange" style="box-shadow: 0 4px 12px rgba(244,119,18,0.25);">
+    <a href="{{ route('admin.portfolios.create') }}" class="btn btn-orange" style="box-shadow: 0 4px 12px rgba(0,112,200,0.25);">
       <i class="fa fa-plus-circle fa-fw"></i> + Tambah Portofolio Baru
     </a>
   </div>
@@ -173,7 +173,7 @@
             </td>
 
             <td style="vertical-align: middle;">
-              <span class="label" style="background: #fff7ed; color: #c2410c; border: 1px solid #fed7aa; padding: 4px 8px; font-size: 11px; font-weight: 700; border-radius: 4px; display: inline-block;">
+              <span class="label" style="background: #eff6ff; color: #c2410c; border: 1px solid #bae6fd; padding: 4px 8px; font-size: 11px; font-weight: 700; border-radius: 4px; display: inline-block;">
                 {{ $item->category }}
               </span>
             </td>
@@ -257,7 +257,7 @@
             <div style="height: 180px; overflow: hidden; position: relative; background: #f1f5f9;">
               <img src="{{ asset($preview->image) }}" alt="{{ $preview->title }}" style="width: 100%; height: 100%; object-fit: cover;">
               @if(!empty($preview->badge))
-                <span style="position: absolute; top: 12px; right: 12px; background: rgba(16, 24, 40, 0.85); color: #ff9a4b; font-size: 11px; font-weight: 800; padding: 3px 9px; border-radius: 20px;">
+                <span style="position: absolute; top: 12px; right: 12px; background: rgba(16, 24, 40, 0.85); color: #38bdf8; font-size: 11px; font-weight: 800; padding: 3px 9px; border-radius: 20px;">
                   {{ $preview->badge }}
                 </span>
               @endif

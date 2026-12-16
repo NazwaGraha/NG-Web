@@ -7,7 +7,7 @@
   <meta name="format-detection" content="telephone=no">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="theme-color" content="#f47712">
+  <meta name="theme-color" content="#0070c8">
 
   {{-- SEO & Metadata Khusus Jasa Pembuatan Website Murah --}}
   <title>{{ $settings['meta_title'] ?? 'Jasa Pembuatan Website Murah, Profesional & Bergaransi | NazwaGraha' }}</title>
@@ -38,7 +38,7 @@
   <meta name="twitter:image" content="{{ asset('assets/images/hero-technology.webp') }}">
 
   {{-- Favicon & Styles --}}
-  <link rel="icon" type="image/webp" href="{{ asset('assets/images/logo-nazwagraha.webp') }}">
+  <link rel="icon" type="image/webp" href="{{ asset('assets/images/favicon-nazwagraha.webp') }}">
   <link rel="stylesheet" href="{{ asset('assets/css/styles.css') }}">
 
   {{-- Structured Data (JSON-LD) Multi-Schema --}}
@@ -224,7 +224,7 @@
     {{-- Answer-First / Ringkasan Penawaran Jasa Pembuatan Website UMKM & Jabodetabek --}}
     <section class="section" style="padding:32px 0 8px;">
       <div class="container">
-        <div style="background:#f8fafc; border:1px solid #cbd5e1; border-left:5px solid #f47712; border-radius:14px; padding:22px 24px;">
+        <div style="background:#f8fafc; border:1px solid #cbd5e1; border-left:5px solid #0070c8; border-radius:14px; padding:22px 24px;">
           <span class="eyebrow" style="margin-bottom:8px; display:inline-block;">RINGKASAN PENAWARAN UMKM &amp; JABODETABEK</span>
           <h2 style="font-size:clamp(19px,3vw,24px); margin:0 0 10px; color:#0f172a;">Jasa Pembuatan Website UMKM Murah &amp; Terjangkau di Bogor serta Jabodetabek</h2>
           <p style="margin:0 0 14px; color:#334155; line-height:1.7;">
@@ -518,10 +518,10 @@
     {{-- Micro-CTA & Internal Linking Layanan Terkait --}}
     <section class="section" style="padding:28px 0;">
       <div class="container">
-        <div style="background:#f8fafc; border:1px solid #e2e8f0; border-left:4px solid #f47712; border-radius:14px; padding:20px 24px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:16px;">
+        <div style="background:#f8fafc; border:1px solid #e2e8f0; border-left:4px solid #0070c8; border-radius:14px; padding:20px 24px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:16px;">
           <div>
             <strong style="font-size:15px; color:#0f172a; display:block; margin-bottom:4px;">Butuh Rekomendasi Paket Website Terbaik untuk Usaha Anda di Bogor?</strong>
-            <span style="font-size:13.5px; color:#475569;">Lengkapi juga pertumbuhan bisnis Anda dengan <a href="{{ route('services.seo') }}" style="color:#f47712; font-weight:700;">Jasa SEO Murah &amp; GEO AI</a>, <a href="{{ route('services.network') }}" style="color:#f47712; font-weight:700;">Instalasi Jaringan LAN</a>, <a href="{{ route('services.hardware') }}" style="color:#f47712; font-weight:700;">Pengadaan Komputer Kantor</a>, dan <a href="{{ route('services.maintenance') }}" style="color:#f47712; font-weight:700;">Konsultan IT &amp; Maintenance SLA</a>.</span>
+            <span style="font-size:13.5px; color:#475569;">Lengkapi juga pertumbuhan bisnis Anda dengan <a href="{{ route('services.seo') }}" style="color:#0070c8; font-weight:700;">Jasa SEO Murah &amp; GEO AI</a>, <a href="{{ route('services.network') }}" style="color:#0070c8; font-weight:700;">Instalasi Jaringan LAN</a>, <a href="{{ route('services.hardware') }}" style="color:#0070c8; font-weight:700;">Pengadaan Komputer Kantor</a>, dan <a href="{{ route('services.maintenance') }}" style="color:#0070c8; font-weight:700;">Konsultan IT &amp; Maintenance SLA</a>.</span>
           </div>
           <a class="btn btn-primary" href="https://wa.me/62{{ ltrim($settings['whatsapp'] ?? '081298506111', '0') }}?text={{ rawurlencode('Halo NazwaGraha, saya ingin konsultasi & minta penawaran paket Jasa Pembuatan Website Murah.') }}" target="_blank" rel="noopener">
             <span class="wa-icon">◉</span> Chat WA 0812-9850-6111
@@ -640,7 +640,7 @@
     <div class="container footer-grid">
       <div class="footer-brand">
         <a href="{{ route('home') }}">
-          <img src="{{ asset('assets/images/logo-nazwagraha.webp') }}" alt="NazwaGraha" width="110" height="42" loading="lazy" decoding="async">
+          <img src="{{ asset('assets/images/logo-nazwagraha-white.webp') }}" alt="NazwaGraha" width="110" height="42" loading="lazy" decoding="async">
         </a>
         <p><strong>NazwaGraha</strong> — Jasa Pembuatan Website Murah & Konsultan IT Murah. Mendukung pertumbuhan digital dan kehandalan infrastruktur teknologi bisnis Anda di era modern.</p>
         <div class="footer-geo-box">

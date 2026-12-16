@@ -11,7 +11,7 @@
     </p>
   </div>
   <div class="col-md-4 text-right">
-    <a href="{{ route('admin.services.create') }}" class="btn btn-orange" style="box-shadow: 0 4px 12px rgba(244,119,18,0.25);">
+    <a href="{{ route('admin.services.create') }}" class="btn btn-orange" style="box-shadow: 0 4px 12px rgba(0,112,200,0.25);">
       <i class="fa fa-plus-circle fa-fw"></i> + Tambah Layanan Baru
     </a>
   </div>
@@ -113,7 +113,7 @@
             </td>
 
             <td style="text-align: center; vertical-align: middle;">
-              <div style="width: 44px; height: 44px; border-radius: 10px; background: #fff4eb; border: 1px solid #fed7aa; display: inline-flex; align-items: center; justify-content: center; color: var(--admin-orange);">
+              <div style="width: 44px; height: 44px; border-radius: 10px; background: #eff6ff; border: 1px solid #bae6fd; display: inline-flex; align-items: center; justify-content: center; color: var(--admin-orange);">
                 <div style="width: 24px; height: 24px;">
                   {!! $serv->icon_svg !!}
                 </div>

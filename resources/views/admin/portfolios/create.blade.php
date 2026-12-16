@@ -237,12 +237,12 @@
           <div style="background: #ffffff; border-radius: 16px; overflow: hidden; border: 1px solid #e2e8f0; box-shadow: 0 6px 20px rgba(0,0,0,0.06);">
             <div style="height: 180px; overflow: hidden; position: relative; background: #e2e8f0;">
               <img id="previewImg" src="{{ asset('assets/images/portfolio-1.webp') }}" alt="Preview" style="width: 100%; height: 100%; object-fit: cover;">
-              <span id="previewBadge" style="position: absolute; top: 12px; right: 12px; background: rgba(16, 24, 40, 0.85); color: #ff9a4b; font-size: 11px; font-weight: 800; padding: 3px 9px; border-radius: 20px; display: none;">
+              <span id="previewBadge" style="position: absolute; top: 12px; right: 12px; background: rgba(16, 24, 40, 0.85); color: #38bdf8; font-size: 11px; font-weight: 800; padding: 3px 9px; border-radius: 20px; display: none;">
                 Badge
               </span>
             </div>
             <div style="padding: 18px 20px;">
-              <span id="previewCategory" style="font-size: 10px; font-weight: 800; letter-spacing: 0.6px; color: #f47712; text-transform: uppercase; display: block; margin-bottom: 6px;">
+              <span id="previewCategory" style="font-size: 10px; font-weight: 800; letter-spacing: 0.6px; color: #0070c8; text-transform: uppercase; display: block; margin-bottom: 6px;">
                 WEBSITE COMPANY PROFILE KORPORAT
               </span>
               <h4 id="previewTitle" style="font-size: 16px; font-weight: 800; color: #0f172a; margin: 0 0 8px; line-height: 1.35;">
@@ -253,7 +253,7 @@
               </p>
               <div style="border-top: 1px solid #f1f5f9; padding-top: 12px; display: flex; align-items: center; justify-content: space-between; font-size: 11.5px;">
                 <span id="previewClient" style="color: #475569; font-weight: 600;">📍 Klien NazwaGraha</span>
-                <span style="color: #f47712; font-weight: 700;">Konsultasi Serupa →</span>
+                <span style="color: #0070c8; font-weight: 700;">Konsultasi Serupa →</span>
               </div>
             </div>
           </div>

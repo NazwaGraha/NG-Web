@@ -89,7 +89,7 @@
         </div>
       </div>
       <a href="{{ route('admin.services.index') }}">
-        <div class="panel-footer" style="background: #9a3412; color: #fed7aa;">
+        <div class="panel-footer" style="background: #003870; color: #bae6fd;">
           <span class="pull-left">Kelola Layanan</span>
           <span class="pull-right"><i class="fa fa-arrow-circle-right"></i></span>
           <div class="clearfix"></div>

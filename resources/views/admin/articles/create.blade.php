@@ -76,13 +76,13 @@
   }
   .note-popover .popover-content .btn.active,
   .note-popover .popover-content .btn:hover {
-    background-color: #f47712 !important;
+    background-color: #0070c8 !important;
     color: #ffffff !important;
-    border-color: #df6508 !important;
+    border-color: #005299 !important;
   }
   /* Active selected image visual cue */
   .note-editable img.summernote-active-img {
-    outline: 3px solid #f47712 !important;
+    outline: 3px solid #0070c8 !important;
     outline-offset: 2px !important;
   }
   /* Support center alignment inside centered paragraphs */
@@ -423,7 +423,7 @@
         quickCenterImg: function(context) {
           var ui = $.summernote.ui;
           return ui.button({
-            contents: '<i class="fa fa-picture-o" style="color:#f47712;"></i> <i class="fa fa-align-center" style="color:#f47712;"></i> <strong style="color:#f47712;">Gambar Tengah</strong>',
+            contents: '<i class="fa fa-picture-o" style="color:#0070c8;"></i> <i class="fa fa-align-center" style="color:#0070c8;"></i> <strong style="color:#0070c8;">Gambar Tengah</strong>',
             tooltip: 'Posisikan Gambar ke Posisi Tengah Halaman',
             click: function() {
               alignSelectedImage('center', context);
@@ -466,7 +466,7 @@
         imageAlignCenter: function(context) {
           var ui = $.summernote.ui;
           return ui.button({
-            contents: '<i class="fa fa-align-center fa-fw" style="color:#f47712; font-weight:bold;"></i> <strong>Rata Tengah</strong>',
+            contents: '<i class="fa fa-align-center fa-fw" style="color:#0070c8; font-weight:bold;"></i> <strong>Rata Tengah</strong>',
             tooltip: 'Posisikan Gambar Tepat di Tengah (Center Block)',
             click: function() {
               alignSelectedImage('center', context);

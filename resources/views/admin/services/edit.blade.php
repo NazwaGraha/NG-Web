@@ -132,7 +132,7 @@
           <div class="form-group">
             <label for="icon_svg" style="font-weight: 700; color: #1e293b;">Kode Ikon SVG</label>
             <div style="margin-bottom: 8px; display: flex; align-items: center; gap: 12px;">
-              <div style="width: 44px; height: 44px; border-radius: 10px; background: #fff4eb; border: 1px solid #fed7aa; display: flex; align-items: center; justify-content: center; color: var(--admin-orange);">
+              <div style="width: 44px; height: 44px; border-radius: 10px; background: #eff6ff; border: 1px solid #bae6fd; display: flex; align-items: center; justify-content: center; color: var(--admin-orange);">
                 <div style="width: 24px; height: 24px;">
                   {!! $service->icon_svg !!}
                 </div>
@@ -151,7 +151,7 @@
           <a href="{{ route('admin.services.index') }}" class="btn btn-default" style="margin-right: 8px; min-width: 120px;">
             Batal
           </a>
-          <button type="submit" class="btn btn-orange" style="min-width: 160px; box-shadow: 0 4px 12px rgba(244,119,18,0.25);">
+          <button type="submit" class="btn btn-orange" style="min-width: 160px; box-shadow: 0 4px 12px rgba(0,112,200,0.25);">
             <i class="fa fa-save fa-fw"></i> Simpan Perubahan
           </button>
         </div>

@@ -7,7 +7,7 @@
   <meta name="format-detection" content="telephone=no">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="theme-color" content="#f47712">
+  <meta name="theme-color" content="#0070c8">
 
   {{-- SEO & Metadata Utama --}}
   <title>{{ $settings['meta_title'] ?? 'Jasa Pembuatan Website Murah & Konsultan IT Murah Bogor | NazwaGraha' }}</title>
@@ -47,7 +47,7 @@
 
   {{-- Core Web Vitals Optimization (Preload LCP & Styles) --}}
   <link rel="preload" as="image" href="{{ asset('assets/images/hero-technology.webp') }}" fetchpriority="high">
-  <link rel="icon" type="image/webp" href="{{ asset('assets/images/logo-nazwagraha.webp') }}">
+  <link rel="icon" type="image/webp" href="{{ asset('assets/images/favicon-nazwagraha.webp') }}">
   <link rel="stylesheet" href="{{ asset('assets/css/styles.css') }}">
 
   {{-- Structured Data (JSON-LD) Multi-Schema for Google Rich Snippets --}}
@@ -619,7 +619,7 @@
     <div class="container footer-grid">
       <div class="footer-brand">
         <a href="#home">
-          <img src="{{ asset('assets/images/logo-nazwagraha.webp') }}" alt="NazwaGraha" width="110" height="42" loading="lazy" decoding="async">
+          <img src="{{ asset('assets/images/logo-nazwagraha-white.webp') }}" alt="NazwaGraha" width="110" height="42" loading="lazy" decoding="async">
         </a>
         <p><strong>NazwaGraha</strong> — Jasa Pembuatan Website Murah & Konsultan IT Murah. Mendukung pertumbuhan digital dan kehandalan infrastruktur teknologi bisnis Anda di era modern.</p>
         <div class="footer-geo-box">

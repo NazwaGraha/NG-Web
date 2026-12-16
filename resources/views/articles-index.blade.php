@@ -7,7 +7,7 @@
   <meta name="format-detection" content="telephone=no">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="theme-color" content="#f47712">
+  <meta name="theme-color" content="#0070c8">
 
   {{-- SEO & Metadata Dinamis Halaman News & Events --}}
   <title>{{ $settings['meta_title'] }}</title>
@@ -37,7 +37,7 @@
   <meta name="twitter:description" content="{{ $settings['meta_description'] }}">
   <meta name="twitter:image" content="{{ asset('assets/images/hero-technology.webp') }}">
 
-  <link rel="icon" type="image/webp" href="{{ asset('assets/images/logo-nazwagraha.webp') }}">
+  <link rel="icon" type="image/webp" href="{{ asset('assets/images/favicon-nazwagraha.webp') }}">
   <link rel="stylesheet" href="{{ asset('assets/css/styles.css') }}">
 
   {{-- Structured Data (JSON-LD) --}}
@@ -150,7 +150,7 @@
               $isActive = (empty($category) && $cat === 'Semua') || (strtolower($category) === strtolower($cat));
             @endphp
             <a href="{{ route('articles.index', array_merge(request()->except(['category', 'page']), ['category' => $cat === 'Semua' ? null : $cat])) }}"
-               style="display: inline-block; padding: 6px 14px; border-radius: 20px; font-size: 12px; font-weight: 700; text-decoration: none; transition: all 0.2s; {{ $isActive ? 'background: var(--orange); color: #fff; box-shadow: 0 4px 12px rgba(244,119,18,0.35);' : 'background: rgba(255,255,255,0.1); color: #e2e8f0; border: 1px solid rgba(255,255,255,0.2);' }}">
+               style="display: inline-block; padding: 6px 14px; border-radius: 20px; font-size: 12px; font-weight: 700; text-decoration: none; transition: all 0.2s; {{ $isActive ? 'background: var(--orange); color: #fff; box-shadow: 0 4px 12px rgba(0,112,200,0.35);' : 'background: rgba(255,255,255,0.1); color: #e2e8f0; border: 1px solid rgba(255,255,255,0.2);' }}">
               {{ $cat }}
             </a>
           @endforeach
@@ -238,7 +238,7 @@
               {{-- Pagination Elements --}}
               @foreach ($articles->getUrlRange(1, $articles->lastPage()) as $page => $url)
                 @if ($page == $articles->currentPage())
-                  <span style="width: 36px; height: 36px; border-radius: 50%; background: var(--orange); color: #fff; display: grid; place-items: center; font-weight: 800; font-size: 13px; box-shadow: 0 4px 10px rgba(244,119,18,0.3);">
+                  <span style="width: 36px; height: 36px; border-radius: 50%; background: var(--orange); color: #fff; display: grid; place-items: center; font-weight: 800; font-size: 13px; box-shadow: 0 4px 10px rgba(0,112,200,0.3);">
                     {{ $page }}
                   </span>
                 @else
@@ -268,7 +268,7 @@
     <section style="background: linear-gradient(135deg, #10151d 0%, #1e2c3f 100%); color: #fff; padding: 45px 0; border-top: 2px solid var(--orange);">
       <div class="container" style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 24px;">
         <div>
-          <span style="color: #ff9a4b; font-size: 12px; font-weight: 800; letter-spacing: 1px; display: block; margin-bottom: 6px;">KONSULTASI TEKNOLOGI GRATIS</span>
+          <span style="color: #38bdf8; font-size: 12px; font-weight: 800; letter-spacing: 1px; display: block; margin-bottom: 6px;">KONSULTASI TEKNOLOGI GRATIS</span>
           <h2 style="font-size: clamp(22px, 2.5vw, 30px); margin: 0 0 6px; font-weight: 800; color: #fff;">
             Punya Pertanyaan Seputar Kebutuhan IT & Website Anda?
           </h2>
@@ -290,7 +290,7 @@
     <div class="container footer-grid">
       <div class="footer-brand">
         <a href="{{ route('home') }}">
-          <img src="{{ asset('assets/images/logo-nazwagraha.webp') }}" alt="NazwaGraha" width="110" height="42" loading="lazy" decoding="async">
+          <img src="{{ asset('assets/images/logo-nazwagraha-white.webp') }}" alt="NazwaGraha" width="110" height="42" loading="lazy" decoding="async">
         </a>
         <p><strong>NazwaGraha</strong> — Jasa Pembuatan Website Murah & Konsultan IT Murah. Mendukung pertumbuhan digital dan kehandalan infrastruktur teknologi bisnis Anda di era modern.</p>
         <div class="footer-geo-box">
