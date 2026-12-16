@@ -20,7 +20,7 @@ class HomeController extends Controller
     {
         $settings = [
             'site_name' => 'NazwaGraha',
-            'tagline' => 'Jasa Pembuatan Website Murah & Konsultan IT Murah',
+            'tagline' => 'Your Trusted IT Partner for Business Growth',
             'phone' => '081298506111',
             'phone_display' => '0812 98 506 111',
             'whatsapp' => '081298506111',
@@ -35,9 +35,9 @@ class HomeController extends Controller
             'geo_longitude' => '106.8532',
             'geo_region' => 'ID-JB',
             'geo_placename' => 'Bogor, Jawa Barat',
-            'meta_title' => 'Jasa Pembuatan Website Murah & Profesional Bogor | NazwaGraha',
-            'meta_description' => 'Jasa pembuatan website murah & profesional di Bogor & Jabodetabek. Desain cepat, mobile-first, SEO friendly, gratis konsultasi & garansi resmi. Chat WA!',
-            'meta_keywords' => 'jasa pembuatan website murah, jasa pembuatan website murah bogor, jasa website umkm murah, bikin website company profile murah, konsultan it murah bogor, jasa seo murah, pasang jaringan lan, maintenance komputer kantor',
+            'meta_title' => 'Jasa Pembuatan Website Murah & Konsultan IT Murah | NazwaGraha',
+            'meta_description' => 'PT. Nazwa Graha Pratama: Your Trusted IT Partner. Jasa pembuatan website murah, aplikasi web, konsultan IT murah, jaringan LAN & maintenance Bogor. Chat WA!',
+            'meta_keywords' => 'jasa pembuatan website murah, konsultan it murah, jasa pembuatan aplikasi web, jasa website bogor, konsultan it bogor, instalasi jaringan lan, maintenance it kantor, pengadaan perangkat it',
             'canonical_url' => url('/'),
             'working_hours' => 'Senin - Sabtu: 08.00 - 21.00 WIB (Online Support 24 Jam via WhatsApp)',
             'ga_measurement_id' => env('GA_MEASUREMENT_ID', 'G-5GYSVPFZ48'),
@@ -233,49 +233,8 @@ class HomeController extends Controller
             $portfolios = collect();
         }
 
-        // Testimoni Klien Nyata NazwaGraha
-        $testimonials = collect([
-            (object) [
-                'name' => 'Hendra Wijaya, S.T.',
-                'role' => 'Direktur Operasional',
-                'company' => 'PT Samudera Logistik Prima',
-                'location' => 'Bogor',
-                'service' => 'Website Profil Bisnis & SEO',
-                'rating' => 5,
-                'avatar' => 'HW',
-                'quote' => 'Awalnya kami ragu karena harga di NazwaGraha sangat bersahabat dibanding agensi Jakarta. Namun hasilnya luar biasa mewah, loading di bawah 1 detik, dan sekarang profil logistik kami dipercaya banyak klien korporat. Sangat direkomendasikan!',
-            ],
-            (object) [
-                'name' => 'dr. Ratna Kartika',
-                'role' => 'Pengelola & Penanggung Jawab',
-                'company' => 'Klinik Pratama Sehat Medika',
-                'location' => 'Ciawi, Bogor',
-                'service' => 'Website Klinik & SEO Google Maps',
-                'rating' => 5,
-                'avatar' => 'RK',
-                'quote' => 'Alhamdulillah, setelah website klinik kami dibuat dan dioptimasi oleh NazwaGraha, pasien baru yang reservasi via WhatsApp naik drastis. Lokasi klinik kami juga langsung mendominasi pencarian Google Maps untuk area Ciawi dan sekitarnya.',
-            ],
-            (object) [
-                'name' => 'Budi Santoso',
-                'role' => 'Owner & Founder',
-                'company' => 'CV Anugerah Teknik Mandiri',
-                'location' => 'Depok & Bogor',
-                'service' => 'Website Katalog & Jasa SEO Ranking 1',
-                'rating' => 5,
-                'avatar' => 'BS',
-                'quote' => 'Website katalog mesin kami berhasil tembus halaman 1 Google dalam waktu 2 bulan. Telepon dan chat WhatsApp masuk dari calon pembeli berbagai kota, bahkan luar pulau. NazwaGraha benar-benar tahu cara kerja SEO komersial.',
-            ],
-            (object) [
-                'name' => 'Maya Anggraini, S.Kom.',
-                'role' => 'Head of GA & IT Procurement',
-                'company' => 'PT Berkah Pangan Nusantara',
-                'location' => 'Cibinong, Bogor',
-                'service' => 'Instalasi Jaringan LAN & Pengadaan PC',
-                'rating' => 5,
-                'avatar' => 'MA',
-                'quote' => 'Pengerjaan instalasi kabel LAN dan server rack di kantor kami sangat rapi dan berlabel jelas. Pengadaan 12 unit PC kantor juga tepat waktu dengan garansi resmi. Komunikasi teknisi NazwaGraha sangat profesional dan tanggap.',
-            ],
-        ]);
+        // Testimoni hanya ditampilkan jika bersumber dari data klien riil terverifikasi & berizin publikasi
+        $testimonials = collect();
 
         // 4. Load Articles (Always fetch the 3 latest published articles directly from MySQL database)
         $articles = collect();
@@ -307,35 +266,40 @@ class HomeController extends Controller
             $faqs = collect([
                 (object) [
                     'question' => 'Berapa biaya jasa pembuatan website murah di NazwaGraha?',
-                    'answer' => 'Biaya pembuatan website di NazwaGraha sangat terjangkau, mulai dari Rp 499.000 untuk landing page atau website profil bisnis sederhana. Kami juga menyediakan paket kustom sesuai fitur spesifik yang Anda butuhkan tanpa biaya tersembunyi.',
+                    'answer' => 'Biaya pembuatan website di PT. Nazwa Graha Pratama disusun transparan sesuai kebutuhan bisnis, mulai dari Rp 499.000 untuk landing page promo hingga paket company profile perusahaan dan website custom tanpa biaya tersembunyi.',
                 ],
                 (object) [
-                    'question' => 'Apakah website yang dibuat dijamin responsif dan cepat dibuka di smartphone?',
-                    'answer' => 'Ya, tentu saja! Seluruh website yang kami kembangkan mengusung pendekatan Mobile-First dan ditargetkan meraih skor performa 95+ di Google PageSpeed Insights, sehingga sangat cepat diakses dan nyaman dibuka dari smartphone, tablet, maupun desktop.',
+                    'question' => 'Apakah Nazwa Graha melayani pembuatan aplikasi web (Web Application)?',
+                    'answer' => 'Ya. Selain website company profile dan toko online, kami mengembangkan aplikasi web custom dan sistem informasi bisnis berbasis Laravel yang aman, terukur, dan disesuaikan dengan alur operasional perusahaan Anda.',
                 ],
                 (object) [
-                    'question' => 'Bagaimana layanan jasa SEO murah NazwaGraha membantu mencapai ranking 1 Google?',
-                    'answer' => 'Kami mengoptimalkan website Anda secara menyeluruh: mulai dari struktur kode semantik, kecepatan rendering, riset kata kunci dengan niat beli tinggi (seperti "Jasa pembuatan website murah" dan "Konsultan IT Murah"), optimasi GEO lokal Google Maps, hingga konten yang menjawab kebutuhan calon pelanggan Anda.',
+                    'question' => 'Apakah tersedia layanan Konsultan IT dan kontrak maintenance IT kantor?',
+                    'answer' => 'Tersedia. Kami menyediakan layanan konsultan IT murah dan kontrak maintenance IT (SLA) untuk perusahaan maupun UMKM—mencakup audit infrastruktur, perawatan komputer berkala, pengamanan backup data, serta dukungan teknis remote dan on-site.',
                 ],
                 (object) [
-                    'question' => 'Apakah melayani instalasi jaringan LAN, pengadaan komputer, dan maintenance IT di wilayah Bogor & Ciawi?',
-                    'answer' => 'Ya, kantor kami berlokasi di Banjarwangi, Ciawi, Bogor. Kami siap melayani kunjungan langsung (on-site) untuk wilayah Ciawi, Kota/Kabupaten Bogor, Jabodetabek, Sukabumi, dan sekitarnya, serta siap melayani pengadaan perangkat IT dan konsultasi online ke seluruh Indonesia.',
+                    'question' => 'Apakah melayani instalasi jaringan LAN, Wi-Fi kantor, dan pengadaan perangkat IT di Bogor & Jabodetabek?',
+                    'answer' => 'Ya. Kantor kami berlokasi di Banjarwangi, Ciawi, Bogor dan melayani kunjungan langsung (on-site) untuk instalasi jaringan LAN Cat6, konfigurasi MikroTik, penataan rack server, serta pengadaan komputer & perangkat IT bergaransi distributor resmi di Bogor, Ciawi, Jabodetabek, dan wilayah Indonesia lainnya.',
                 ],
                 (object) [
-                    'question' => 'Bagaimana cara memulai konsultasi dan memesan jasa di NazwaGraha?',
-                    'answer' => 'Sangat mudah! Anda cukup klik tombol WhatsApp (0812 98 506 111) atau mengisi formulir konsultasi cepat di website ini. Tim kami akan langsung merespons untuk mendiskusikan kebutuhan, memberikan rekomendasi solusi tepat, serta penawaran harga terbaik.',
+                    'question' => 'Bagaimana layanan SEO dan GEO NazwaGraha membantu visibilitas bisnis di Google?',
+                    'answer' => 'Kami menerapkan optimasi SEO On-Page, Technical SEO, Local SEO (Google Business Profile), dan struktur GEO yang mudah dipahami mesin pencari serta sistem AI menggunakan praktik White-Hat yang aman dan laporan transparan berbasis Google Search Console.',
+                ],
+                (object) [
+                    'question' => 'Bagaimana cara mendapatkan penawaran dan memulai konsultasi di NazwaGraha?',
+                    'answer' => 'Anda cukup menghubungi tim kami melalui WhatsApp resmi (0812 98 506 111) atau mengisi formulir konsultasi pada halaman ini. Kami akan mempelajari kebutuhan bisnis Anda terlebih dahulu sebelum menyusun rekomendasi solusi dan penawaran transparan.',
                 ],
             ]);
         }
 
-        // 6. Build Multi-Schema JSON-LD for Search Engines (Rich Snippets)
+        // 6. Build Multi-Schema JSON-LD for Search Engines (Rich Snippets — Valid & Clean)
         $schemaLocalBusiness = [
             '@context' => 'https://schema.org',
             '@type' => 'ProfessionalService',
             '@id' => url('/').'#localbusiness',
-            'name' => 'PT. Nazwa Graha Pratama - Jasa Pembuatan Website Murah & Konsultan IT Bogor',
-            'alternateName' => ['NazwaGraha', 'PT. Nazwa Graha Pratama', 'Nazwa Graha IT Solution'],
-            'description' => 'PT. Nazwa Graha Pratama (NazwaGraha) menyediakan jasa pembuatan website murah, cepat, dan SEO friendly untuk UMKM hingga perusahaan di Bogor, Jabodetabek, dan seluruh Indonesia, disertai layanan SEO, jaringan LAN, pengadaan komputer, dan maintenance IT bergaransi.',
+            'name' => 'PT. Nazwa Graha Pratama',
+            'alternateName' => ['NazwaGraha', 'PT. Nazwa Graha Pratama', 'Nazwa Graha'],
+            'slogan' => 'Your Trusted IT Partner for Business Growth',
+            'description' => 'PT. Nazwa Graha Pratama (NazwaGraha) adalah mitra teknologi bisnis (Your Trusted IT Partner for Business Growth) yang menyediakan jasa pembuatan website murah, pengembangan web application, konsultan IT murah, instalasi jaringan LAN, pengadaan perangkat IT, SEO/GEO, dan IT maintenance di Bogor, Ciawi, Jabodetabek, dan Indonesia.',
             'url' => url('/'),
             'logo' => asset('assets/images/logo-nazwagraha.webp'),
             'image' => asset('assets/images/hero-jasa-website-bogor.webp'),
@@ -367,13 +331,26 @@ class HomeController extends Controller
             'areaServed' => [
                 ['@type' => 'City', 'name' => 'Bogor'],
                 ['@type' => 'AdministrativeArea', 'name' => 'Ciawi'],
+                ['@type' => 'AdministrativeArea', 'name' => 'Cibinong'],
+                ['@type' => 'AdministrativeArea', 'name' => 'Sentul'],
+                ['@type' => 'AdministrativeArea', 'name' => 'Citeureup'],
+                ['@type' => 'AdministrativeArea', 'name' => 'Gunung Putri'],
                 ['@type' => 'AdministrativeArea', 'name' => 'Jabodetabek'],
                 ['@type' => 'AdministrativeArea', 'name' => 'Jawa Barat'],
                 ['@type' => 'Country', 'name' => 'Indonesia'],
             ],
+            'knowsAbout' => [
+                'Website Development',
+                'Web Application Development',
+                'IT Consulting',
+                'IT Infrastructure & Network Solutions',
+                'IT Hardware Procurement',
+                'IT Maintenance & Technical Support',
+                'SEO & GEO Optimization',
+            ],
             'hasOfferCatalog' => [
                 '@type' => 'OfferCatalog',
-                'name' => 'Layanan IT & Website Murah NazwaGraha',
+                'name' => 'Layanan IT & Solusi Digital PT. Nazwa Graha Pratama',
                 'itemListElement' => $services->map(function ($s) {
                     return [
                         '@type' => 'Offer',
@@ -385,29 +362,6 @@ class HomeController extends Controller
                     ];
                 })->toArray(),
             ],
-            'aggregateRating' => [
-                '@type' => 'AggregateRating',
-                'ratingValue' => '5.0',
-                'reviewCount' => '48',
-                'bestRating' => '5',
-                'worstRating' => '1',
-            ],
-            'review' => $testimonials->map(function ($t) {
-                return [
-                    '@type' => 'Review',
-                    'author' => [
-                        '@type' => 'Person',
-                        'name' => $t->name,
-                        'jobTitle' => $t->role.', '.$t->company,
-                    ],
-                    'reviewBody' => $t->quote,
-                    'reviewRating' => [
-                        '@type' => 'Rating',
-                        'ratingValue' => $t->rating,
-                        'bestRating' => '5',
-                    ],
-                ];
-            })->toArray(),
         ];
 
         $schemaFaq = [
@@ -445,7 +399,7 @@ class HomeController extends Controller
                 [
                     '@type' => 'ListItem',
                     'position' => 1,
-                    'name' => 'Beranda — Jasa Pembuatan Website Murah',
+                    'name' => 'Beranda',
                     'item' => url('/'),
                 ],
             ],

@@ -64,12 +64,12 @@ class LandingPageTest extends TestCase
         $response->assertSee('hasMap', false);
         $response->assertSee('maps.google.com', false);
 
-        // Social Proof, Realistic Portfolios & Reviews
-        $response->assertSee('PT Samudera Logistik Prima');
-        $response->assertSee('Klinik Pratama Sehat Medika');
-        $response->assertSee('Hendra Wijaya, S.T.');
-        $response->assertSee('dr. Ratna Kartika');
-        $response->assertSee('aggregateRating', false);
+        // Corporate Positioning & Valid Information Guardrail (No Fake Testimonials / Unverified AggregateRating)
+        $response->assertSee('Your Trusted IT Partner for Business Growth');
+        $response->assertSee('Web Application');
+        $response->assertDontSee('PT Samudera Logistik Prima');
+        $response->assertDontSee('Klinik Pratama Sehat Medika');
+        $response->assertDontSee('aggregateRating', false);
 
         // Google Analytics 4 & Google Tag Manager (GTM-MFR9ZXF)
         $response->assertSee('GTM-MFR9ZXF', false);

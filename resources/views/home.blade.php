@@ -52,16 +52,16 @@
 
   {{-- Structured Data (JSON-LD) Multi-Schema for Google Rich Snippets --}}
   <script type="application/ld+json">
-  {!! json_encode($schemaLocalBusiness, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT) !!}
+  @json($schemaLocalBusiness, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT)
   </script>
   <script type="application/ld+json">
-  {!! json_encode($schemaFaq, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT) !!}
+  @json($schemaFaq, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT)
   </script>
   <script type="application/ld+json">
-  {!! json_encode($schemaWebSite, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT) !!}
+  @json($schemaWebSite, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT)
   </script>
   <script type="application/ld+json">
-  {!! json_encode($schemaBreadcrumb, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT) !!}
+  @json($schemaBreadcrumb, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT)
   </script>
 
   {{-- Google Analytics 4 (GA4) & Lead Conversion Tracking --}}
@@ -77,7 +77,7 @@
   {{-- Topbar Kontak & GEO Lokasi --}}
   <div class="topbar">
     <div class="container topbar-inner">
-      <span>📍 Kantor: Ciawi, Bogor | Solusi Digital & Infrastruktur IT Hemat untuk Bisnis</span>
+      <span>📍 Kantor: Ciawi, Bogor | PT. Nazwa Graha Pratama — Your Trusted IT Partner for Business Growth</span>
       <div>
         <a href="mailto:{{ $settings['email'] ?? 'nazwagraha@gmail.com' }}">{{ $settings['email'] ?? 'nazwagraha@gmail.com' }}</a>
         <span class="top-sep">•</span>
@@ -133,32 +133,32 @@
       <div class="hero-pattern"></div>
       <div class="container hero-grid">
         <div class="hero-copy">
-          <span class="eyebrow eyebrow-light"><i></i> {{ $settings['hero_eyebrow'] ?? 'PARTNER TEKNOLOGI BISNIS ANDA • BOGOR & NASIONAL' }}</span>
-          <h1>Jasa Pembuatan <span>Website Murah &</span> Konsultan IT Murah</h1>
-          <p class="hero-lead">{{ $settings['hero_lead'] ?? 'Solusi teknologi terpercaya dan terjangkau untuk membantu bisnis Anda bekerja lebih efisien, tampil profesional, ranking 1 di Google, dan banjir orderan di era digital.' }}</p>
+          <span class="eyebrow eyebrow-light"><i></i> {{ $settings['hero_eyebrow'] ?? 'PT. NAZWA GRAHA PRATAMA • YOUR TRUSTED IT PARTNER FOR BUSINESS GROWTH' }}</span>
+          <h1>Jasa Pembuatan <span>Website Murah &amp;</span> Konsultan IT Murah</h1>
+          <p class="hero-lead">{{ $settings['hero_lead'] ?? 'Mitra teknologi perusahaan untuk mengembangkan bisnis Anda melalui solusi website profesional, aplikasi web, konsultasi IT, infrastruktur jaringan, pengadaan perangkat, hingga dukungan teknis berkelanjutan.' }}</p>
           <ul class="hero-points">
-            <li><span>✓</span> Website modern, mobile-first & skor 95+ di PageSpeed Insights</li>
-            <li><span>✓</span> Optimasi SEO bergaransi untuk target ranking 1 Google & banjir order</li>
-            <li><span>✓</span> Konsultan IT & maintenance berpengalaman (Remote & Kunjungan On-Site)</li>
+            <li><span>✓</span> Pengembangan website profesional &amp; web application yang cepat, aman, dan ramah SEO</li>
+            <li><span>✓</span> Konsultan IT strategis &amp; terjangkau untuk efisiensi operasional perusahaan dan UMKM</li>
+            <li><span>✓</span> Instalasi jaringan LAN, pengadaan perangkat IT &amp; maintenance (Remote &amp; On-Site)</li>
           </ul>
           <div class="hero-actions">
-            <a class="btn btn-primary" href="https://wa.me/62{{ ltrim($settings['whatsapp'] ?? '081298506111', '0') }}?text=Halo%20NazwaGraha%2C%20saya%20tertarik%20dengan%20jasa%20pembuatan%20website%20murah%20dan%20konsultan%20IT." target="_blank" rel="noopener">
-              <span class="wa-icon">◉</span> Konsultasi WhatsApp
+            <a class="btn btn-primary" href="https://wa.me/62{{ ltrim($settings['whatsapp'] ?? '081298506111', '0') }}?text=Halo%20NazwaGraha%2C%20saya%20ingin%20konsultasi%20solusi%20website%2C%20aplikasi%20web%2C%20atau%20layanan%20konsultan%20IT." target="_blank" rel="noopener">
+              <span class="wa-icon">◉</span> Konsultasi Gratis
             </a>
-            <a class="btn btn-outline-light" href="#order">Hitung Biaya / Order <span>→</span></a>
+            <a class="btn btn-outline-light" href="#services">Lihat Layanan Kami <span>→</span></a>
           </div>
-          <p class="hero-note">⚡ Respon Cepat: Konsultasikan kebutuhan website dan kendala IT kantor Anda hari ini secara gratis!</p>
+          <p class="hero-note">⚡ Konsultasi Awal Gratis: Diskusikan kebutuhan website, aplikasi bisnis, atau infrastruktur IT Anda hari ini.</p>
         </div>
         <div class="hero-visual">
           <div class="visual-glow"></div>
-          <img src="{{ asset('assets/images/hero-technology.webp') }}" alt="Jasa Pembuatan Website Murah dan Konsultan IT Murah NazwaGraha" width="764" height="1024" fetchpriority="high">
+          <img src="{{ asset('assets/images/hero-technology.webp') }}" alt="PT. Nazwa Graha Pratama - Jasa Pembuatan Website Murah dan Konsultan IT Murah" width="764" height="1024" fetchpriority="high">
           <div class="floating-chip chip-one">
             <span class="chip-icon">⌘</span>
-            <span><b>Digital Solution</b><small>Website Murah & SEO Rank 1</small></span>
+            <span><b>Website &amp; Web App</b><small>Solusi Digital &amp; SEO Terarah</small></span>
           </div>
           <div class="floating-chip chip-two">
             <span class="chip-icon">⌁</span>
-            <span><b>IT Support Murah</b><small>Jaringan LAN & Maintenance</small></span>
+            <span><b>IT Partner &amp; Support</b><small>Konsultan IT, LAN &amp; Maintenance</small></span>
           </div>
         </div>
       </div>
@@ -170,19 +170,19 @@
       <div class="container trust-grid">
         <div class="trust-item">
           <span class="trust-icon">✦</span>
-          <div><b>Solusi Terintegrasi</b><small>Website hingga infrastruktur IT</small></div>
+          <div><b>Solusi IT Terintegrasi</b><small>Website, Web App hingga infrastruktur IT</small></div>
         </div>
         <div class="trust-item">
           <span class="trust-icon">◷</span>
-          <div><b>Harga Hemat & Transparan</b><small>Mulai ratusan ribu tanpa jebakan</small></div>
+          <div><b>Biaya Transparan &amp; Hemat</b><small>Ruang lingkup jelas tanpa biaya tersembunyi</small></div>
         </div>
         <div class="trust-item">
           <span class="trust-icon">◇</span>
-          <div><b>Target Ranking 1 Google</b><small>SEO on-page & GEO lokal tepat sasaran</small></div>
+          <div><b>Struktur SEO &amp; GEO Terukur</b><small>Ramah mesin pencari Google &amp; AI Search</small></div>
         </div>
         <div class="trust-item">
           <span class="trust-icon">◎</span>
-          <div><b>Garansi & Support Berkelanjutan</b><small>Dukungan teknis siap sedia</small></div>
+          <div><b>Kemitraan Jangka Panjang</b><small>Dukungan teknis remote &amp; on-site</small></div>
         </div>
       </div>
     </section>
@@ -192,11 +192,11 @@
       <div class="container about-grid">
         <div class="about-copy">
           <div class="geo-tag"><span>📍</span> Berpusat di Banjarwangi, Ciawi - Bogor</div>
-          <span class="eyebrow">TENTANG NAZWAGRAHA</span>
-          <h2>Mitra Teknologi Terbaik untuk <span>Bisnis yang Siap Melejit</span></h2>
-          <p><strong>NazwaGraha</strong> hadir sebagai jawaban bagi pelaku usaha, UMKM, korporat, dan instansi yang membutuhkan <strong>jasa pembuatan website murah</strong> dan <strong>konsultan IT murah</strong> namun dengan standar kualitas tinggi, keamanan terjamin, dan kecepatan akses luar biasa.</p>
-          <p>Berlokasi strategis di <strong>Jl. Banjarwangi 1 Blok A2 no.9, Ciawi, Bogor</strong>, kami melayani klien di wilayah Bogor, Ciawi, Jabodetabek, hingga seluruh Indonesia secara profesional baik melalui konsultasi jarak jauh (online) maupun pendampingan langsung (on-site visit).</p>
-          <p>Kami meyakini bahwa teknologi yang baik tidak harus mahal, melainkan harus fungsional, mudah digunakan, dan terbukti menghasilkan <em>return of investment</em> nyata bagi kelancaran operasional dan omset bisnis Anda.</p>
+          <span class="eyebrow">TENTANG PT. NAZWA GRAHA PRATAMA</span>
+          <h2>Your Trusted IT Partner for <span>Business Growth</span></h2>
+          <p><strong>PT. Nazwa Graha Pratama (NazwaGraha)</strong> adalah mitra teknologi informasi yang membantu perusahaan swasta, instansi, UMKM, dan pelaku usaha berkembang melalui solusi <strong>jasa pembuatan website murah</strong>, pengembangan aplikasi web (<em>Web Application</em>), dan layanan <strong>konsultan IT murah</strong> berstandar profesional.</p>
+          <p>Berbasis di <strong>Jl. Banjarwangi 1 Blok A2 no.9, Ciawi, Bogor</strong>, kami melayani klien di Bogor, Ciawi, Jabodetabek, hingga seluruh Indonesia mencakup pembangunan website, instalasi infrastruktur jaringan LAN, pengadaan peralatan IT, optimasi SEO/GEO, serta IT maintenance secara <em>remote</em> maupun kunjungan <em>on-site</em>.</p>
+          <p>Kami mengusung prinsip <strong>profesional dalam solusi, transparan dalam biaya, dan dapat diandalkan dalam kemitraan</strong> agar setiap investasi teknologi memberikan manfaat operasional dan pertumbuhan bisnis yang nyata.</p>
           <a class="text-link" href="#order">Konsultasikan Kebutuhan Anda <span>→</span></a>
         </div>
         <div class="about-image">
@@ -214,8 +214,8 @@
       <div class="container services-container">
         <div class="section-heading centered">
           <span class="eyebrow">LAYANAN UNGGULAN KAMI</span>
-          <h2>Solusi Lengkap: <span>Jasa Pembuatan Website Murah &amp; IT Handal</span></h2>
-          <p>Pilih paket layanan yang paling sesuai dengan target pertumbuhan dan anggaran perusahaan Anda.</p>
+          <h2>Solusi Teknologi Lengkap: <span>Website, Web App &amp; Konsultan IT</span></h2>
+          <p>Mencakup Jasa Pembuatan Website Murah, Web Application, Konsultan IT Murah, Infrastruktur Jaringan LAN, Pengadaan Perangkat IT, SEO/GEO, dan Maintenance.</p>
         </div>
 
         <div class="service-grid">
@@ -299,9 +299,9 @@
         <div class="order-card">
           <div class="order-grid">
             <div>
-              <span class="eyebrow">FORMULIR CEPAT</span>
-              <h2>Siap Banjir Orderan? <span>Mulai Konsultasi Gratis Sekarang!</span></h2>
-              <p>Isi data singkat di bawah ini. Tim ahli NazwaGraha akan segera menghubungi Anda dengan rekomendasi spesifikasi terbaik dan penawaran harga paling hemat.</p>
+              <span class="eyebrow">FORMULIR KONSULTASI &amp; PENAWARAN</span>
+              <h2>Diskusikan Kebutuhan Bisnis Anda — <span>Konsultasi Gratis Sekarang!</span></h2>
+              <p>Isi data singkat di bawah ini. Tim konsultan PT. Nazwa Graha Pratama akan mempelajari kebutuhan Anda dan memberikan rekomendasi teknis serta estimasi biaya yang transparan.</p>
               
               <ul class="order-benefits">
                 <li><span>✓</span> Gratis Audit & Konsultasi Kebutuhan Website / IT</li>
@@ -328,10 +328,11 @@
                   <label for="service_select">Pilihan Layanan yang Dibutuhkan</label>
                   <select id="service_select" name="service_name" class="form-control">
                     <option value="Jasa Pembuatan Website Murah">Jasa Pembuatan Website Murah</option>
-                    <option value="Jasa SEO Murah Bergaransi Ranking 1">Jasa SEO Murah Bergaransi Ranking 1</option>
-                    <option value="Instalasi Jaringan (LAN) & Wi-Fi">Instalasi Jaringan (LAN) & Wi-Fi</option>
-                    <option value="Pengadaan Komputer & Hardware IT">Pengadaan Komputer & Hardware IT</option>
-                    <option value="Konsultan IT Murah & Maintenance">Konsultan IT Murah & Maintenance</option>
+                    <option value="Jasa Pembuatan Web Application / Sistem Informasi">Jasa Pembuatan Web Application / Sistem Informasi</option>
+                    <option value="Jasa SEO &amp; GEO Optimization">Jasa SEO &amp; GEO Optimization</option>
+                    <option value="Instalasi Jaringan (LAN) &amp; Wi-Fi">Instalasi Jaringan (LAN) &amp; Wi-Fi</option>
+                    <option value="Pengadaan Komputer &amp; Hardware IT">Pengadaan Komputer &amp; Hardware IT</option>
+                    <option value="Konsultan IT Murah &amp; Maintenance">Konsultan IT Murah &amp; Maintenance</option>
                   </select>
                 </div>
 
@@ -455,9 +456,9 @@
       <div class="container">
         <div class="section-heading section-heading-row">
           <div>
-            <span class="eyebrow">PORTOFOLIO & PROYEK NYATA</span>
-            <h2>Hasil Karya <span>Solusi Digital, Website & IT</span></h2>
-            <p>Implementasi nyata yang telah terbukti meningkatkan omset, efisiensi operasional, dan ranking 1 Google bagi para klien kami.</p>
+            <span class="eyebrow">PORTOFOLIO &amp; PROYEK NYATA</span>
+            <h2>Hasil Karya <span>Solusi Digital, Website &amp; IT</span></h2>
+            <p>Dokumentasi proyek nyata yang telah kami kerjakan untuk mendukung operasional dan pertumbuhan digital klien.</p>
           </div>
           <span class="sample-label">100% Terverifikasi & Aktif</span>
         </div>
@@ -488,31 +489,21 @@
     </section>
     @endif
 
-    {{-- Testimonials Section (Social Proof & Review Snippets) --}}
+    {{-- Testimonials Section (Hanya dirender apabila tersedia testimoni klien riil terverifikasi) --}}
+    @if(isset($testimonials) && $testimonials->isNotEmpty())
     <section class="section testimonial-section" id="testimoni">
       <div class="container">
         <div class="section-heading centered">
-          <span class="eyebrow">TESTIMONI & KISAH SUKSES KLIEN</span>
-          <h2>Dipercaya Puluhan Bisnis di <span>Bogor, Ciawi & Jabodetabek</span></h2>
-          <div class="rating-summary-bar">
-            <span class="rating-stars">★★★★★</span>
-            <span><strong>5.0 / 5.0</strong> dari 48+ Ulasan Klien Puas</span>
-            <span style="color:#94a3b8">•</span>
-            <span style="color:#16a34a; font-weight:700;">100% Kepuasan Terjamin</span>
-          </div>
-          <p>Kepuasan dan peningkatan omset bisnis Anda adalah komitmen utama kami di NazwaGraha.</p>
+          <span class="eyebrow">TESTIMONI KLIEN</span>
+          <h2>Pengalaman Klien Bersama <span>PT. Nazwa Graha Pratama</span></h2>
+          <p>Ulasan nyata dari klien yang telah bekerja sama dengan tim NazwaGraha.</p>
         </div>
         <div class="testimonial-grid">
           @foreach($testimonials as $t)
             <div class="testimonial-card">
               <div class="testimonial-header">
                 <span class="testimonial-service-tag">{{ $t->service }}</span>
-                <span class="testimonial-verified">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
-                  Terverifikasi
-                </span>
               </div>
-              <div class="rating-stars" style="margin-bottom: 10px;">★★★★★</div>
               <p class="testimonial-quote">“{{ $t->quote }}”</p>
               <div class="testimonial-author">
                 <div class="testimonial-avatar">{{ $t->avatar }}</div>
@@ -527,6 +518,7 @@
         </div>
       </div>
     </section>
+    @endif
 
     {{-- News & SEO Articles (Only rendered if articles exist in MySQL database) --}}
     @if(isset($articles) && $articles->isNotEmpty())
@@ -604,8 +596,8 @@
       <div class="container cta-inner">
         <div>
           <span class="eyebrow eyebrow-light">KONSULTASI GRATIS SEKARANG</span>
-          <h2>Siap Mengembangkan Bisnis & Melejitkan Penjualan?</h2>
-          <p>Ceritakan kebutuhan pembuatan website atau permasalahan IT kantor Anda. Tim NazwaGraha siap memberikan solusi terbaik dan hemat.</p>
+          <h2>Siap Membangun Solusi Teknologi untuk Pertumbuhan Bisnis Anda?</h2>
+          <p>Ceritakan kebutuhan website, aplikasi web, infrastruktur jaringan, atau konsultasi IT perusahaan Anda. Tim PT. Nazwa Graha Pratama siap menjadi mitra IT terpercaya Anda.</p>
         </div>
         <a class="btn btn-white" href="https://wa.me/62{{ ltrim($settings['whatsapp'] ?? '081298506111', '0') }}?text=Halo%20NazwaGraha%2C%20saya%20ingin%20konsultasi%20layanan%20website%20dan%20IT." target="_blank" rel="noopener">
           <span class="wa-icon">◉</span> Hubungi Kami via WhatsApp
@@ -621,7 +613,7 @@
         <a href="#home">
           <img src="{{ asset('assets/images/logo-nazwagraha-white.webp') }}" alt="NazwaGraha" width="110" height="42" loading="lazy" decoding="async">
         </a>
-        <p><strong>NazwaGraha</strong> — Jasa Pembuatan Website Murah & Konsultan IT Murah. Mendukung pertumbuhan digital dan kehandalan infrastruktur teknologi bisnis Anda di era modern.</p>
+        <p><strong>PT. Nazwa Graha Pratama (NazwaGraha)</strong> — <em>Your Trusted IT Partner for Business Growth</em>. Solusi Jasa Pembuatan Website Murah, Web Application, Konsultan IT Murah, Jaringan LAN, Pengadaan Perangkat IT &amp; Maintenance.</p>
         <div class="footer-geo-box">
           <strong>📍 Lokasi Kantor Resmi:</strong>
           {{ $settings['address'] ?? 'Jl. Banjarwangi 1 Blok A2 no.9 RT.2 RW.2 Banjarwangi Ciawi Bogor, Jawa Barat' }}
@@ -634,7 +626,9 @@
         <a href="#about">About Us</a>
         <a href="#services">Layanan Kami</a>
         <a href="#portfolio">Portofolio</a>
+        @if(isset($testimonials) && $testimonials->isNotEmpty())
         <a href="#testimoni">Testimoni Klien</a>
+        @endif
         <a href="{{ route('articles.index') }}">News & Events</a>
         <a href="{{ route('contact.index') }}">Contact Us</a>
       </div>
