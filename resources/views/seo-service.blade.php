@@ -38,8 +38,8 @@
   <meta name="twitter:image" content="{{ asset('assets/images/hero-technology.webp') }}">
 
   {{-- Favicon & Styles --}}
-  <link rel="icon" type="image/webp" href="{{ asset('assets/images/favicon-nazwagraha.webp') }}">
-  <link rel="stylesheet" href="{{ asset('assets/css/styles.css') }}">
+  <link rel="icon" type="image/webp" href="{{ asset('assets/images/favicon-nazwagraha.webp') }}?v={{ @filemtime(public_path('assets/images/favicon-nazwagraha.webp')) ?: '20261216' }}">
+  <link rel="stylesheet" href="{{ asset('assets/css/styles.css') }}?v={{ @filemtime(public_path('assets/css/styles.css')) ?: '20261216' }}">
 
   {{-- Structured Data (JSON-LD) Multi-Schema --}}
   <script type="application/ld+json">
@@ -81,7 +81,7 @@
   <header class="site-header" id="top">
     <div class="container nav-wrap">
       <a class="brand" href="{{ route('home') }}" aria-label="NazwaGraha - Beranda">
-        <img src="{{ asset('assets/images/logo-nazwagraha.webp') }}" alt="Logo NazwaGraha - Jasa SEO Murah Bergaransi" width="105" height="40">
+        <img src="{{ asset('assets/images/logo-nazwagraha.webp') }}?v={{ @filemtime(public_path('assets/images/logo-nazwagraha.webp')) ?: '20261216' }}" alt="Logo NazwaGraha - Jasa SEO Murah Bergaransi" width="105" height="40">
       </a>
       <button class="menu-toggle" type="button" aria-label="Buka menu navigasi" aria-expanded="false" aria-controls="primary-nav">
         <span></span><span></span><span></span>
@@ -620,7 +620,7 @@
     <div class="container footer-grid">
       <div class="footer-brand">
         <a href="{{ route('home') }}">
-          <img src="{{ asset('assets/images/logo-nazwagraha-white.webp') }}" alt="NazwaGraha" width="110" height="42" loading="lazy" decoding="async">
+          <img src="{{ asset('assets/images/logo-nazwagraha-white.webp') }}?v={{ @filemtime(public_path('assets/images/logo-nazwagraha-white.webp')) ?: '20261216' }}" alt="NazwaGraha" width="110" height="42" loading="lazy" decoding="async">
         </a>
         <p><strong>NazwaGraha</strong> — Jasa Pembuatan Website Murah & Konsultan IT Murah. Mendukung pertumbuhan digital dan kehandalan infrastruktur teknologi bisnis Anda di era modern.</p>
         <div class="footer-geo-box">

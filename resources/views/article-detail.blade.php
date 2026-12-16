@@ -40,8 +40,8 @@
   <meta name="twitter:description" content="{{ $settings['meta_description'] }}">
   <meta name="twitter:image" content="{{ asset($article->image) }}">
 
-  <link rel="icon" type="image/webp" href="{{ asset('assets/images/favicon-nazwagraha.webp') }}">
-  <link rel="stylesheet" href="{{ asset('assets/css/styles.css') }}">
+  <link rel="icon" type="image/webp" href="{{ asset('assets/images/favicon-nazwagraha.webp') }}?v={{ @filemtime(public_path('assets/images/favicon-nazwagraha.webp')) ?: '20261216' }}">
+  <link rel="stylesheet" href="{{ asset('assets/css/styles.css') }}?v={{ @filemtime(public_path('assets/css/styles.css')) ?: '20261216' }}">
 
   <style>
     /* Reading Progress Bar */
@@ -638,7 +638,7 @@
   <header class="site-header">
     <div class="container nav-wrap">
       <a class="brand" href="{{ route('home') }}" aria-label="NazwaGraha Beranda">
-        <img src="{{ asset('assets/images/logo-nazwagraha.webp') }}" alt="Logo NazwaGraha" width="105" height="40" loading="eager">
+        <img src="{{ asset('assets/images/logo-nazwagraha.webp') }}?v={{ @filemtime(public_path('assets/images/logo-nazwagraha.webp')) ?: '20261216' }}" alt="Logo NazwaGraha" width="105" height="40" loading="eager">
       </a>
       <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="primaryNav" aria-label="Buka menu navigasi">
         <span></span><span></span><span></span>
@@ -891,7 +891,7 @@
     <div class="container footer-grid">
       <div class="footer-brand">
         <a href="{{ route('home') }}">
-          <img src="{{ asset('assets/images/logo-nazwagraha-white.webp') }}" alt="NazwaGraha" width="110" height="42" loading="lazy" decoding="async">
+          <img src="{{ asset('assets/images/logo-nazwagraha-white.webp') }}?v={{ @filemtime(public_path('assets/images/logo-nazwagraha-white.webp')) ?: '20261216' }}" alt="NazwaGraha" width="110" height="42" loading="lazy" decoding="async">
         </a>
         <p><strong>NazwaGraha</strong> — Jasa Pembuatan Website Murah & Konsultan IT Murah. Mendukung pertumbuhan digital dan kehandalan infrastruktur teknologi bisnis Anda di era modern.</p>
         <div class="footer-geo-box">

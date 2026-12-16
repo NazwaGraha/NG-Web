@@ -16,7 +16,7 @@
   <!-- Custom Fonts -->
   <link href="{{ asset('admin-assets/css/font-awesome.min.css') }}" rel="stylesheet" type="text/css">
 
-  <link rel="icon" type="image/webp" href="{{ asset('assets/images/favicon-nazwagraha.webp') }}">
+  <link rel="icon" type="image/webp" href="{{ asset('assets/images/favicon-nazwagraha.webp') }}?v={{ @filemtime(public_path('assets/images/favicon-nazwagraha.webp')) ?: '20261216' }}">
 
   <style>
     body {
@@ -84,7 +84,7 @@
 <div class="login-container">
   <div class="login-panel panel panel-default">
     <div class="panel-heading">
-      <img src="{{ asset('assets/images/logo-nazwagraha-white.webp') }}" alt="NazwaGraha" style="height: 38px; display: inline-block;">
+      <img src="{{ asset('assets/images/logo-nazwagraha-white.webp') }}?v={{ @filemtime(public_path('assets/images/logo-nazwagraha-white.webp')) ?: '20261216' }}" alt="NazwaGraha" style="height: 38px; display: inline-block;">
       <h3 class="panel-title">BACKOFFICE LOGIN</h3>
       <small style="color: #cbd5e1; font-size: 12px;">Sistem Administrasi Terproteksi</small>
     </div>

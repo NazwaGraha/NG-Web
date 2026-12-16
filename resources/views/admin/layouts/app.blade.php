@@ -18,7 +18,7 @@
   <!-- Custom Fonts -->
   <link href="{{ asset('admin-assets/css/font-awesome.min.css') }}" rel="stylesheet" type="text/css">
 
-  <link rel="icon" type="image/webp" href="{{ asset('assets/images/favicon-nazwagraha.webp') }}">
+  <link rel="icon" type="image/webp" href="{{ asset('assets/images/favicon-nazwagraha.webp') }}?v={{ @filemtime(public_path('assets/images/favicon-nazwagraha.webp')) ?: '20261216' }}">
 
   <style>
     :root {
@@ -167,7 +167,7 @@
   <nav class="navbar navbar-inverse navbar-fixed-top" role="navigation">
     <div class="navbar-header">
       <a class="navbar-brand" href="{{ route('admin.dashboard') }}">
-        <img src="{{ asset('assets/images/logo-nazwagraha-white.webp') }}" alt="NazwaGraha" style="height: 28px; display: inline-block;">
+        <img src="{{ asset('assets/images/logo-nazwagraha-white.webp') }}?v={{ @filemtime(public_path('assets/images/logo-nazwagraha-white.webp')) ?: '20261216' }}" alt="NazwaGraha" style="height: 28px; display: inline-block;">
         <span>BACKOFFICE</span>
       </a>
     </div>

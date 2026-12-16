@@ -47,8 +47,8 @@
 
   {{-- Core Web Vitals Optimization (Preload LCP & Styles) --}}
   <link rel="preload" as="image" href="{{ asset('assets/images/hero-technology.webp') }}" fetchpriority="high">
-  <link rel="icon" type="image/webp" href="{{ asset('assets/images/favicon-nazwagraha.webp') }}">
-  <link rel="stylesheet" href="{{ asset('assets/css/styles.css') }}">
+  <link rel="icon" type="image/webp" href="{{ asset('assets/images/favicon-nazwagraha.webp') }}?v={{ @filemtime(public_path('assets/images/favicon-nazwagraha.webp')) ?: '20261216' }}">
+  <link rel="stylesheet" href="{{ asset('assets/css/styles.css') }}?v={{ @filemtime(public_path('assets/css/styles.css')) ?: '20261216' }}">
 
   {{-- Structured Data (JSON-LD) Multi-Schema for Google Rich Snippets --}}
   <script type="application/ld+json">
@@ -90,7 +90,7 @@
   <header class="site-header" id="top">
     <div class="container nav-wrap">
       <a class="brand" href="#home" aria-label="NazwaGraha - Beranda">
-        <img src="{{ asset('assets/images/logo-nazwagraha.webp') }}" alt="Logo NazwaGraha - Jasa Pembuatan Website Murah & Konsultan IT Murah" width="105" height="40">
+        <img src="{{ asset('assets/images/logo-nazwagraha.webp') }}?v={{ @filemtime(public_path('assets/images/logo-nazwagraha.webp')) ?: '20261216' }}" alt="Logo NazwaGraha - Jasa Pembuatan Website Murah & Konsultan IT Murah" width="105" height="40">
       </a>
       <button class="menu-toggle" type="button" aria-label="Buka menu navigasi" aria-expanded="false" aria-controls="primary-nav">
         <span></span><span></span><span></span>
@@ -611,7 +611,7 @@
     <div class="container footer-grid">
       <div class="footer-brand">
         <a href="#home">
-          <img src="{{ asset('assets/images/logo-nazwagraha-white.webp') }}" alt="NazwaGraha" width="110" height="42" loading="lazy" decoding="async">
+          <img src="{{ asset('assets/images/logo-nazwagraha-white.webp') }}?v={{ @filemtime(public_path('assets/images/logo-nazwagraha-white.webp')) ?: '20261216' }}" alt="NazwaGraha" width="110" height="42" loading="lazy" decoding="async">
         </a>
         <p><strong>PT. Nazwa Graha Pratama (NazwaGraha)</strong> — <em>Your Trusted IT Partner for Business Growth</em>. Solusi Jasa Pembuatan Website Murah, Web Application, Konsultan IT Murah, Jaringan LAN, Pengadaan Perangkat IT &amp; Maintenance.</p>
         <div class="footer-geo-box">
