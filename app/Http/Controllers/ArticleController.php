@@ -99,8 +99,10 @@ class ArticleController extends Controller
             'description' => $settings['meta_description'],
             'url' => route('articles.index'),
             'publisher' => [
-                '@type' => 'Organization',
-                'name' => 'NazwaGraha',
+                '@type' => 'LocalBusiness',
+                '@id' => url('/').'#localbusiness',
+                'name' => 'PT. Nazwa Graha Pratama',
+                'url' => url('/'),
                 'logo' => [
                     '@type' => 'ImageObject',
                     'url' => asset('assets/images/logo-nazwagraha.webp'),
@@ -203,8 +205,10 @@ class ArticleController extends Controller
                 'url' => url('/'),
             ],
             'publisher' => [
-                '@type' => 'Organization',
-                'name' => 'NazwaGraha',
+                '@type' => 'LocalBusiness',
+                '@id' => url('/').'#localbusiness',
+                'name' => 'PT. Nazwa Graha Pratama',
+                'url' => url('/'),
                 'logo' => [
                     '@type' => 'ImageObject',
                     'url' => asset('assets/images/logo-nazwagraha.webp'),
@@ -231,7 +235,7 @@ class ArticleController extends Controller
                     '@type' => 'ListItem',
                     'position' => 2,
                     'name' => 'Edukasi & Berita IT',
-                    'item' => url('/#news'),
+                    'item' => route('articles.index'),
                 ],
                 [
                     '@type' => 'ListItem',

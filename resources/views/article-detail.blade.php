@@ -717,20 +717,30 @@
             <img src="{{ asset($article->image) }}" alt="{{ $article->image_alt ?: $article->title }}" loading="eager">
           </div>
 
-          {{-- AI Quick Summary & Key Takeaways (Optimasi Google AI Overviews & SearchGPT) --}}
-          @php $directAnswerText = $article->ai_tldr_summary ?: $article->ai_summary; @endphp
+          {{-- AI Quick Summary & Key Takeaways (Optimasi Google AI Overviews & SearchGPT) + Micro-CTA Above The Fold --}}
+          @php
+            $directAnswerText = $article->ai_tldr_summary ?: $article->ai_summary;
+            $waAboveFoldMsg = $article->cta_whatsapp_text ?: ('Halo NazwaGraha, saya membaca panduan ' . $article->title . ' dan ingin konsultasi cepat.');
+            $waNumberIntl = '62' . ltrim($settings['whatsapp'] ?? '081298506111', '0');
+          @endphp
           @if(!empty($directAnswerText))
           <div class="ai-overview-box" style="background:linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%); border:1px solid #cbd5e1; border-left:4px solid #10b981; border-radius:12px; padding:18px 20px; margin-bottom:26px; box-shadow:0 2px 10px rgba(0,0,0,0.02);">
-            <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:10px;">
+            <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:10px; flex-wrap:wrap; gap:8px;">
               <span style="display:inline-flex; align-items:center; gap:6px; font-size:12px; font-weight:800; color:#047857; text-transform:uppercase; letter-spacing:0.5px;">
                 <span style="display:inline-block; width:8px; height:8px; border-radius:50%; background:#10b981;"></span>
                 AI Quick Summary & Key Takeaways
               </span>
               <span style="font-size:11px; color:#64748b; font-weight:600;">Ringkasan Inti Terverifikasi</span>
             </div>
-            <p style="margin:0; font-size:14.5px; line-height:1.75; color:#1e293b; font-weight:500;">
+            <p style="margin:0 0 14px; font-size:14.5px; line-height:1.75; color:#1e293b; font-weight:500;">
               {{ $directAnswerText }}
             </p>
+            <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; padding-top:12px; border-top:1px solid #e2e8f0;">
+              <span style="font-size:12.5px; color:#475569; font-weight:600;">Butuh estimasi biaya atau audit teknis langsung di Bogor &amp; Ciawi?</span>
+              <a href="https://wa.me/{{ $waNumberIntl }}?text={{ rawurlencode($waAboveFoldMsg) }}" target="_blank" rel="noopener" style="display:inline-flex; align-items:center; gap:6px; background:#16a34a; color:#ffffff; text-decoration:none; padding:8px 14px; border-radius:8px; font-size:12.5px; font-weight:700;">
+                <span>◉</span> Chat WhatsApp (0812-9850-6111)
+              </a>
+            </div>
           </div>
           @endif
 

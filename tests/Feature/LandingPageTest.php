@@ -154,7 +154,7 @@ class LandingPageTest extends TestCase
         $response = $this->get('/jasa-pembuatan-website-murah');
 
         $response->assertStatus(200);
-        $response->assertSee('Jasa Pembuatan Website Murah, Profesional & Bergaransi');
+        $response->assertSee('Jasa Pembuatan Website Murah Bogor Mulai 499rb');
         $response->assertSee('Paket Landing Page Promo');
         $response->assertSee('Paket Company Profile Bisnis');
         $response->assertSee('Paket Toko Online & Katalog WhatsApp');

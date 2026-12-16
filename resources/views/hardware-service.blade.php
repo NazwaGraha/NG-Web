@@ -24,7 +24,7 @@
 
   {{-- Open Graph / WhatsApp / Facebook --}}
   <meta property="og:locale" content="id_ID">
-  <meta property="og:type" content="service">
+  <meta property="og:type" content="website">
   <meta property="og:site_name" content="NazwaGraha">
   <meta property="og:title" content="{{ $settings['meta_title'] }}">
   <meta property="og:description" content="{{ $settings['meta_description'] }}">
@@ -43,16 +43,16 @@
 
   {{-- Structured Data (JSON-LD) Multi-Schema --}}
   <script type="application/ld+json">
-  {!! json_encode($schemaLocalBusiness, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT) !!}
+  @json($schemaLocalBusiness, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT)
   </script>
   <script type="application/ld+json">
-  {!! json_encode($schemaService, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT) !!}
+  @json($schemaService, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT)
   </script>
   <script type="application/ld+json">
-  {!! json_encode($schemaFaq, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT) !!}
+  @json($schemaFaq, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT)
   </script>
   <script type="application/ld+json">
-  {!! json_encode($schemaBreadcrumb, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT) !!}
+  @json($schemaBreadcrumb, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT)
   </script>
 
   {{-- Google Analytics 4 (GA4) & Lead Conversion Tracking --}}
@@ -470,6 +470,21 @@
     </section>
 
     {{-- FAQ Khusus Pengadaan Komputer --}}
+    {{-- Micro-CTA & Internal Linking Layanan Terkait --}}
+    <section class="section" style="padding:28px 0;">
+      <div class="container">
+        <div style="background:#f8fafc; border:1px solid #e2e8f0; border-left:4px solid #f47712; border-radius:14px; padding:20px 24px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:16px;">
+          <div>
+            <strong style="font-size:15px; color:#0f172a; display:block; margin-bottom:4px;">Butuh Penawaran RAB Pengadaan Komputer &amp; Server Bergaransi Resmi?</strong>
+            <span style="font-size:13.5px; color:#475569;">Dukung perangkat kantor Anda dengan <a href="{{ route('services.network') }}" style="color:#f47712; font-weight:700;">Instalasi Jaringan LAN &amp; Wi-Fi</a>, <a href="{{ route('services.maintenance') }}" style="color:#f47712; font-weight:700;">Konsultan IT &amp; Maintenance SLA</a>, <a href="{{ route('services.website') }}" style="color:#f47712; font-weight:700;">Jasa Pembuatan Website</a>, dan <a href="{{ route('services.seo') }}" style="color:#f47712; font-weight:700;">Jasa SEO Murah</a>.</span>
+          </div>
+          <a class="btn btn-primary" href="https://wa.me/62{{ ltrim($settings['whatsapp'] ?? '081298506111', '0') }}?text={{ rawurlencode('Halo NazwaGraha, saya ingin minta estimasi RAB Pengadaan Komputer & Hardware IT kantor.') }}" target="_blank" rel="noopener">
+            <span class="wa-icon">◉</span> Chat WA 0812-9850-6111
+          </a>
+        </div>
+      </div>
+    </section>
+
     <section class="section faq-section" id="faq-hardware">
       <div class="container faq-grid">
         <div class="faq-intro">

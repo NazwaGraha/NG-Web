@@ -472,8 +472,8 @@ class HomeController extends Controller
     public function websiteService()
     {
         $settings = $this->getCommonSettings();
-        $settings['meta_title'] = 'Jasa Pembuatan Website Murah, Profesional & Bergaransi | NazwaGraha';
-        $settings['meta_description'] = 'Jasa pembuatan website murah terbaik di Bogor, Ciawi & seluruh Indonesia. Desain modern, loading super cepat PageSpeed 95+, gratis domain (.com) & SSL, SEO friendly, dan 100% hak milik aset.';
+        $settings['meta_title'] = 'Jasa Pembuatan Website Murah Bogor Mulai 499rb | NazwaGraha';
+        $settings['meta_description'] = 'Jasa pembuatan website murah di Bogor, Ciawi, Sentul & Cibinong mulai Rp 499rb. Cepat PageSpeed 95+, gratis domain & SSL, garansi resmi. Chat WA sekarang!';
         $settings['canonical_url'] = url('/jasa-pembuatan-website-murah');
 
         $packages = [
@@ -625,8 +625,11 @@ class HomeController extends Controller
         $schemaLocalBusiness = [
             '@context' => 'https://schema.org',
             '@type' => 'ProfessionalService',
-            'name' => 'NazwaGraha - Jasa Pembuatan Website Murah',
+            '@id' => url('/').'#localbusiness',
+            'name' => 'PT. Nazwa Graha Pratama (NazwaGraha)',
+            'alternateName' => 'NazwaGraha',
             'image' => asset('assets/images/hero-technology.webp'),
+            'logo' => asset('assets/images/logo-nazwagraha.webp'),
             'telephone' => '+62'.ltrim($settings['phone'] ?? '081298506111', '0'),
             'email' => $settings['email'] ?? 'nazwagraha@gmail.com',
             'hasMap' => 'https://maps.google.com/?q='.($settings['geo_latitude'] ?? '-6.6698').','.($settings['geo_longitude'] ?? '106.8532'),
@@ -644,32 +647,28 @@ class HomeController extends Controller
                 'latitude' => $settings['geo_latitude'],
                 'longitude' => $settings['geo_longitude'],
             ],
-            'url' => url('/jasa-pembuatan-website-murah'),
+            'url' => url('/'),
         ];
 
         $schemaService = [
             '@context' => 'https://schema.org',
             '@type' => 'Service',
+            '@id' => url('/jasa-pembuatan-website-murah').'#service',
             'name' => 'Jasa Pembuatan Website Murah & Profesional',
             'serviceType' => 'Web Development',
+            'url' => url('/jasa-pembuatan-website-murah'),
             'provider' => [
-                '@type' => 'ProfessionalService',
-                'name' => 'NazwaGraha',
-                'url' => url('/'),
+                '@id' => url('/').'#localbusiness',
             ],
             'areaServed' => [
-                [
-                    '@type' => 'AdministrativeArea',
-                    'name' => 'Bogor',
-                ],
-                [
-                    '@type' => 'AdministrativeArea',
-                    'name' => 'Jabodetabek',
-                ],
-                [
-                    '@type' => 'Country',
-                    'name' => 'Indonesia',
-                ],
+                ['@type' => 'City', 'name' => 'Bogor'],
+                ['@type' => 'AdministrativeArea', 'name' => 'Ciawi'],
+                ['@type' => 'AdministrativeArea', 'name' => 'Cibinong'],
+                ['@type' => 'AdministrativeArea', 'name' => 'Sentul'],
+                ['@type' => 'AdministrativeArea', 'name' => 'Citeureup'],
+                ['@type' => 'AdministrativeArea', 'name' => 'Gunung Putri'],
+                ['@type' => 'AdministrativeArea', 'name' => 'Jabodetabek'],
+                ['@type' => 'Country', 'name' => 'Indonesia'],
             ],
             'offers' => [
                 '@type' => 'AggregateOffer',
@@ -739,8 +738,8 @@ class HomeController extends Controller
     public function seoService()
     {
         $settings = $this->getCommonSettings();
-        $settings['meta_title'] = 'Jasa SEO Murah Bergaransi Ranking 1 Google | NazwaGraha';
-        $settings['meta_description'] = 'Jasa SEO murah & bergaransi di Bogor & seluruh Indonesia. Optimasi kata kunci tertarget, Google Bisnis Profil, teknik White-Hat aman, dan laporan transparan. Mulai Rp 750rb.';
+        $settings['meta_title'] = 'Jasa SEO Murah Bogor & GEO AI Mulai 499rb | NazwaGraha';
+        $settings['meta_description'] = 'Jasa SEO murah & GEO AI di Bogor, Ciawi, Cibinong & Sentul mulai Rp 499rb. Teknik White-Hat aman, optimasi Google Maps & laporan transparan. Chat WA!';
         $settings['canonical_url'] = url('/jasa-seo-murah');
 
         $packages = [
@@ -889,8 +888,11 @@ class HomeController extends Controller
         $schemaLocalBusiness = [
             '@context' => 'https://schema.org',
             '@type' => 'ProfessionalService',
-            'name' => 'NazwaGraha - Jasa SEO Murah Bergaransi',
+            '@id' => url('/').'#localbusiness',
+            'name' => 'PT. Nazwa Graha Pratama (NazwaGraha)',
+            'alternateName' => 'NazwaGraha',
             'image' => asset('assets/images/hero-technology.webp'),
+            'logo' => asset('assets/images/logo-nazwagraha.webp'),
             'telephone' => '+62'.ltrim($settings['phone'] ?? '081298506111', '0'),
             'email' => $settings['email'] ?? 'nazwagraha@gmail.com',
             'hasMap' => 'https://maps.google.com/?q='.($settings['geo_latitude'] ?? '-6.6698').','.($settings['geo_longitude'] ?? '106.8532'),
@@ -908,32 +910,28 @@ class HomeController extends Controller
                 'latitude' => $settings['geo_latitude'],
                 'longitude' => $settings['geo_longitude'],
             ],
-            'url' => url('/jasa-seo-murah'),
+            'url' => url('/'),
         ];
 
         $schemaService = [
             '@context' => 'https://schema.org',
             '@type' => 'Service',
-            'name' => 'Jasa SEO Murah Bergaransi Ranking 1 Google',
+            '@id' => url('/jasa-seo-murah').'#service',
+            'name' => 'Jasa SEO Murah & Optimasi GEO AI Bogor',
             'serviceType' => 'Search Engine Optimization',
+            'url' => url('/jasa-seo-murah'),
             'provider' => [
-                '@type' => 'ProfessionalService',
-                'name' => 'NazwaGraha',
-                'url' => url('/'),
+                '@id' => url('/').'#localbusiness',
             ],
             'areaServed' => [
-                [
-                    '@type' => 'AdministrativeArea',
-                    'name' => 'Bogor',
-                ],
-                [
-                    '@type' => 'AdministrativeArea',
-                    'name' => 'Jabodetabek',
-                ],
-                [
-                    '@type' => 'Country',
-                    'name' => 'Indonesia',
-                ],
+                ['@type' => 'City', 'name' => 'Bogor'],
+                ['@type' => 'AdministrativeArea', 'name' => 'Ciawi'],
+                ['@type' => 'AdministrativeArea', 'name' => 'Cibinong'],
+                ['@type' => 'AdministrativeArea', 'name' => 'Sentul'],
+                ['@type' => 'AdministrativeArea', 'name' => 'Citeureup'],
+                ['@type' => 'AdministrativeArea', 'name' => 'Gunung Putri'],
+                ['@type' => 'AdministrativeArea', 'name' => 'Jabodetabek'],
+                ['@type' => 'Country', 'name' => 'Indonesia'],
             ],
             'offers' => [
                 '@type' => 'AggregateOffer',
@@ -1003,8 +1001,8 @@ class HomeController extends Controller
     public function networkService()
     {
         $settings = $this->getCommonSettings();
-        $settings['meta_title'] = 'Jasa Instalasi Jaringan LAN & Wi-Fi Kantor Murah Bogor | NazwaGraha';
-        $settings['meta_description'] = 'Jasa instalasi jaringan LAN, penarikan kabel UTP/STP Cat6, setting Router Mikrotik & Cisco, Wi-Fi kantor, server rack & troubleshooting di Bogor & Jabodetabek. Bergaransi & rapi.';
+        $settings['meta_title'] = 'Jasa Instalasi Jaringan LAN & Wi-Fi Bogor | NazwaGraha';
+        $settings['meta_description'] = 'Jasa instalasi jaringan LAN Cat6, MikroTik & Wi-Fi kantor di Bogor, Ciawi, Citeureup & Gunung Putri mulai Rp 650rb. Rapi, bebas RTO & bergaransi. Chat WA!';
         $settings['canonical_url'] = url('/instalasi-jaringan-lan');
 
         $packages = [
@@ -1152,8 +1150,11 @@ class HomeController extends Controller
         $schemaLocalBusiness = [
             '@context' => 'https://schema.org',
             '@type' => 'ProfessionalService',
-            'name' => 'NazwaGraha - Jasa Instalasi Jaringan LAN & Wi-Fi',
+            '@id' => url('/').'#localbusiness',
+            'name' => 'PT. Nazwa Graha Pratama (NazwaGraha)',
+            'alternateName' => 'NazwaGraha',
             'image' => asset('assets/images/hero-technology.webp'),
+            'logo' => asset('assets/images/logo-nazwagraha.webp'),
             'telephone' => '+62'.ltrim($settings['phone'] ?? '081298506111', '0'),
             'email' => $settings['email'] ?? 'nazwagraha@gmail.com',
             'hasMap' => 'https://maps.google.com/?q='.($settings['geo_latitude'] ?? '-6.6698').','.($settings['geo_longitude'] ?? '106.8532'),
@@ -1171,32 +1172,28 @@ class HomeController extends Controller
                 'latitude' => $settings['geo_latitude'],
                 'longitude' => $settings['geo_longitude'],
             ],
-            'url' => url('/instalasi-jaringan-lan'),
+            'url' => url('/'),
         ];
 
         $schemaService = [
             '@context' => 'https://schema.org',
             '@type' => 'Service',
+            '@id' => url('/instalasi-jaringan-lan').'#service',
             'name' => 'Jasa Instalasi Jaringan LAN & Wi-Fi Kantor',
             'serviceType' => 'Network Installation & Maintenance',
+            'url' => url('/instalasi-jaringan-lan'),
             'provider' => [
-                '@type' => 'ProfessionalService',
-                'name' => 'NazwaGraha',
-                'url' => url('/'),
+                '@id' => url('/').'#localbusiness',
             ],
             'areaServed' => [
-                [
-                    '@type' => 'AdministrativeArea',
-                    'name' => 'Bogor',
-                ],
-                [
-                    '@type' => 'AdministrativeArea',
-                    'name' => 'Jabodetabek',
-                ],
-                [
-                    '@type' => 'Country',
-                    'name' => 'Indonesia',
-                ],
+                ['@type' => 'City', 'name' => 'Bogor'],
+                ['@type' => 'AdministrativeArea', 'name' => 'Ciawi'],
+                ['@type' => 'AdministrativeArea', 'name' => 'Cibinong'],
+                ['@type' => 'AdministrativeArea', 'name' => 'Sentul'],
+                ['@type' => 'AdministrativeArea', 'name' => 'Citeureup'],
+                ['@type' => 'AdministrativeArea', 'name' => 'Gunung Putri'],
+                ['@type' => 'AdministrativeArea', 'name' => 'Jabodetabek'],
+                ['@type' => 'Country', 'name' => 'Indonesia'],
             ],
             'offers' => [
                 '@type' => 'AggregateOffer',
@@ -1266,8 +1263,8 @@ class HomeController extends Controller
     public function hardwareService()
     {
         $settings = $this->getCommonSettings();
-        $settings['meta_title'] = 'Jasa Pengadaan Komputer & Laptop Kantor Murah Bogor | NazwaGraha';
-        $settings['meta_description'] = 'Jasa pengadaan komputer PC kantor, laptop bisnis, printer, UPS, dan hardware IT bergaransi resmi distributor di Bogor & Jabodetabek. Siap pakai, diantar & disetting langsung di kantor.';
+        $settings['meta_title'] = 'Jasa Pengadaan Komputer & IT Kantor Bogor | NazwaGraha';
+        $settings['meta_description'] = 'Pengadaan komputer PC kantor, laptop, UPS & server NAS di Bogor, Citeureup, Gunung Putri & Cibinong. 100% baru garansi distributor resmi. Minta RAB WA!';
         $settings['canonical_url'] = url('/pengadaan-komputer');
 
         $packages = [
@@ -1416,8 +1413,11 @@ class HomeController extends Controller
         $schemaLocalBusiness = [
             '@context' => 'https://schema.org',
             '@type' => 'ProfessionalService',
-            'name' => 'NazwaGraha - Jasa Pengadaan Komputer & Hardware IT',
+            '@id' => url('/').'#localbusiness',
+            'name' => 'PT. Nazwa Graha Pratama (NazwaGraha)',
+            'alternateName' => 'NazwaGraha',
             'image' => asset('assets/images/hero-technology.webp'),
+            'logo' => asset('assets/images/logo-nazwagraha.webp'),
             'telephone' => '+62'.ltrim($settings['phone'] ?? '081298506111', '0'),
             'email' => $settings['email'] ?? 'nazwagraha@gmail.com',
             'hasMap' => 'https://maps.google.com/?q='.($settings['geo_latitude'] ?? '-6.6698').','.($settings['geo_longitude'] ?? '106.8532'),
@@ -1435,32 +1435,28 @@ class HomeController extends Controller
                 'latitude' => $settings['geo_latitude'],
                 'longitude' => $settings['geo_longitude'],
             ],
-            'url' => url('/pengadaan-komputer'),
+            'url' => url('/'),
         ];
 
         $schemaService = [
             '@context' => 'https://schema.org',
             '@type' => 'Service',
+            '@id' => url('/pengadaan-komputer').'#service',
             'name' => 'Jasa Pengadaan Komputer & Hardware IT Kantor',
             'serviceType' => 'Computer Hardware Procurement',
+            'url' => url('/pengadaan-komputer'),
             'provider' => [
-                '@type' => 'ProfessionalService',
-                'name' => 'NazwaGraha',
-                'url' => url('/'),
+                '@id' => url('/').'#localbusiness',
             ],
             'areaServed' => [
-                [
-                    '@type' => 'AdministrativeArea',
-                    'name' => 'Bogor',
-                ],
-                [
-                    '@type' => 'AdministrativeArea',
-                    'name' => 'Jabodetabek',
-                ],
-                [
-                    '@type' => 'Country',
-                    'name' => 'Indonesia',
-                ],
+                ['@type' => 'City', 'name' => 'Bogor'],
+                ['@type' => 'AdministrativeArea', 'name' => 'Ciawi'],
+                ['@type' => 'AdministrativeArea', 'name' => 'Cibinong'],
+                ['@type' => 'AdministrativeArea', 'name' => 'Sentul'],
+                ['@type' => 'AdministrativeArea', 'name' => 'Citeureup'],
+                ['@type' => 'AdministrativeArea', 'name' => 'Gunung Putri'],
+                ['@type' => 'AdministrativeArea', 'name' => 'Jabodetabek'],
+                ['@type' => 'Country', 'name' => 'Indonesia'],
             ],
         ];
 
@@ -1523,8 +1519,8 @@ class HomeController extends Controller
     public function maintenanceService()
     {
         $settings = $this->getCommonSettings();
-        $settings['meta_title'] = 'Jasa Konsultan IT & Maintenance Komputer Kantor Murah Bogor | NazwaGraha';
-        $settings['meta_description'] = 'Jasa konsultan IT, maintenance komputer kantor rutin, pembersihan virus, backup data, perbaikan jaringan, dan IT support on-site & remote di Bogor & Jabodetabek. Lebih hemat dari staf IT sendiri.';
+        $settings['meta_title'] = 'Jasa Konsultan IT & Maintenance SLA Bogor | NazwaGraha';
+        $settings['meta_description'] = 'Jasa konsultan IT & kontrak SLA maintenance komputer kantor di Bogor, Ciawi, Sentul & Citeureup mulai Rp 350rb. Respon cepat on-site/remote. Chat WA!';
         $settings['canonical_url'] = url('/konsultan-it-maintenance');
 
         $packages = [
@@ -1671,8 +1667,11 @@ class HomeController extends Controller
         $schemaLocalBusiness = [
             '@context' => 'https://schema.org',
             '@type' => 'ProfessionalService',
-            'name' => 'NazwaGraha - Jasa Konsultan IT & Maintenance Komputer',
+            '@id' => url('/').'#localbusiness',
+            'name' => 'PT. Nazwa Graha Pratama (NazwaGraha)',
+            'alternateName' => 'NazwaGraha',
             'image' => asset('assets/images/hero-technology.webp'),
+            'logo' => asset('assets/images/logo-nazwagraha.webp'),
             'telephone' => '+62'.ltrim($settings['phone'] ?? '081298506111', '0'),
             'email' => $settings['email'] ?? 'nazwagraha@gmail.com',
             'hasMap' => 'https://maps.google.com/?q='.($settings['geo_latitude'] ?? '-6.6698').','.($settings['geo_longitude'] ?? '106.8532'),
@@ -1690,32 +1689,28 @@ class HomeController extends Controller
                 'latitude' => $settings['geo_latitude'],
                 'longitude' => $settings['geo_longitude'],
             ],
-            'url' => url('/konsultan-it-maintenance'),
+            'url' => url('/'),
         ];
 
         $schemaService = [
             '@context' => 'https://schema.org',
             '@type' => 'Service',
+            '@id' => url('/konsultan-it-maintenance').'#service',
             'name' => 'Jasa Konsultan IT & Maintenance Komputer Kantor',
             'serviceType' => 'IT Consulting & Maintenance',
+            'url' => url('/konsultan-it-maintenance'),
             'provider' => [
-                '@type' => 'ProfessionalService',
-                'name' => 'NazwaGraha',
-                'url' => url('/'),
+                '@id' => url('/').'#localbusiness',
             ],
             'areaServed' => [
-                [
-                    '@type' => 'AdministrativeArea',
-                    'name' => 'Bogor',
-                ],
-                [
-                    '@type' => 'AdministrativeArea',
-                    'name' => 'Jabodetabek',
-                ],
-                [
-                    '@type' => 'Country',
-                    'name' => 'Indonesia',
-                ],
+                ['@type' => 'City', 'name' => 'Bogor'],
+                ['@type' => 'AdministrativeArea', 'name' => 'Ciawi'],
+                ['@type' => 'AdministrativeArea', 'name' => 'Cibinong'],
+                ['@type' => 'AdministrativeArea', 'name' => 'Sentul'],
+                ['@type' => 'AdministrativeArea', 'name' => 'Citeureup'],
+                ['@type' => 'AdministrativeArea', 'name' => 'Gunung Putri'],
+                ['@type' => 'AdministrativeArea', 'name' => 'Jabodetabek'],
+                ['@type' => 'Country', 'name' => 'Indonesia'],
             ],
         ];
 
