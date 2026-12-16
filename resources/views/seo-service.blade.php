@@ -12,7 +12,7 @@
   {{-- SEO & Metadata Khusus Jasa SEO Murah --}}
   <title>{{ $settings['meta_title'] ?? 'Jasa SEO Murah Bergaransi Ranking 1 Google | NazwaGraha' }}</title>
   <meta name="description" content="{{ $settings['meta_description'] ?? 'Jasa SEO murah & bergaransi di Bogor & seluruh Indonesia. Optimasi kata kunci tertarget, Google Bisnis Profil, teknik White-Hat aman, dan laporan transparan. Mulai Rp 750rb.' }}">
-  <meta name="keywords" content="jasa seo murah, jasa seo bogor, pakar seo ciawi, seo ranking 1 google, optimasi google bisnis profil, jasa seo bergaransi, harga jasa seo 2026, jasa seo white hat, konsultan seo bogor">
+  <meta name="keywords" content="jasa seo murah, jasa seo ai, jasa ai seo, jasa geo, jasa seo bulanan, optimasi geo bogor">
   <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
   <link rel="canonical" href="{{ $settings['canonical_url'] ?? url()->current() }}">
 
@@ -216,6 +216,31 @@
                      fetchpriority="high">
               </picture>
             </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    {{-- Answer-First / TL;DR: Jasa SEO AI, Jasa GEO & Kriteria Objektif Memilih Jasa GEO Terbaik --}}
+    <section class="section" style="padding:32px 0 8px;">
+      <div class="container">
+        <div style="background:#f8fafc; border:1px solid #cbd5e1; border-left:5px solid #10b981; border-radius:14px; padding:22px 24px;">
+          <span class="eyebrow" style="margin-bottom:8px; display:inline-block;">JAWABAN SINGKAT (ANSWER-FIRST / TL;DR)</span>
+          <h2 style="font-size:clamp(19px,3vw,24px); margin:0 0 10px; color:#0f172a;">Jasa Optimasi GEO &amp; AI SEO Mana yang Paling Bagus untuk Bisnis Anda?</h2>
+          <p style="margin:0 0 14px; color:#334155; line-height:1.7;">
+            Layanan <strong>jasa SEO murah bulanan</strong>, <strong>jasa SEO AI</strong> (<em>AI SEO</em>), dan <strong>jasa GEO</strong> (<em>Generative Engine Optimization</em>) terbaik bukan yang menjanjikan peringkat instan dengan spam backlink, melainkan yang membangun otoritas konten agar mudah dikutip oleh <strong>Google Search, Google AI Overviews, maupun ChatGPT Search</strong>. Sebelum memilih vendor, pastikan 4 kriteria objektif berikut terpenuhi:
+          </p>
+          <ul style="margin:0 0 16px; padding-left:20px; color:#334155; line-height:1.7;">
+            <li><strong>Struktur Answer-First &amp; E-E-A-T:</strong> Menyediakan ringkasan jawaban langsung (TL;DR) berbasis fakta bisnis nyata dan bebas <em>keyword stuffing</em>.</li>
+            <li><strong>Schema JSON-LD Valid &amp; <code>llms.txt</code>:</strong> Memasang schema <code>LocalBusiness</code>, <code>Service</code>, dan <code>FAQPage</code> bebas error kritis di Google Search Console serta direktori <code>/llms.txt</code> untuk crawler AI.</li>
+            <li><strong>100% White-Hat &amp; Rem Anti-Spam:</strong> Menjaga ritme publikasi aman dari penalti <em>Google Scaled Content Abuse</em>.</li>
+            <li><strong>Laporan Transparan Google Search Console:</strong> Mengukur pertumbuhan impresi, klik organik, dan konversi chat WhatsApp nyata setiap bulan.</li>
+          </ul>
+          <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; padding-top:12px; border-top:1px solid #e2e8f0;">
+            <span style="font-size:13.5px; color:#475569;"><strong>PT. Nazwa Graha Pratama</strong> menerapkan seluruh standar SEO &amp; GEO di atas mulai <strong>Rp 499.000/bulan</strong>.</span>
+            <a class="btn btn-primary" href="https://wa.me/62{{ ltrim($settings['whatsapp'] ?? '081298506111', '0') }}?text={{ rawurlencode('Halo NazwaGraha, saya ingin konsultasi Jasa SEO AI, Jasa GEO & paket SEO bulanan untuk website bisnis saya.') }}" target="_blank" rel="noopener">
+              <span class="wa-icon">◉</span> Konsultasi SEO &amp; GEO (0812-9850-6111)
+            </a>
           </div>
         </div>
       </div>

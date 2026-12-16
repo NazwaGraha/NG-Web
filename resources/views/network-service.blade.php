@@ -12,7 +12,7 @@
   {{-- SEO & Metadata Khusus Instalasi Jaringan LAN --}}
   <title>{{ $settings['meta_title'] ?? 'Jasa Instalasi Jaringan LAN & Wi-Fi Kantor Murah Bogor | NazwaGraha' }}</title>
   <meta name="description" content="{{ $settings['meta_description'] ?? 'Jasa instalasi jaringan LAN, penarikan kabel UTP/STP Cat6, setting Router Mikrotik & Cisco, Wi-Fi kantor, server rack & troubleshooting di Bogor & Jabodetabek. Bergaransi & rapi.' }}">
-  <meta name="keywords" content="jasa instalasi jaringan lan, jasa pasang lan bogor, jasa tarik kabel utp ciawi, setting mikrotik kantor, instalasi wifi kantor, jasa rapihin kabel server, teknisi jaringan komputer bogor, pasang rack server">
+  <meta name="keywords" content="jasa instalasi jaringan bogor, instalasi kabel lan ciawi, jaringan kantor citeureup gunung putri, setting mikrotik sentul cibinong">
   <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
   <link rel="canonical" href="{{ $settings['canonical_url'] ?? url()->current() }}">
 
@@ -216,6 +216,25 @@
                      fetchpriority="high">
               </picture>
             </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    {{-- Answer-First / Cakupan Lokal Jasa Instalasi Jaringan Bogor --}}
+    <section class="section" style="padding:32px 0 8px;">
+      <div class="container">
+        <div style="background:#f8fafc; border:1px solid #cbd5e1; border-left:5px solid #0284c7; border-radius:14px; padding:22px 24px;">
+          <span class="eyebrow" style="margin-bottom:8px; display:inline-block;">CAKUPAN TEKNISI ON-SITE BOGOR &amp; SEKITARNYA</span>
+          <h2 style="font-size:clamp(19px,3vw,24px); margin:0 0 10px; color:#0f172a;">Jasa Instalasi Jaringan Bogor: Melayani Ciawi, Citeureup, Gunung Putri, Sentul &amp; Cibinong</h2>
+          <p style="margin:0 0 14px; color:#334155; line-height:1.7;">
+            Butuh <strong>jasa instalasi jaringan Bogor</strong> untuk kantor, ruko, klinik, sekolah, gudang, maupun pabrik? Tim teknisi lapangan <strong>PT. Nazwa Graha Pratama</strong> berbasis di <strong>Ciawi, Bogor</strong> siap survei langsung ke <strong>Kota Bogor, Kabupaten Bogor, Citeureup, Gunung Putri, Sentul, hingga Cibinong</strong> untuk penarikan kabel LAN UTP Cat6 full copper dalam pipa conduit, perapihan rack server berlabel permanen, manajemen bandwidth MikroTik bebas RTO, serta instalasi Wi-Fi bisnis mulai <strong>Rp 650.000</strong>.
+          </p>
+          <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; padding-top:12px; border-top:1px solid #e2e8f0;">
+            <span style="font-size:13.5px; color:#475569;">Tersedia pengerjaan malam/akhir pekan agar operasional kantor tidak terganggu.</span>
+            <a class="btn btn-primary" href="https://wa.me/62{{ ltrim($settings['whatsapp'] ?? '081298506111', '0') }}?text={{ rawurlencode('Halo NazwaGraha, saya butuh Jasa Instalasi Jaringan LAN & Wi-Fi di area Bogor. Bisa jadwalkan survei lokasi?') }}" target="_blank" rel="noopener">
+              <span class="wa-icon">◉</span> Jadwalkan Survei WA (0812-9850-6111)
+            </a>
           </div>
         </div>
       </div>

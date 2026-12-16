@@ -472,8 +472,8 @@ class HomeController extends Controller
     public function websiteService()
     {
         $settings = $this->getCommonSettings();
-        $settings['meta_title'] = 'Jasa Pembuatan Website Murah Bogor Mulai 499rb | NazwaGraha';
-        $settings['meta_description'] = 'Jasa pembuatan website murah di Bogor, Ciawi, Sentul & Cibinong mulai Rp 499rb. Cepat PageSpeed 95+, gratis domain & SSL, garansi resmi. Chat WA sekarang!';
+        $settings['meta_title'] = 'Jasa Pembuatan Website Murah UMKM Jabodetabek | NazwaGraha';
+        $settings['meta_description'] = 'Jasa pembuatan website UMKM murah & termurah di Jabodetabek & Bogor mulai Rp 499rb. Cepat PageSpeed 95+, gratis domain, SSL & SEO dasar. Chat WA!';
         $settings['canonical_url'] = url('/jasa-pembuatan-website-murah');
 
         $packages = [
@@ -738,8 +738,8 @@ class HomeController extends Controller
     public function seoService()
     {
         $settings = $this->getCommonSettings();
-        $settings['meta_title'] = 'Jasa SEO Murah Bogor & GEO AI Mulai 499rb | NazwaGraha';
-        $settings['meta_description'] = 'Jasa SEO murah & GEO AI di Bogor, Ciawi, Cibinong & Sentul mulai Rp 499rb. Teknik White-Hat aman, optimasi Google Maps & laporan transparan. Chat WA!';
+        $settings['meta_title'] = 'Jasa SEO Murah, Jasa SEO AI & GEO Bulanan | NazwaGraha';
+        $settings['meta_description'] = 'Jasa SEO murah bulanan, jasa AI SEO & optimasi GEO untuk Google AI Overviews dan ChatGPT Search mulai Rp 499rb. White-Hat aman & laporan GSC. Chat WA!';
         $settings['canonical_url'] = url('/jasa-seo-murah');
 
         $packages = [
@@ -875,6 +875,10 @@ class HomeController extends Controller
                 'answer' => 'Tidak perlu. Kami akan melakukan perbaikan pada halaman yang sudah ada (On-Page SEO), menyempurnakan struktur judul, deskripsi, kecepatan loading, dan menambahkan artikel pendukung tanpa mengubah tampilan utama website Anda.',
             ],
             (object) [
+                'question' => 'Jasa optimasi GEO mana yang paling bagus untuk tampil di Google AI Overviews & ChatGPT?',
+                'answer' => 'Jasa optimasi GEO yang bagus dinilai dari kriteria objektif: menerapkan struktur jawaban langsung (Answer-First / TL;DR), validasi Schema JSON-LD (Article, FAQPage, LocalBusiness) tanpa error GSC, penyediaan llms.txt untuk crawler AI, teknik White-Hat, serta laporan transparan berbasis data Google Search Console—seluruh standar ini diterapkan resmi oleh PT. Nazwa Graha Pratama.',
+            ],
+            (object) [
                 'question' => 'Apakah saya akan menerima laporan perkembangan setiap bulannya?',
                 'answer' => 'Ya, setiap akhir periode pengerjaan bulanan, kami akan mengirimkan laporan perkembangan posisi kata kunci, lonjakan impresi, dan grafik klik pengunjung yang bersumber langsung dari Google Search Console secara transparan.',
             ],
@@ -1001,8 +1005,8 @@ class HomeController extends Controller
     public function networkService()
     {
         $settings = $this->getCommonSettings();
-        $settings['meta_title'] = 'Jasa Instalasi Jaringan LAN & Wi-Fi Bogor | NazwaGraha';
-        $settings['meta_description'] = 'Jasa instalasi jaringan LAN Cat6, MikroTik & Wi-Fi kantor di Bogor, Ciawi, Citeureup & Gunung Putri mulai Rp 650rb. Rapi, bebas RTO & bergaransi. Chat WA!';
+        $settings['meta_title'] = 'Jasa Instalasi Jaringan Bogor (LAN & Wi-Fi) | NazwaGraha';
+        $settings['meta_description'] = 'Jasa instalasi jaringan Bogor (LAN Cat6, MikroTik & Wi-Fi kantor) melayani Ciawi, Citeureup, Gunung Putri, Sentul & Cibinong mulai Rp 650rb. Chat WA!';
         $settings['canonical_url'] = url('/instalasi-jaringan-lan');
 
         $packages = [

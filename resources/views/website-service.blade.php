@@ -12,7 +12,7 @@
   {{-- SEO & Metadata Khusus Jasa Pembuatan Website Murah --}}
   <title>{{ $settings['meta_title'] ?? 'Jasa Pembuatan Website Murah, Profesional & Bergaransi | NazwaGraha' }}</title>
   <meta name="description" content="{{ $settings['meta_description'] ?? 'Jasa pembuatan website murah terbaik di Bogor, Ciawi & seluruh Indonesia. Desain modern, loading super cepat PageSpeed 95+, gratis domain (.com) & SSL, SEO friendly, dan 100% hak milik aset.' }}">
-  <meta name="keywords" content="jasa pembuatan website murah, jasa website bogor, bikin website murah ciawi, jasa web company profile, bikin toko online whatsapp, jasa landing page murah, harga pembuatan website 2026, web developer murah bogor">
+  <meta name="keywords" content="jasa pembuatan website murah, jasa pembuatan website umkm, jasa website termurah di jabodetabek, jasa website bogor">
   <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
   <link rel="canonical" href="{{ $settings['canonical_url'] ?? url()->current() }}">
 
@@ -216,6 +216,25 @@
                      fetchpriority="high">
               </picture>
             </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    {{-- Answer-First / Ringkasan Penawaran Jasa Pembuatan Website UMKM & Jabodetabek --}}
+    <section class="section" style="padding:32px 0 8px;">
+      <div class="container">
+        <div style="background:#f8fafc; border:1px solid #cbd5e1; border-left:5px solid #f47712; border-radius:14px; padding:22px 24px;">
+          <span class="eyebrow" style="margin-bottom:8px; display:inline-block;">RINGKASAN PENAWARAN UMKM &amp; JABODETABEK</span>
+          <h2 style="font-size:clamp(19px,3vw,24px); margin:0 0 10px; color:#0f172a;">Jasa Pembuatan Website UMKM Murah &amp; Terjangkau di Bogor serta Jabodetabek</h2>
+          <p style="margin:0 0 14px; color:#334155; line-height:1.7;">
+            Mencari <strong>jasa pembuatan website UMKM</strong> atau <strong>jasa website termurah di Jabodetabek</strong> yang tetap mengutamakan kualitas kode dan kecepatan? <strong>PT. Nazwa Graha Pratama</strong> menghadirkan paket terima beres mulai <strong>Rp 499.000</strong> (Landing Page Promo) hingga Website Company Profile &amp; Custom Laravel dengan skor <strong>PageSpeed 95+</strong>, gratis domain, SSL HTTPS, optimasi <strong>SEO dasar</strong> siap indeks Google, serta layanan penuh untuk <strong>Bogor, Ciawi, Jakarta, Depok, Tangerang, Bekasi</strong>, dan seluruh Indonesia.
+          </p>
+          <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; padding-top:12px; border-top:1px solid #e2e8f0;">
+            <span style="font-size:13.5px; color:#475569;">100% hak milik domain &amp; hosting penuh, pengerjaan 3–5 hari kerja, garansi revisi resmi.</span>
+            <a class="btn btn-primary" href="https://wa.me/62{{ ltrim($settings['whatsapp'] ?? '081298506111', '0') }}?text={{ rawurlencode('Halo NazwaGraha, saya ingin konsultasi paket Jasa Pembuatan Website UMKM Murah di Bogor/Jabodetabek.') }}" target="_blank" rel="noopener">
+              <span class="wa-icon">◉</span> Chat WA 0812-9850-6111
+            </a>
           </div>
         </div>
       </div>
