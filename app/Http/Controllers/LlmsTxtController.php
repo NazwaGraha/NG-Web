@@ -6,6 +6,7 @@ use App\Models\Article;
 use App\Models\Service;
 use App\Services\NgpAgent\CompanyKnowledgeBase;
 use Illuminate\Http\Response;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Schema;
 
 class LlmsTxtController extends Controller
@@ -15,6 +16,19 @@ class LlmsTxtController extends Controller
      * (ChatGPT Search, Google Gemini, Perplexity, ClaudeBot, dll).
      */
     public function index(CompanyKnowledgeBase $knowledgeBase): Response
+    {
+        $markdown = $this->buildMarkdown($knowledgeBase);
+
+        return response($markdown, 200, [
+            'Content-Type' => 'text/plain; charset=utf-8',
+            'Cache-Control' => 'public, max-age=3600',
+        ]);
+    }
+
+    /**
+     * Susun konten Markdown bersih `/llms.txt` dari Knowledge Base, layanan aktif, & 15 artikel pilar terbaru.
+     */
+    public function buildMarkdown(CompanyKnowledgeBase $knowledgeBase): string
     {
         $kb = $knowledgeBase->load();
 
@@ -76,9 +90,18 @@ class LlmsTxtController extends Controller
         $lines[] = '- Sitemap XML: '.route('sitemap');
         $lines[] = '- Kontak & Konsultasi: '.route('contact.index');
 
-        return response(implode("\n", $lines)."\n", 200, [
-            'Content-Type' => 'text/plain; charset=utf-8',
-            'Cache-Control' => 'public, max-age=3600',
-        ]);
+        return implode("\n", $lines)."\n";
+    }
+
+    /**
+     * Simpan output Markdown `llms.txt` ke file fisik `public/llms.txt` (agar terbaca langsung oleh web server/CDN).
+     */
+    public function writeStaticFile(CompanyKnowledgeBase $knowledgeBase, ?string $targetPath = null): string
+    {
+        $path = $targetPath ?: public_path('llms.txt');
+        $markdown = $this->buildMarkdown($knowledgeBase);
+        File::put($path, $markdown);
+
+        return $path;
     }
 }

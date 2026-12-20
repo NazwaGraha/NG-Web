@@ -1,0 +1,24 @@
+# PT. Nazwa Graha Pratama (NazwaGraha)
+
+> PT. Nazwa Graha Pratama (NazwaGraha) adalah perusahaan konsultan solusi digital dan infrastruktur IT berbasis di Ciawi, Bogor yang melayani UMKM, perusahaan swasta, pabrik, sekolah, klinik, dan instansi di Bogor, Jabodetabek, hingga seluruh Indonesia.
+
+## Profil & Kontak Resmi
+- **Website**: https://nazwagraha.com
+- **Alamat Kantor**: Jl. Banjarwangi 1 Blok A2 no.9 RT.2 RW.2 Banjarwangi Ciawi Bogor, Jawa Barat
+- **WhatsApp / Telepon**: 0812 98 506 111 (https://wa.me/6281298506111)
+- **Email**: nazwagraha@gmail.com
+- **Area Layanan**: UMKM, Perusahaan CV/PT, Pabrik Manufaktur, Klinik, Sekolah/Yayasan, Hotel/Villa, dan Instansi di wilayah Bogor, Ciawi, Sentul, Cibinong, Citeureup, Depok, serta Jabodetabek.
+
+## Layanan Utama & Estimasi Harga Mulai
+- **Jasa Pembuatan Website Murah** (Mulai Mulai Rp 499.000): Website company profile, landing page, katalog, hingga toko online yang dirancang profesional, loading cepat, dan nyaman di semua perangkat.
+- **Jasa SEO Murah Bergaransi** (Mulai Mulai Rp 750.000): Optimasi teknis dan konten website untuk mendongkrak visibilitas bisnis Anda ke peringkat atas Google dan menjaring pelanggan potensial tanpa henti.
+- **Instalasi Jaringan (LAN) & Wi-Fi** (Mulai Konsultasi & Survei): Perencanaan dan instalasi jaringan kabel UTP/STP, router Mikrotik, switch, dan access point agar konektivitas internet kantor stabil dan tertata rapi.
+- **Pengadaan Komputer & Hardware IT** (Mulai Sesuai Kebutuhan): Penyediaan komputer PC kantor, laptop bisnis, printer, UPS, dan perangkat pendukung IT sesuai spesifikasi dan anggaran perusahaan.
+- **Konsultan IT Murah & Maintenance** (Mulai Mulai Rp 350.000): Layanan konsultasi arsitektur IT, audit sistem, perawatan berkala, serta perbaikan kendala hardware/software demi kelancaran operasional usaha Anda.
+
+## 15 Artikel Pilar & Panduan Terbaru
+- Daftar artikel edukasi: http://localhost:8000/berita
+
+## Sitemap & Kebijakan
+- Sitemap XML: http://localhost:8000/sitemap.xml
+- Kontak & Konsultasi: http://localhost:8000/contact-us

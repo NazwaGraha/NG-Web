@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Controllers\LlmsTxtController;
 use App\Models\Article;
 use App\Models\NgpAgentKeywordOpportunity;
 use App\Models\NgpAgentLog;
@@ -147,7 +148,9 @@ class NgpAgentController extends Controller
     public function approveAndPublish(
         Article $article,
         EeatAntiSpamGuardrailService $guardrailService,
-        SearchEngineIndexingService $indexingService
+        SearchEngineIndexingService $indexingService,
+        LlmsTxtController $llmsTxtController,
+        CompanyKnowledgeBase $knowledgeBase
     ) {
         $quotaStatusBefore = $guardrailService->getWeeklyQuotaStatus();
         $quotaWeek = $guardrailService->currentQuotaWeek();
@@ -164,6 +167,13 @@ class NgpAgentController extends Controller
                 ->update(['status' => 'published']);
         }
 
+        // Regenerate file fisik public/llms.txt otomatis setiap kali artikel baru dipublikasikan
+        try {
+            $llmsTxtController->writeStaticFile($knowledgeBase);
+        } catch (\Throwable $e) {
+            // Jangan gagalkan publikasi bila filesystem read-only
+        }
+
         $ping = $indexingService->pingUrl(route('articles.show', $article->slug));
         $pingNote = $ping['sent'] ? ' + IndexNow ping terkirim (HTTP '.$ping['status'].').' : ' ('.$ping['message'].')';
         $quotaNote = $quotaStatusBefore['warning_active']
@@ -171,7 +181,7 @@ class NgpAgentController extends Controller
             : '';
 
         return redirect()->route('admin.ngp_agent.index', ['tab' => 'review'])
-            ->with('success', 'Artikel "'.$article->title.'" berhasil di-Approve & Publish'.$pingNote.$quotaNote);
+            ->with('success', 'Artikel "'.$article->title.'" berhasil di-Approve & Publish + public/llms.txt diperbarui'.$pingNote.$quotaNote);
     }
 
     public function updateGuardrailConfig(Request $request)

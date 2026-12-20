@@ -99,6 +99,15 @@ class NgpAgentSeoGeoConversionTest extends TestCase
         Http::assertSent(fn ($req) => $req->url() === 'https://api.indexnow.org/indexnow'
             && $req['key'] === 'ngp-test-indexnow-key-2026');
 
+        // 3b. Pastikan file fisik public/llms.txt otomatis diperbarui saat approve & publish
+        $this->assertFileExists(public_path('llms.txt'));
+        $this->assertStringContainsString($fresh->title, (string) file_get_contents(public_path('llms.txt')));
+
+        // 3c. Uji command manual php artisan ngp:generate-llms
+        $this->artisan('ngp:generate-llms')
+            ->expectsOutputToContain('File public/llms.txt berhasil dibuat/diperbarui')
+            ->assertExitCode(0);
+
         // 4. Cek 3 tab UI baru di /admin/ngp-agent
         $this->actingAs($admin)->get(route('admin.ngp_agent.index', ['tab' => 'keywords']))->assertStatus(200);
         $this->actingAs($admin)->get(route('admin.ngp_agent.index', ['tab' => 'review']))->assertStatus(200);
