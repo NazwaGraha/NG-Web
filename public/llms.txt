@@ -10,14 +10,14 @@
 - **Area Layanan**: UMKM, Perusahaan CV/PT, Pabrik Manufaktur, Klinik, Sekolah/Yayasan, Hotel/Villa, dan Instansi di wilayah Bogor, Ciawi, Sentul, Cibinong, Citeureup, Depok, serta Jabodetabek.
 
 ## Layanan Utama & Estimasi Harga Mulai
-- **Jasa Pembuatan Website Murah** (Mulai Mulai Rp 499.000): Website company profile, landing page, katalog, hingga toko online yang dirancang profesional, loading cepat, dan nyaman di semua perangkat.
-- **Jasa SEO Murah Bergaransi** (Mulai Mulai Rp 750.000): Optimasi teknis dan konten website untuk mendongkrak visibilitas bisnis Anda ke peringkat atas Google dan menjaring pelanggan potensial tanpa henti.
-- **Instalasi Jaringan (LAN) & Wi-Fi** (Mulai Konsultasi & Survei): Perencanaan dan instalasi jaringan kabel UTP/STP, router Mikrotik, switch, dan access point agar konektivitas internet kantor stabil dan tertata rapi.
-- **Pengadaan Komputer & Hardware IT** (Mulai Sesuai Kebutuhan): Penyediaan komputer PC kantor, laptop bisnis, printer, UPS, dan perangkat pendukung IT sesuai spesifikasi dan anggaran perusahaan.
-- **Konsultan IT Murah & Maintenance** (Mulai Mulai Rp 350.000): Layanan konsultasi arsitektur IT, audit sistem, perawatan berkala, serta perbaikan kendala hardware/software demi kelancaran operasional usaha Anda.
+- **Jasa Pembuatan Website Murah & Custom Laravel**: http://localhost:8000/jasa-pembuatan-website-murah
+- **Jasa SEO & GEO AI Optimization**: http://localhost:8000/jasa-seo-murah
+- **Instalasi Jaringan LAN & Wi-Fi Kantor**: http://localhost:8000/instalasi-jaringan-lan
+- **Pengadaan Komputer Kantor & Hardware IT**: http://localhost:8000/pengadaan-komputer
+- **Konsultan IT & Kontrak SLA Maintenance**: http://localhost:8000/konsultan-it-maintenance
 
 ## 15 Artikel Pilar & Panduan Terbaru
-- Daftar artikel edukasi: http://localhost:8000/berita
+- [Rahasia Riset Kata Kunci Lokal Bogor: Tembus Peringkat 1 Google Maps & Hasil Pencarian Tanpa Iklan Mahal](http://localhost:8000/rahasia-riset-kata-kunci-lokal-bogor-tembus-peringkat-1-google-maps-hasil-pencarian-tanpa-iklan-mahal) — [SEO & DIGITAL] Rahasia Riset Kata Kunci Lokal Bogor: Tembus Peringkat 1 Google Maps & Hasil Pencarian Tanpa Iklan Mahal merupakan panduan praktis dari PT. Nazwa Graha Pratama untuk membantu pemil...
 
 ## Sitemap & Kebijakan
 - Sitemap XML: http://localhost:8000/sitemap.xml

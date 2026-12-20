@@ -52,7 +52,13 @@ class LlmsTxtController extends Controller
             $services = Service::where('is_active', true)->orderBy('sort_order')->get();
             foreach ($services as $svc) {
                 $hasServices = true;
-                $price = ! empty($svc->price_starting_from) ? " (Mulai {$svc->price_starting_from})" : '';
+                $rawPrice = trim((string) ($svc->price_starting_from ?? ''));
+                if ($rawPrice !== '') {
+                    $hasPrefix = (bool) preg_match('/^(mulai|sesuai|konsultasi)\b/i', $rawPrice);
+                    $price = $hasPrefix ? " ({$rawPrice})" : " (Mulai {$rawPrice})";
+                } else {
+                    $price = '';
+                }
                 $lines[] = "- **{$svc->name}**{$price}: {$svc->short_description}";
             }
         }
