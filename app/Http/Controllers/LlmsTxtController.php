@@ -17,12 +17,11 @@ class LlmsTxtController extends Controller
      */
     public function index(CompanyKnowledgeBase $knowledgeBase): Response
     {
-        $markdown = $this->buildMarkdown($knowledgeBase);
+        $content = $this->buildMarkdown($knowledgeBase);
 
-        return response($markdown, 200, [
-            'Content-Type' => 'text/plain; charset=utf-8',
-            'Cache-Control' => 'public, max-age=3600',
-        ]);
+        return response($content, 200)
+            ->header('Content-Type', 'text/plain; charset=utf-8')
+            ->header('Cache-Control', 'public, max-age=3600');
     }
 
     /**
