@@ -3,6 +3,7 @@
 namespace App\Services\NgpAgent;
 
 use App\Models\Article;
+use App\Models\Category;
 use App\Models\NgpAgentKeywordOpportunity;
 use App\Models\Service;
 use Illuminate\Support\Collection;
@@ -21,6 +22,103 @@ class IntentKeywordStrategistService
         'Gunung Putri',
         'Sukabumi',
     ];
+
+    /**
+     * Rotasi Kategori Round-Robin (V3 — Jadwal 2 Hari Sekali):
+     * 1. Membaca kategori aktif/tersedia dari tabel `categories` (prioritas utama),
+     *    dilengkapi distinct kategori dari `articles` / `services` / default 6 pilar bila kosong.
+     * 2. Mengecek kategori artikel terakhir buatan NGP Agent (`generated_by_agent = true`).
+     * 3. Memilih kategori berikutnya secara bergantian (round-robin) agar artikel tidak
+     *    menumpuk hanya di satu kategori (misal Website saja).
+     */
+    public function selectNextCategoryRoundRobin(): string
+    {
+        $pool = [];
+
+        try {
+            if (Schema::hasTable('categories')) {
+                $catNames = Category::query()->orderBy('id')->pluck('name')
+                    ->map(fn ($c) => trim((string) $c))
+                    ->filter(fn ($c) => $c !== '' && strtolower($c) !== 'umum')
+                    ->values()
+                    ->all();
+                $pool = array_merge($pool, $catNames);
+            }
+        } catch (\Throwable $e) {
+            // fallback di bawah
+        }
+
+        // Jika tabel categories belum terisi >= 2 kategori, gabungkan dari articles / services / 6 pilar default
+        if (count($pool) < 2) {
+            try {
+                if (Schema::hasTable('articles')) {
+                    $artCats = Article::query()
+                        ->whereNotNull('category')
+                        ->distinct()
+                        ->pluck('category')
+                        ->map(fn ($c) => trim((string) $c))
+                        ->filter(fn ($c) => $c !== '' && strtolower($c) !== 'umum')
+                        ->all();
+                    $pool = array_merge($pool, $artCats);
+                }
+            } catch (\Throwable $e) {
+                // ignore
+            }
+
+            $defaults = [
+                'Pembuatan Website',
+                'SEO & GEO',
+                'Jaringan LAN & Server',
+                'Troubleshooting Komputer',
+                'Konsultan & Maintenance IT',
+                'Pengadaan Hardware IT',
+            ];
+            $pool = array_merge($pool, $defaults);
+        }
+
+        // Hilangkan duplikat case-insensitive sambil mempertahankan urutan deterministik
+        $uniquePool = [];
+        $seenLower = [];
+        foreach ($pool as $name) {
+            $lower = mb_strtolower($name);
+            if (! in_array($lower, $seenLower, true)) {
+                $seenLower[] = $lower;
+                $uniquePool[] = $name;
+            }
+        }
+
+        if (count($uniquePool) <= 1) {
+            return $uniquePool[0] ?? 'Pembuatan Website';
+        }
+
+        // Cek kategori artikel terakhir yang dibuat oleh NGP Agent
+        $lastAgentCategory = null;
+        try {
+            if (Schema::hasTable('articles') && Schema::hasColumn('articles', 'generated_by_agent')) {
+                $lastAgentCategory = Article::query()
+                    ->where('generated_by_agent', true)
+                    ->orderByDesc('id')
+                    ->value('category');
+            }
+        } catch (\Throwable $e) {
+            // ignore
+        }
+
+        if (empty($lastAgentCategory)) {
+            return $uniquePool[0];
+        }
+
+        $lastLower = mb_strtolower(trim((string) $lastAgentCategory));
+        $lastIndex = array_search($lastLower, $seenLower, true);
+
+        if ($lastIndex !== false) {
+            $nextIndex = ($lastIndex + 1) % count($uniquePool);
+
+            return $uniquePool[$nextIndex];
+        }
+
+        return $uniquePool[0];
+    }
 
     /**
      * Modul A: Hasilkan 5 usulan kata kunci lokal berorientasi Commercial & Transactional Intent

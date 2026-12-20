@@ -81,11 +81,11 @@
     <div class="col-md-3 col-sm-6">
       <div class="panel panel-default" style="border-radius: 10px; border-left: 4px solid #0284c7;">
         <div class="panel-body">
-          <div class="text-muted small">JADWAL HARIAN BERIKUTNYA</div>
+          <div class="text-muted small">JADWAL OTOMATIS (2 HARI SEKALI)</div>
           <h3 style="margin: 6px 0 4px; font-weight: 800; color: #0369a1; font-size: 19px;">
             {{ $nextRun->format('d M Y, H:i') }}
           </h3>
-          <small class="text-muted">Timezone: <strong>{{ $config['timezone'] }}</strong></small>
+          <small class="text-muted">Rotasi Kategori • Timezone: <strong>{{ $config['timezone'] }}</strong></small>
         </div>
       </div>
     </div>
@@ -558,7 +558,7 @@
           <div class="col-md-3">
             <div class="form-group">
               <label>Minimal Jumlah Kata</label>
-              <input type="number" name="min_words" class="form-control" min="1000" max="6000" value="{{ $config['min_words'] }}" required>
+              <input type="number" name="min_words" class="form-control" min="2500" max="6000" value="{{ $config['min_words'] }}" required>
             </div>
           </div>
           <div class="col-md-3">

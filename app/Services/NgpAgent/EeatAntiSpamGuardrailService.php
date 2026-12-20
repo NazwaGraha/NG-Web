@@ -123,9 +123,9 @@ class EeatAntiSpamGuardrailService
     {
         $score = 0;
         $wordCount = (int) ($data['word_count'] ?? 0);
-        if ($wordCount >= 1100) {
+        if ($wordCount >= 2500) {
             $score += 25;
-        } elseif ($wordCount >= 800) {
+        } elseif ($wordCount >= 1500) {
             $score += 15;
         }
 

@@ -4,6 +4,7 @@ namespace App\Services\NgpAgent\Staff;
 
 use App\Models\Article;
 use App\Models\Category;
+use App\Services\NgpAgent\IntentKeywordStrategistService;
 use App\Services\NgpAgent\NgpAgentConfig;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
@@ -11,7 +12,8 @@ use Illuminate\Support\Str;
 class KeywordStrategist
 {
     public function __construct(
-        protected NgpAgentConfig $agentConfig
+        protected NgpAgentConfig $agentConfig,
+        protected IntentKeywordStrategistService $intentStrategist
     ) {}
     /**
      * Bank Topik Layanan Utama PT. Nazwa Graha Pratama (NGP).
@@ -707,9 +709,8 @@ class KeywordStrategist
         $existingTitles = $existingArticles->pluck('title')->filter()->toArray();
         $existingKeywords = $existingArticles->pluck('focus_keyword')->filter()->map(fn ($k) => strtolower(trim($k)))->toArray();
 
-        // 1. Pilih kategori secara RANDOM BERGANTIAN dari tabel `categories` (anti kategori sama berturut-turut)
-        $selectedCategoryRecord = $this->pickNextRotatingCategory($existingArticles);
-        $selectedCategoryName = $selectedCategoryRecord['name'];
+        // 1. Pilih kategori berikutnya secara ROUND-ROBIN (V3) via IntentKeywordStrategistService
+        $selectedCategoryName = $this->intentStrategist->selectNextCategoryRoundRobin();
         $domainKey = self::resolveDomainKey($selectedCategoryName);
 
         // 2. Cari pilar layanan yang cocok dengan domainKey kategori terpilih

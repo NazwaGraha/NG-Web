@@ -31,7 +31,7 @@ class SeniorContentWriter
     {
         $apiKey = config('ngp_agent.gemini.api_key');
 
-        $minWords = max(1100, $this->agentConfig->minWords());
+        $minWords = max(2500, $this->agentConfig->minWords());
 
         if (! empty($apiKey)) {
             $generatedViaAi = $this->generateWithGemini($topicData, $apiKey);
@@ -44,8 +44,8 @@ class SeniorContentWriter
             }
         }
 
-        // Fallback V2 Padat & Tajam (1.100 - 1.400 kata, maks 6 bagian, anti-stuffing <= 4x exact match)
-        return $this->generateFocusedV2Article($topicData);
+        // Fallback V3 Mendalam >= 2.500 kata, bahasa manusia alami, bebas boilerplate, anti-stuffing <= 4x exact match
+        return $this->generateFocusedV3Article($topicData);
     }
 
     protected function resolveServiceUrl(string $category): string
@@ -75,27 +75,28 @@ class SeniorContentWriter
 
         return <<<GUARDRAIL
 ====================================================================
-[ANTI-STUFFING & CONVERSION COPYWRITING GUARDRAIL — ATURAN WAJIB]
+[NGP AGENT V3 — ANTI-STUFFING & CONVERSION COPYWRITING GUARDRAIL]
 ====================================================================
-1. Batas Kemunculan Focus Keyword:
-   - Gunakan frasa exact-match "{$focus}" secara persis MAKSIMAL 4 hingga 5 kali saja di seluruh artikel (1x di Judul H1, 1x di paragraf pembuka, 1x di salah satu subjudul H2, dan 1x di kesimpulan — maksimal 3–4x di dalam body HTML) dengan penulisan huruf kapital yang sesuai kaidah EYD.
-   - Untuk sisa paragraf lainnya, WAJIB gunakan variasi sinonim alami yang mengalir seperti kalimat konsultan manusia.
+1. Batas Kemunculan Focus Keyword (Anti-Stuffing):
+   - Gunakan frasa exact-match "{$focus}" secara persis MAKSIMAL 4 hingga 5 kali saja di seluruh artikel (1x di Judul H1, 1x di paragraf pembuka, 1x di salah satu subjudul H2, dan 1x di kesimpulan) dengan penulisan huruf kapital yang sesuai kaidah EYD.
+   - Untuk sisa paragraf lainnya, WAJIB gunakan variasi sinonim alami, secondary keywords, dan LSI keywords agar mengalir seperti tulisan konsultan IT manusia.
 
-2. Larangan Paragraf Boilerplate Generik:
+2. Larangan Paragraf Boilerplate Generik & Anti-Melebar:
    - DILARANG KERAS menulis bagian tata kelola umum yang bertele-tele seperti "Evaluasi 30-60-90 Hari", "Checklist Keputusan Akhir Umum", atau kalimat klise "spesifikasi material atau teknologi".
-   - Setiap kalimat wajib spesifik membahas topik layanan sesuai judul "{$title}".{$ootLine}
+   - Setiap subjudul H2/H3 dan kalimat wajib menjawab langsung janji pada judul "{$title}".{$ootLine}
 
-3. Panjang Ideal & Struktur Padat:
-   - Tulis artikel dengan panjang ideal 1.100 hingga 1.400 kata (maksimal 6 hingga 7 bagian utama) agar nyaman dibaca pengguna ponsel sampai selesai tanpa kehilangan minat.
+3. Panjang Mendalam & Bahasa Manusia (Minimal 2.500 Kata):
+   - Tulis artikel mendalam minimal 2.500 kata (target ideal 2.600–3.200 kata) yang bernilai tinggi, mengalir natural layaknya konsultan IT berpengalaman berbicara langsung kepada pemilik bisnis/manajer.
 
-4. Wajib Menyertakan Studi Kasus Lokal & FAQ:
-   - Setiap artikel wajib memiliki 1 bagian Studi Kasus Nyata di area Bogor/Sukabumi ({$geo}) dengan hasil terukur.
-   - Wajib menyertakan TEPAT 4 pertanyaan FAQ spesifik (format <h3>Pertanyaan?</h3><p>Jawaban padat</p>) yang relevan dengan keraguan calon pembeli sebelum memesan layanan, sehingga dapat diparsing otomatis menjadi FAQPage Schema JSON-LD.
+4. Wajib Menyertakan 1–2 Studi Kasus Lokal, Harga DB & 4–5 FAQ:
+   - Sertakan akar masalah nyata sesuai wilayah target ({$geo}) dan 1–2 studi kasus praktis penerapan solusi oleh PT. Nazwa Graha Pratama dengan hasil terukur.
+   - Ambil estimasi investasi dari database `services` (dilarang mengarang harga).
+   - Wajib menyertakan 4–5 pertanyaan FAQ spesifik (format <h3>Pertanyaan?</h3><p>Jawaban mendalam</p>) yang siap diparsing menjadi FAQPage Schema JSON-LD.
 GUARDRAIL;
     }
 
     /**
-     * System Prompt V2: Anti-Stuffing, Bebas Boilerplate, 1.100-1.400 Kata, 6-7 Bagian Utama.
+     * System Prompt V3: Mendalam >= 2.500 Kata, Anti-Stuffing, Bebas Boilerplate, 1-2 Studi Kasus, 4-5 FAQ.
      */
     protected function generateWithGemini(array $topicData, string $apiKey): ?string
     {
@@ -122,20 +123,21 @@ Anda adalah Principal SEO Strategist, Senior IT Consultant, dan Conversion Copyw
 
 {$guardrailPrompt}
 
-STRUKTUR WAJIB ARTIKEL (6–7 BAGIAN UTAMA, 1.100–1.400 KATA):
+STRUKTUR WAJIB ARTIKEL V3 (MINIMAL 2.500 KATA, FOKUS TAJAM):
 1. Ringkasan Inti Panduan (TL;DR 45–60 kata) dalam <div class="article-highlight-box"> di paling atas untuk Google AI Overviews & ChatGPT Search.
-2. <h2>1. Akar Masalah di Lapangan (Wilayah {$geo})</h2> — bedah spesifik kendala "{$problem}".
-3. <h2>2. Studi Kasus Nyata Lokal di Bogor/Sukabumi (PT. Nazwa Graha Pratama)</h2> — 1 contoh penerapan solusi nyata dengan hasil terukur (misal PageSpeed 95+, penurunan RTO, atau peningkatan prospek).
-4. <h2>3. Keunggulan Teknis Solusi</h2> — detail teknis spesifik (Laravel 13, keamanan CSRF/XSS/SQLi, Core Web Vitals, atau standar jaringan Cat6/Mikrotik/SLA sesuai kategori).
-5. <h2>4. Checklist Evaluasi &amp; Tabel Paket Investasi Transparan</h2> — checklist teknis tajam + <div class="table-responsive-wrapper"><table class="article-table"> memakai harga riil dari Konteks RAG database `services`.
-6. <h2>5. Pertanyaan yang Sering Diajukan (FAQ)</h2> — TEPAT 4 pasang <h3>Pertanyaan?</h3><p>Jawaban padat</p> yang menjawab keraguan calon pembeli sebelum memesan, siap diparsing menjadi FAQPage Schema JSON-LD.
-7. <h2>6. Kesimpulan &amp; Langkah Konsultasi</h2> — kesimpulan ringkas sesuai EYD + tautan natural ke {$serviceUrl}.
+2. <h2>1. Akar Masalah di Lapangan pada Wilayah {$geo}</h2> — bedah mendalam kendala "{$problem}" dan dampak operasionalnya.
+3. <h2>2. Studi Kasus Nyata Lokal PT. Nazwa Graha Pratama</h2> — 1–2 contoh penerapan solusi praktis di Bogor/Ciawi/Sentul/Cibinong/Citeureup/Gunung Putri/Sukabumi dengan kondisi awal, tindakan teknis, dan hasil terukur.
+4. <h2>3. Arsitektur &amp; Keunggulan Teknis Solusi</h2> — penjelasan mendalam standar teknis, keamanan, efisiensi, dan praktik terbaik industri sesuai kategori.
+5. <h2>4. Tahapan Implementasi &amp; Mitigasi Risiko Proyek</h2> — alur kerja transparan dari audit kebutuhan, eksekusi, pengujian, hingga serah terima & garansi.
+6. <h2>5. Checklist Evaluasi Vendor &amp; Tabel Paket Investasi Transparan</h2> — checklist tajam + <div class="table-responsive-wrapper"><table class="article-table"> memakai harga riil dari Konteks RAG database `services`.
+7. <h2>6. Pertanyaan yang Sering Diajukan (FAQ)</h2> — 4–5 pasang <h3>Pertanyaan?</h3><p>Jawaban padat</p> yang menjawab keraguan calon pembeli sebelum memesan, siap diparsing menjadi FAQPage Schema JSON-LD.
+8. <h2>7. Kesimpulan &amp; Langkah Konsultasi</h2> — kesimpulan ringkas sesuai EYD + tautan natural ke {$serviceUrl}.
 
 FORMAT HTML BERSIH (LIGHT MODE):
 - Kembalikan HANYA HTML isi artikel murni (TANPA <html>, <head>, <body>, <h1>, dan TANPA ```html).
 PROMPT;
 
-        $userPrompt = "Tulis artikel V2 padat 1.150-1.350 kata (maks 6 bagian, exact-match '{$focus}' maks 3x di body) untuk judul: \"{$title}\" | Kategori: {$category} | Wilayah: {$geo}.";
+        $userPrompt = "Tulis artikel V3 mendalam minimal 2.600 kata (exact-match '{$focus}' maks 3x di body, 4-5 FAQ, 1-2 studi kasus lokal) untuk judul: \"{$title}\" | Kategori: {$category} | Wilayah: {$geo}.";
 
         $configuredModel = $this->agentConfig->aiModel();
         $modelsToTry = array_values(array_unique([$configuredModel, 'gemini-flash-latest', 'gemini-3.1-flash-lite', 'gemini-3-flash-preview']));
@@ -148,8 +150,8 @@ PROMPT;
                         ['role' => 'user', 'parts' => [['text' => $systemPrompt."\n\n".$userPrompt]]],
                     ],
                     'generationConfig' => [
-                        'temperature' => 0.5,
-                        'maxOutputTokens' => 4096,
+                        'temperature' => 0.55,
+                        'maxOutputTokens' => 8192,
                     ],
                 ]);
 
@@ -213,10 +215,10 @@ PROMPT;
     }
 
     /**
-     * Fallback V2 Padat, Tajam & Bebas Boilerplate (1.150 - 1.350 kata, tepat 6 bagian utama,
-     * exact-match focus_keyword hanya 3x di body + 1x di H1 = 4x total, harga diambil dari DB `services`).
+     * Fallback V3 Mendalam >= 2.500 Kata, Bahasa Manusia Alami & Bebas Boilerplate
+     * (exact-match focus_keyword hanya 3x di body + 1x di H1 = 4x total, harga diambil dari DB `services`, 5 FAQ).
      */
-    protected function generateFocusedV2Article(array $topicData): string
+    protected function generateFocusedV3Article(array $topicData): string
     {
         $kb = $this->knowledgeBase->load();
         $domainKey = $topicData['domain_key'] ?? KeywordStrategist::resolveDomainKey($topicData['category'] ?? 'WEBSITE');
@@ -231,19 +233,20 @@ PROMPT;
         $serviceUrl = $this->resolveServiceUrl($domainKey);
 
         $pack = $this->getV2DomainPack($domainKey, $shortGeo, $company);
+        $deepDive = $this->buildV3DeepDiveSections($domainKey, $shortGeo, $company, $address, $pack);
         $pricingRowsHtml = $this->buildRealDbPricingRows($domainKey, $shortGeo);
 
         // Exact-match $focus digunakan TEPAT 3x di seluruh body (pembuka, H2 #3, kesimpulan) -> total dgn H1 = 4x (anti-stuffing!)
         return <<<HTML
 <div class="article-highlight-box">
   <div class="article-highlight-title">Ringkasan Inti Panduan (TL;DR)</div>
-  <p>Panduan praktis ini disusun oleh {$company} untuk membantu pemilik bisnis di {$shortGeo} menyelesaikan kendala {$pack['synonym_short']} secara terukur. Pembahasan mencakup akar masalah di lapangan, studi kasus nyata lokal, standar teknis terbaik, rincian paket investasi transparan dari layanan resmi kami, serta jawaban atas empat pertanyaan terpenting sebelum memesan.</p>
+  <p>Panduan praktis ini disusun oleh {$company} untuk membantu pemilik bisnis di {$shortGeo} menyelesaikan kendala {$pack['synonym_short']} secara terukur. Pembahasan mencakup akar masalah di lapangan, studi kasus nyata lokal, arsitektur teknis terbaik, tahapan implementasi, rincian paket investasi transparan dari layanan resmi kami, serta jawaban atas lima pertanyaan terpenting sebelum memesan.</p>
 </div>
 
-<p>Memilih layanan <strong>{$focus}</strong> yang benar-benar berdampak pada pertumbuhan usaha membutuhkan kejelasan teknis sejak hari pertama. Di kawasan <strong>{$geo}</strong>, banyak pelaku usaha UMKM maupun perusahaan berkembang telah mengalokasikan anggaran digital dan infrastruktur, tetapi hasil di lapangan sering belum sebanding karena pengerjaan dilakukan tanpa standar audit yang rapi. Melalui pembahasan ringkas namun mendalam ini, tim konsultan <strong>{$company}</strong> memaparkan langsung inti permasalahan, bukti penerapan lokal, dan acuan spesifikasi yang wajib Anda periksa sebelum bekerja sama dengan vendor mana pun.</p>
+<p>Memilih layanan <strong>{$focus}</strong> yang benar-benar berdampak pada pertumbuhan usaha membutuhkan kejelasan teknis sejak hari pertama. Di kawasan <strong>{$geo}</strong>, banyak pelaku usaha UMKM maupun perusahaan berkembang telah mengalokasikan anggaran digital dan infrastruktur, tetapi hasil di lapangan sering belum sebanding karena pengerjaan dilakukan tanpa standar audit yang rapi. Melalui panduan komprehensif ini, tim konsultan <strong>{$company}</strong> memaparkan langsung akar permasalahan di lapangan, bukti penerapan lokal, standar arsitektur teknis, mitigasi risiko implementasi, hingga acuan spesifikasi yang wajib Anda periksa sebelum bekerja sama dengan vendor mana pun.</p>
 
 <h2 id="akar-masalah-lapangan">1. Akar Masalah di Lapangan pada Wilayah {$geo}</h2>
-<p>Dari berbagai kunjungan audit teknis di area Bogor, Ciawi, Sentul, Cibinong, Citeureup, hingga Sukabumi, kendala yang paling sering menghambat operasional dan perolehan pelanggan klien berakar pada kondisi berikut:</p>
+<p>Dari berbagai kunjungan audit teknis di area Bogor, Ciawi, Sentul, Cibinong, Citeureup, Gunung Putri, hingga Sukabumi, kendala yang paling sering menghambat operasional dan perolehan pelanggan klien berakar pada kondisi berikut:</p>
 <blockquote>&ldquo;{$problem}&rdquo;</blockquote>
 <p>{$pack['root_cause_p1']}</p>
 <p>{$pack['root_cause_p2']}</p>
@@ -259,7 +262,9 @@ PROMPT;
 <p>{$pack['case_study_p2']}</p>
 <p>Pelajaran penting dari proyek tersebut adalah bahwa kualitas hasil akhir tidak semata ditentukan oleh besar kecilnya anggaran, melainkan oleh disiplin eksekusi pada tahapan audit awal, pemilihan komponen atau arsitektur kode yang tepat, serta pengujian menyeluruh sebelum serah terima kepada tim operasional klien.</p>
 
-<h2 id="keunggulan-teknis-solusi">3. Keunggulan Teknis {$focusTitle} Berstandar Profesional</h2>
+{$deepDive['case_study_two']}
+
+<h2 id="keunggulan-teknis-solusi">3. Arsitektur &amp; Keunggulan Teknis {$focusTitle} Berstandar Profesional</h2>
 <p>{$pack['tech_intro']}</p>
 <ul>
   <li><strong>{$pack['tech_1_t']}:</strong> {$pack['tech_1_d']}</li>
@@ -270,7 +275,11 @@ PROMPT;
 <p>{$pack['tech_closing']}</p>
 <p>Dengan menggabungkan empat pilar teknis di atas, manajemen perusahaan di {$shortGeo} memperoleh kepastian keandalan jangka panjang sekaligus kemudahan skalabilitas ketika jumlah transaksi, karyawan, maupun cabang usaha terus bertumbuh dari tahun ke tahun.</p>
 
-<h2 id="checklist-dan-paket-investasi">4. Checklist Evaluasi &amp; Tabel Paket Investasi Transparan</h2>
+{$deepDive['architecture_and_workflow']}
+
+{$deepDive['strategic_guide']}
+
+<h2 id="checklist-dan-paket-investasi">5. Checklist Evaluasi Vendor &amp; Tabel Paket Investasi Transparan</h2>
 <p>Sebelum menyetujui penawaran kerja sama di {$shortGeo}, pastikan empat poin pemeriksaan teknis berikut telah tertulis jelas dalam proposal vendor agar Anda terhindar dari biaya tambahan tersembunyi maupun pengerjaan setengah jadi:</p>
 <ol>
   <li><strong>{$pack['chk_1']}</strong></li>
@@ -297,7 +306,9 @@ PROMPT;
   </table>
 </div>
 
-<h2 id="faq-spesifik-layanan">5. Pertanyaan yang Sering Diajukan (FAQ)</h2>
+{$deepDive['roi_and_budgeting']}
+
+<h2 id="faq-spesifik-layanan">6. Pertanyaan yang Sering Diajukan (FAQ)</h2>
 <h3>{$pack['faq_1_q']}</h3>
 <p>{$pack['faq_1_a']}</p>
 
@@ -310,9 +321,263 @@ PROMPT;
 <h3>{$pack['faq_4_q']}</h3>
 <p>{$pack['faq_4_a']}</p>
 
-<h2 id="kesimpulan-aksi">6. Kesimpulan &amp; Langkah Konsultasi</h2>
+<h3>{$deepDive['faq_5_q']}</h3>
+<p>{$deepDive['faq_5_a']}</p>
+
+<h2 id="kesimpulan-aksi">7. Kesimpulan &amp; Langkah Konsultasi</h2>
 <p>Keputusan tepat dalam memilih <strong>{$focus}</strong> akan menghemat waktu, mencegah biaya perbaikan berulang, dan mempercepat pertumbuhan bisnis Anda di {$shortGeo}. Dengan menerapkan standar teknis yang teruji, dokumentasi rapi, serta dukungan tim berkantor fisik jelas di wilayah Bogor, investasi teknologi yang Anda keluarkan akan bekerja optimal sebagai aset produktif perusahaan.</p>
 <p>Apabila Anda ingin mendiskusikan kebutuhan teknis secara langsung, membandingkan opsi spesifikasi sesuai anggaran, atau meminta rincian penawaran resmi, kunjungi halaman <a href="{$serviceUrl}">layanan resmi {$company}</a> atau temui tim kami di <strong>{$address}</strong> untuk konsultasi awal tanpa komitmen.</p>
+HTML;
+    }
+
+    /**
+     * Konten pendalaman teknis V3 (Studi Kasus ke-2, Alur Implementasi & Mitigasi Risiko, Analisis ROI, FAQ #5)
+     * yang 100% spesifik domain & bebas boilerplate agar total panjang artikel stabil di >= 2.500 kata.
+     */
+    protected function buildV3DeepDiveSections(string $domainKey, string $shortGeo, string $company, string $address, array $pack): array
+    {
+        $domainDetails = match ($domainKey) {
+            'SEO & DIGITAL' => [
+                'case2_title' => 'Studi Kasus 2: Pemulihan Trafik Organik & Optimasi Google Business Profile di Area Sentul–Cibinong',
+                'case2_body' => "Sebuah perusahaan penyedia jasa B2B di koridor Sentul–Cibinong sempat mengalami penurunan kunjungan organik selama enam bulan berturut-turut setelah mengganti tampilan situs tanpa menerapkan pengalihan 301 (301 redirect) pada puluhan URL lama. Dampaknya, Google Search Console mencatat lonjakan galat 404 dan halaman penawaran utama menghilang dari pencarian lokal. Tim spesialis {$company} melakukan pemetaan ulang seluruh URL historis, menerapkan redirect 301 presisi ke halaman layanan aktif, menyelaraskan identitas NAP (Name, Address, Phone) pada Google Business Profile, serta menambahkan blok jawaban langsung (Direct Answer) dan struktur FAQPage pada setiap halaman komersial. Dalam delapan minggu pasca pembenahan, seluruh galat pengindeksan kritis terselesaikan dan impresi kata kunci transaksional lokal kembali menanjak stabil tanpa tambahan anggaran iklan harian.",
+                'arch_intro' => 'Agar hasil optimasi organik bertahan melewati pembaruan algoritma Google sekaligus ramah terhadap mesin penjawab berbasis AI seperti Google AI Overviews dan ChatGPT Search, strategi pengerjaan dibagi ke dalam empat lapisan teknis yang saling terhubung:',
+                'step1_t' => 'Audit Crawlability, Log Pengindeksan & Pembersihan Error GSC',
+                'step1_d' => 'Kami memverifikasi status robots.txt, sitemap XML dinamis, tag canonical, redirect chain, serta menuntaskan galat 404 dan anomali Schema Markup sebelum memproduksi konten baru. Fondasi teknis yang bersih memastikan setiap upaya konten langsung dirayapi dan dinilai positif oleh mesin pencari.',
+                'step2_t' => 'Pemetaan Search Intent & Arsitektur Topic Cluster Tanpa Kanibalisasi',
+                'step2_d' => 'Setiap kata kunci transaksional dan komersial dipetakan ke satu halaman target utama agar tidak saling bersaing di hasil pencarian. Artikel pendukung berperan memperkuat otoritas topikal dan mengalirkan tautan internal kontekstual menuju halaman layanan berkonversi tinggi.',
+                'step3_t' => 'Penyusunan Konten Berbasis E-E-A-T, Entitas Semantik & Direct Answer GEO',
+                'step3_d' => 'Konten ditulis menggunakan data riil layanan, istilah teknis yang akurat, studi kasus lapangan, dan ringkasan TL;DR 45–60 kata di bagian atas halaman agar mudah dikutip oleh ringkasan AI maupun dibaca cepat oleh pengambil keputusan perusahaan.',
+                'step4_t' => 'Pengukuran Konversi Nyata & Iterasi Bulanan Berbasis Data',
+                'step4_d' => 'Evaluasi bulanan tidak berhenti pada grafik tayangan, melainkan menelusuri kata kunci mana yang menghasilkan klik tombol WhatsApp dan permintaan penawaran nyata. Halaman dengan rasio klik rendah langsung diperbaiki pada bagian judul meta, deskripsi, dan posisi CTA.',
+                'roi_p1' => "Dari sisi efisiensi anggaran pemasaran di {$shortGeo}, keunggulan utama optimasi pencarian organik dan GEO terletak pada sifat asetnya yang terakumulasi. Berbeda dengan iklan berbayar yang langsung berhenti mendatangkan calon pembeli begitu saldo harian habis, halaman layanan yang telah terindeks sehat dan menempati posisi strategis di pencarian lokal terus mengalirkan prospek berkualitas sepanjang hari.",
+                'roi_p2' => "Kunci menghindari pemborosan biaya adalah memastikan transparansi ruang lingkup sejak awal: akses penuh Google Search Console dan Google Analytics tetap berada di akun perusahaan Anda, bukan dikuasai vendor. Dengan demikian, manajemen dapat memverifikasi setiap progres impresi, klik organik, dan pertumbuhan prospek secara objektif setiap akhir bulan bersama tim {$company}.",
+                'faq5_q' => 'Apakah optimasi SEO dan GEO memerlukan akses ke server atau panel admin website kami?',
+                'faq5_a' => 'Ya, untuk perbaikan teknis seperti Meta Tag, Schema JSON-LD, kecepatan gambar WebP, sitemap XML, dan internal linking, tim kami memerlukan akses terbatas ke panel admin atau repositori sesuai prosedur keamanan perusahaan Anda, dengan seluruh perubahan terdokumentasi rapi.',
+            ],
+            'INFRASTRUKTUR IT' => [
+                'case2_title' => 'Studi Kasus 2: Pemisahan Jaringan VLAN & Dual-ISP Failover untuk Klinik & Kantor Cabang di Ciawi–Bogor',
+                'case2_body' => "Sebuah fasilitas klinik dan kantor administrasi di jalur Ciawi–Bogor mengalami kendala serius setiap kali koneksi ISP utama melambat atau terputus: sistem pendaftaran pasien berbasis web terhenti dan antrean menumpuk di meja resepsionis. Selain itu, tamu pengunjung yang menggunakan Wi-Fi ruang tunggu berada pada segmen IP yang sama dengan komputer kasir dan server rekam medis. Tim jaringan {$company} merancang ulang topologi menggunakan router MikroTik dengan mekanisme failover otomatis dua provider ISP, memisahkan jaringan internal dan Guest Wi-Fi melalui konfigurasi VLAN terisolasi, serta merapikan seluruh jalur kabel menggunakan pipa conduit dan patch panel bernomor. Hasilnya, perpindahan jalur internet saat satu ISP bermasalah berlangsung mulus dalam hitungan detik tanpa memutus sistem pendaftaran, sementara keamanan data internal tetap terlindungi penuh.",
+                'arch_intro' => 'Infrastruktur jaringan kantor yang andal tidak terjadi secara kebetulan, melainkan hasil perancangan fisik dan logis yang disiplin sejak tahap survei hingga pengujian akhir:',
+                'step1_t' => 'Survei Denah Lokasi, Estimasi Jalur & Pemetaan Titik Dead-Zone',
+                'step1_d' => 'Teknisi mengukur panjang riil tarikan kabel dari ruang server ke setiap meja kerja, memeriksa jalur plafon atau dinding beton, serta menganalisis potensi interferensi sinyal Wi-Fi antar lantai agar penempatan Access Point tepat sasaran.',
+                'step2_t' => 'Penarikan Kabel Terstruktur Cat6 Full Copper & Proteksi Conduit',
+                'step2_d' => 'Seluruh kabel ditarik menggunakan jalur pipa conduit atau cable tray terpisah dari kabel arus listrik kuat untuk mencegah induksi noise, dilindungi dari hama tikus, serta diakhiri dengan terminasi modular jack dan patch panel standar TIA/EIA-568B.',
+                'step3_t' => 'Konfigurasi Router MikroTik, QoS Bandwidth & Segmentasi Keamanan VLAN',
+                'step3_d' => 'Router dikonfigurasi untuk memprioritaskan trafik aplikasi bisnis penting (ERP, VoIP, rapat daring, dan sistem kasir), membatasi konsumsi unduhan tidak penting, serta memisahkan jaringan staf, CCTV, dan Wi-Fi tamu.',
+                'step4_t' => 'Pengujian Fluke/LAN Tester, Pelabelan Permanen & Serah Terima Topologi',
+                'step4_d' => 'Setiap titik diuji konektivitas 8 pin dan kecepatan Gigabit-nya, diberi label nomor seragam di kedua ujung kabel, lalu diserahkan bersama file backup konfigurasi router serta diagram topologi jaringan kantor.',
+                'roi_p1' => "Banyak pemilik kantor di {$shortGeo} baru menyadari mahalnya biaya jaringan asal-asalan ketika puluhan karyawan terpaksa berhenti bekerja selama setengah hari akibat satu kabel putus atau switch hang di dalam rack yang kusut. Menghemat sedikit di awal dengan memakai kabel CCA tipis atau tanpa pipa pelindung hampir selalu berujung pada biaya bongkar pasang ulang dalam kurun kurang dari satu tahun.",
+                'roi_p2' => "Dengan membangun infrastruktur terstruktur sejak awal bersama {$company}, kantor Anda mendapatkan usia pakai kabel bertahun-tahun, kemudahan penambahan titik baru saat jumlah staf bertambah, serta waktu penanganan gangguan yang jauh lebih singkat berkat pelabelan port yang sistematis.",
+                'faq5_q' => 'Apakah tim NGP juga melayani perapihan rack server yang sudah terlanjur kusut tanpa mengganti semua kabel?',
+                'faq5_a' => 'Ya. Kami menyediakan layanan audit dan perapihan (re-cabling) rack server existing, penggantian patch cord standar, pelabelan ulang seluruh port, serta optimasi konfigurasi switch dan MikroTik dengan meminimalkan waktu henti operasional.',
+            ],
+            'HARDWARE PC' => [
+                'case2_title' => 'Studi Kasus 2: Implementasi Server NAS RAID & Standarisasi Workstation Desain di Kawasan Industri Citeureup–Gunung Putri',
+                'case2_body' => "Sebuah perusahaan manufaktur dan kontraktor di kawasan Citeureup–Gunung Putri menghadapi risiko tinggi kehilangan file gambar teknik CAD dan dokumen penawaran tender karena seluruh berkas masih disimpan tersebar di komputer masing-masing staf tanpa cadangan terpusat. Beberapa workstation teknik juga sering mengalami crash akibat kapasitas RAM terbatas dan suplai daya tidak stabil. Tim {$company} menyusun pengadaan terpadu berupa unit workstation profesional dengan prosesor multi-core, SSD NVMe berkecepatan tinggi, RAM 32GB, UPS pelindung daya, serta satu unit Server NAS 4-Bay berkonfigurasi RAID dengan hak akses per divisi dan snapshot otomatis anti-ransomware. Seluruh unit datang tersegel bergaransi distributor resmi Indonesia, lulus uji stres suhu 24 jam, dan langsung terintegrasi ke jaringan kantor dalam dua hari kerja.",
+                'arch_intro' => 'Proses pengadaan perangkat keras perusahaan yang profesional wajib memadukan ketepatan spesifikasi teknis, keaslian garansi distributor, dan kesiapan pakai di meja karyawan:',
+                'step1_t' => 'Pemetaan Beban Kerja Divisi & Penyusunan Opsi RAB Transparan',
+                'step1_d' => 'Kami tidak pernah menyamaratakan spesifikasi untuk seluruh karyawan. Divisi administrasi, akuntansi/ERP, desain grafis, hingga server penyimpanan dipetakan sesuai kebutuhan nyata aplikasi agar tidak terjadi kekurangan performa maupun pemborosan spesifikasi berlebih.',
+                'step2_t' => 'Verifikasi 100% Komponen Baru & Kartu Garansi Distributor Resmi',
+                'step2_d' => 'Setiap prosesor, motherboard, memori, SSD NVMe, dan power supply dicatat nomor serinya serta diverifikasi status garansi resmi Indonesia sehingga perusahaan terlindungi dari risiko komponen rekondisi atau garansi toko fiktif.',
+                'step3_t' => 'Perakitan Rapi, Manajemen Kabel Internal & Burn-In Stress Test',
+                'step3_d' => 'Sebelum dikirim ke lokasi klien, setiap unit menjalani pengujian kestabilan suhu, memori, kecepatan baca-tulis penyimpanan, serta kesiapan sistem operasi dan perangkat lunak dasar agar langsung siap produktif.',
+                'step4_t' => 'Pengiriman On-Site, Instalasi Meja Kerja & Dokumentasi Inventaris Aset',
+                'step4_d' => 'Tim teknisi mengantar dan memasang unit langsung di kantor klien, menghubungkannya ke jaringan lokal dan printer kantor, serta menyerahkan daftar nomor seri lengkap untuk mempermudah pencatatan aset perusahaan.',
+                'roi_p1' => "Dalam pengelolaan anggaran IT perusahaan di {$shortGeo}, total biaya kepemilikan (Total Cost of Ownership) selama 3 hingga 5 tahun jauh lebih menentukan dibanding sekadar harga beli termurah di hari pertama. Komputer rakitan dengan PSU non-sertifikasi dan SSD kualitas rendah mungkin terlihat sedikit lebih murah di faktur awal, tetapi cepat memicu kerusakan motherboard, hilangnya data kerja, dan hilangnya jam kerja produktif karyawan.",
+                'roi_p2' => "Melalui skema pengadaan transparan di {$company}, tim purchasing dan manajemen keuangan menerima 2–3 pilihan spesifikasi lengkap dengan rincian merek, masa garansi resmi, dan dukungan klaim purna jual sehingga setiap rupiah investasi perangkat keras dapat dipertanggungjawabkan secara profesional.",
+                'faq5_q' => 'Apakah PT. Nazwa Graha Pratama melayani pengadaan jumlah banyak untuk perusahaan, sekolah, atau instansi dengan dokumen resmi?',
+                'faq5_a' => 'Ya. Kami melayani pengadaan mulai dari satuan hingga puluhan unit komputer, laptop, printer, UPS, dan server NAS lengkap dengan penawaran resmi (RAB), berita acara serah terima, serta kartu garansi distributor resmi.',
+            ],
+            'KONSULTAN IT' => [
+                'case2_title' => 'Studi Kasus 2: Pemulihan Sistem & Penerapan Backup 3-2-1 untuk Kantor Distribusi di Area Cibinong–Bogor',
+                'case2_body' => "Sebuah perusahaan distribusi di kawasan Cibinong–Bogor menghubungi tim {$company} dalam kondisi darurat setelah dua komputer keuangan tidak bisa masuk sistem operasi dan satu komputer admin terindikasi serangan malware pengenkripsi berkas. Tidak tersedia dokumentasi aset maupun jadwal pencadangan otomatis sebelumnya. Tim teknisi kami segera melakukan isolasi jaringan untuk mencegah penyebaran ke perangkat lain, memulihkan sistem kerja serta data operasional yang masih dapat diselamatkan, mengganti media penyimpanan yang mulai melemah (bad sector), lalu menerapkan jadwal maintenance bulanan disertai strategi backup 3-2-1 terisolasi. Setelah tiga bulan berjalan dalam kontrak SLA, operasional harian perusahaan berjalan mulus tanpa satu pun insiden kehilangan data atau downtime mendadak.",
+                'arch_intro' => 'Pendekatan pemeliharaan IT modern selalu menempatkan pencegahan (preventive maintenance) dan kesiapan pemulihan (disaster recovery) di atas sekadar perbaikan darurat:',
+                'step1_t' => 'Audit Kesehatan Aset, Suhu Hardware & Status SMART Penyimpanan',
+                'step1_d' => 'Teknisi memeriksa kondisi fisik seluruh PC, laptop, printer, dan perangkat jaringan, membersihkan penumpukan debu penyebab overheat, serta mengecek indikator kesehatan SSD/HDD untuk mendeteksi potensi kerusakan sebelum data hilang.',
+                'step2_t' => 'Pembaruan Keamanan OS, Antivirus Terkelola & Hardening Akses',
+                'step2_d' => 'Kami menutup celah keamanan sistem operasi, menertibkan hak akses pengguna agar tidak sembarang memasang aplikasi mencurigakan, serta memastikan proteksi endpoint aktif pada seluruh perangkat kantor.',
+                'step3_t' => 'Implementasi & Uji Pemulihan Backup 3-2-1 Berkala',
+                'step3_d' => 'Cadangan data tidak cukup hanya disalin—tim kami memverifikasi secara rutin bahwa salinan data keuangan dan dokumen penting benar-benar bisa dipulihkan cepat saat dibutuhkan.',
+                'step4_t' => 'Dukungan SLA Remote Cepat & Laporan Kesehatan Bulanan',
+                'step4_d' => 'Setiap tiket kendala harian ditangani cepat via remote support maupun kunjungan on-site dari kantor kami di Ciawi, Bogor, dilengkapi ringkasan laporan kondisi aset untuk manajemen.',
+                'roi_p1' => "Bagi UMKM berkembang maupun perusahaan menengah di {$shortGeo}, mempekerjakan satu staf IT tetap menuntut biaya gaji bulanan, tunjangan, dan risiko ketergantungan pada satu individu saat staf tersebut berhalangan atau mengundurkan diri. Padahal, kebutuhan nyata kantor mencakup beragam keahlian mulai dari troubleshooting hardware, jaringan MikroTik, keamanan data, hingga konsultasi aplikasi.",
+                'roi_p2' => "Melalui skema kontrak SLA maintenance bersama {$company}, perusahaan Anda memperoleh akses ke tim spesialis lintas bidang dengan biaya bulanan yang jauh lebih efisien, terprediksi, dan disertai standar waktu respons tertulis yang jelas.",
+                'faq5_q' => 'Apakah kami bisa memulai dari audit awal atau perbaikan panggilan dulu sebelum mengambil kontrak SLA bulanan?',
+                'faq5_a' => 'Tentu bisa. Banyak klien kami memulai dari layanan troubleshooting panggilan atau audit kondisi perangkat terlebih dahulu agar merasakan langsung standar kerja tim kami sebelum beralih ke kontrak SLA maintenance bulanan.',
+            ],
+            default => [
+                'case2_title' => 'Studi Kasus 2: Pengembangan Website Company Profile B2B & Formulir Penawaran untuk Pabrik di Kawasan Citeureup–Bogor',
+                'case2_body' => "Sebuah perusahaan manufaktur dan supplier industri di kawasan Citeureup–Bogor sebelumnya hanya mengandalkan brosur PDF yang dikirim manual via email gratisan sehingga sering kalah meyakinkan saat mengikuti verifikasi vendor perusahaan besar. Tim pengembang {$company} merancang ulang citra digital mereka melalui website company profile B2B berbasis Laravel 13 yang memuat katalog spesifikasi produk terstruktur, halaman legalitas perusahaan, email korporat berdomain resmi, formulir permintaan penawaran (RFQ) terhubung langsung ke WhatsApp sales, serta struktur Schema LocalBusiness dan FAQPage yang bersih. Pasca peluncuran, proses verifikasi buyer korporat menjadi jauh lebih cepat dan tim penjualan mulai menerima permintaan penawaran organik secara konsisten dari pencarian Google.",
+                'arch_intro' => 'Membangun situs web bisnis yang benar-benar menghasilkan pelanggan membutuhkan perpaduan antara rekayasa perangkat lunak yang bersih, kecepatan akses seluler, dan psikologi konversi:',
+                'step1_t' => 'Riset Struktur Penawaran, Search Intent & Arsitektur Halaman',
+                'step1_d' => 'Sebelum menulis satu baris kode pun, kami memetakan siapa target pembeli Anda, pertanyaan apa yang sering menghambat mereka untuk menghubungi sales, serta kata kunci komersial apa yang paling tepat dibidik pada halaman utama dan halaman layanan.',
+                'step2_t' => 'Pengembangan Kode Bersih Laravel 13 & Proteksi Keamanan Berlapis',
+                'step2_d' => 'Berbeda dengan situs berbahan puluhan plugin bajakan yang rawan disusupi skrip judi online atau malware, arsitektur modern dilengkapi proteksi bawaan terhadap SQL Injection, CSRF, dan XSS dengan manajemen konten yang ringan dan stabil.',
+                'step3_t' => 'Optimasi Core Web Vitals, Mobile-First & Konversi WhatsApp',
+                'step3_d' => 'Setiap aset gambar dikompresi ke format modern WebP, tata letak dioptimalkan untuk layar smartphone tempat mayoritas pembeli mengakses internet, dan tombol konsultasi WhatsApp ditempatkan strategis dengan pesan pra-isi otomatis.',
+                'step4_t' => 'Pengujian Menyeluruh, Registrasi GSC, Pelatihan Admin & Garansi',
+                'step4_d' => 'Sebelum live, website diuji lintas perangkat dan browser, didaftarkan ke Google Search Console beserta sitemap XML otomatis, lalu diserahkan penuh beserta akses domain, hosting, dan panduan pengelolaan mandiri.',
+                'roi_p1' => "Website bisnis yang dirancang dengan benar bukan sekadar brosur online, melainkan tenaga pemasaran digital yang bekerja 24 jam penuh tanpa libur. Bagi pelaku UMKM maupun perusahaan di {$shortGeo}, biaya pembuatan website profesional jauh lebih efisien dibanding pengeluaran cetak brosur berulang atau biaya sewa ruang promosi konvensional yang jangkauannya terbatas.",
+                'roi_p2' => "Dengan kepemilikan aset 100% di tangan Anda, transparansi biaya perpanjangan tahunan, serta dukungan teknis langsung dari tim berkantor fisik di {$address}, website Anda siap tumbuh dari sekadar company profile menjadi pusat perolehan prospek dan aplikasi bisnis jangka panjang bersama {$company}.",
+                'faq5_q' => 'Apakah website bisa dikembangkan lebih lanjut menjadi sistem aplikasi web custom di masa depan?',
+                'faq5_a' => 'Ya. Karena dibangun dengan fondasi kode yang bersih dan terstruktur (termasuk opsi Laravel 13), website Anda dapat dengan mudah dikembangkan menjadi sistem katalog lengkap, portal pelanggan, reservasi, maupun aplikasi bisnis internal sesuai pertumbuhan perusahaan.',
+            ],
+        };
+
+        $caseStudyTwo = <<<HTML
+<h3>{$domainDetails['case2_title']}</h3>
+<p>{$domainDetails['case2_body']}</p>
+HTML;
+
+        $architectureAndWorkflow = <<<HTML
+<h2 id="tahapan-implementasi-risiko">4. Tahapan Implementasi Terstruktur &amp; Mitigasi Risiko Proyek</h2>
+<p>{$domainDetails['arch_intro']}</p>
+<h3>4.1 {$domainDetails['step1_t']}</h3>
+<p>{$domainDetails['step1_d']}</p>
+<h3>4.2 {$domainDetails['step2_t']}</h3>
+<p>{$domainDetails['step2_d']}</p>
+<h3>4.3 {$domainDetails['step3_t']}</h3>
+<p>{$domainDetails['step3_d']}</p>
+<h3>4.4 {$domainDetails['step4_t']}</h3>
+<p>{$domainDetails['step4_d']}</p>
+HTML;
+
+        $roiAndBudgeting = <<<HTML
+<h3>Analisis Efisiensi Anggaran &amp; Dampak Jangka Panjang</h3>
+<p>{$domainDetails['roi_p1']}</p>
+<p>{$domainDetails['roi_p2']}</p>
+HTML;
+
+        $strategicGuide = $this->buildV3StrategicGuideSection($domainKey, $shortGeo, $company, $pack);
+
+        return [
+            'case_study_two' => $caseStudyTwo,
+            'architecture_and_workflow' => $architectureAndWorkflow,
+            'strategic_guide' => $strategicGuide,
+            'roi_and_budgeting' => $roiAndBudgeting,
+            'faq_5_q' => $domainDetails['faq5_q'],
+            'faq_5_a' => $domainDetails['faq5_a'],
+        ];
+    }
+
+    /**
+     * Panduan strategis lanjutan V3 (kesalahan umum di lapangan, perbandingan vendor lokal vs luar kota,
+     * serta standar serah terima & dukungan jangka panjang) — bahasa manusia alami, spesifik per domain.
+     */
+    protected function buildV3StrategicGuideSection(string $domainKey, string $shortGeo, string $company, array $pack): string
+    {
+        $specific = match ($domainKey) {
+            'SEO & DIGITAL' => [
+                'm1_t' => 'Membidik Kata Kunci Umum Bervolume Tinggi Tanpa Niat Beli',
+                'm1_d' => 'Banyak pemilik usaha tergoda mengejar kata kunci super umum yang persaingannya didominasi portal berita nasional, padahal pengunjungnya sekadar mencari definisi. Sebaliknya, kata kunci lokal dan transaksional yang menyebut layanan serta wilayah operasional jauh lebih cepat mendatangkan chat WhatsApp dari calon pembeli yang siap bertransaksi.',
+                'm2_t' => 'Mengabaikan Kesehatan Teknis dan Kecepatan Akses di Ponsel',
+                'm2_d' => 'Artikel sebagus apa pun akan kesulitan naik peringkat bila halaman lambat dibuka di jaringan seluler, memiliki gambar berukuran beberapa megabita tanpa kompresi WebP, atau menyisakan tautan rusak dan error Schema di Google Search Console. Perbaikan teknis selalu harus berjalan seiring dengan produksi konten.',
+                'm3_t' => 'Menggunakan Jasa Backlink Massal Otomatis Berisiko Penalti',
+                'm3_d' => 'Tawaran ratusan backlink instan dalam beberapa hari dari jaringan situs tidak relevan justru memicu sinyal spam di algoritma Google. Pemulihan domain yang terkena penurunan reputasi membutuhkan waktu jauh lebih lama dan biaya lebih besar dibanding membangun otoritas secara organik sejak awal.',
+                'handover' => 'Setiap akhir siklus bulanan, manajemen menerima rekap lengkap pergerakan kata kunci, pertumbuhan impresi dan klik asli Google Search Console, daftar halaman yang dioptimasi, catatan pembaruan Schema JSON-LD serta llms.txt, dan rekomendasi prioritas konten untuk bulan berikutnya.',
+            ],
+            'INFRASTRUKTUR IT' => [
+                'm1_t' => 'Memakai Kabel CCA Murah Tanpa Pipa Pelindung Conduit',
+                'm1_d' => 'Kabel berinti aluminium berlapis tembaga (CCA) memiliki hambatan listrik lebih tinggi, mudah patah saat ditarik melalui sudut plafon, dan sering gagal mempertahankan kecepatan Gigabit pada jarak menengah. Tanpa pipa conduit, kabel juga rentan rusak akibat gigitan tikus maupun panas ruang plafon.',
+                'm2_t' => 'Menggabungkan Perangkat Operasional, CCTV, dan Wi-Fi Tamu dalam Satu Segmen',
+                'm2_d' => 'Ketika seluruh perangkat berada dalam satu jaringan datar tanpa segmentasi VLAN dan manajemen bandwidth QoS, satu perangkat tamu yang mengunduh berkas besar dapat langsung membuat rapat daring dan aplikasi kasir terputus, sekaligus membuka celah akses tidak sah ke perangkat keuangan internal.',
+                'm3_t' => 'Meninggalkan Rack Server Tanpa Patch Panel dan Pelabelan Port',
+                'm3_d' => 'Jaringan yang terpasang rapi secara fisik di hari pertama akan cepat berubah menjadi kusut ketika ada penambahan karyawan bila tidak memakai patch panel dan label nomor permanen. Akibatnya, perbaikan satu titik bermasalah bisa memakan waktu berjam-jam dan mengganggu seluruh divisi.',
+                'handover' => 'Saat serah terima pekerjaan, tim teknisi menyerahkan hasil pengujian konektivitas seluruh titik kabel, daftar nomor port antara ruang kerja dan patch panel, salinan cadangan konfigurasi router MikroTik, serta dokumentasi skema topologi agar memudahkan pengembangan kantor di masa depan.',
+            ],
+            'HARDWARE PC' => [
+                'm1_t' => 'Membeli Unit Tanpa Memeriksa Keaslian Garansi Distributor Resmi',
+                'm1_d' => 'Harga yang terpaut jauh di bawah pasar wajar kerap menyembunyikan komponen rekondisi, stok lama tanpa garansi resmi Indonesia, atau SSD tiruan yang performanya merosot tajam setelah beberapa bulan pemakaian. Kerusakan mendadak pada jam kerja selalu menimbulkan biaya downtime yang jauh lebih mahal.',
+                'm2_t' => 'Mengorbankan Kualitas Power Supply (PSU) dan Mengabaikan UPS',
+                'm2_d' => 'Fluktuasi tegangan listrik dan pemadaman singkat sangat sering terjadi di area komersial maupun kawasan industri. Menghemat anggaran dengan memakai PSU murahan tanpa proteksi daya serta meniadakan UPS membuat motherboard dan SSD rentan rusak permanen sekaligus mengancam berkas kerja yang belum tersimpan.',
+                'm3_t' => 'Menyamaratakan Spesifikasi Seluruh Divisi Tanpa Audit Beban Kerja',
+                'm3_d' => 'Membeli spesifikasi terlalu rendah untuk tim akuntansi, desain, atau operasional ERP menghambat produktivitas harian, sedangkan membeli spesifikasi grafis tinggi untuk meja administrasi ringan hanya memboroskan anggaran perusahaan yang seharusnya bisa dialokasikan ke perangkat backup.',
+                'handover' => 'Setiap pengiriman perangkat disertai daftar inventaris nomor seri per unit, verifikasi kondisi komponen baru, kartu garansi resmi distributor Indonesia, panduan perawatan dasar pengguna, serta dukungan pendampingan klaim garansi apabila terjadi kendala pabrikan.',
+            ],
+            'KONSULTAN IT' => [
+                'm1_t' => 'Baru Menghubungi Teknisi Setelah Komputer Mati Total atau Data Hilang',
+                'm1_d' => 'Pola kerja reaktif membuat perusahaan selalu menghadapi situasi darurat di jam sibuk. Padahal, gejala awal seperti suhu prosesor tinggi, bunyi kipas tidak normal, atau penurunan kesehatan SSD bisa dideteksi jauh hari melalui inspeksi preventif rutin dengan biaya jauh lebih ringan.',
+                'm2_t' => 'Menyimpan Satu-Satunya Salinan Data di Komputer Kerja Tanpa Backup Terpisah',
+                'm2_d' => 'Banyak kantor merasa aman hanya karena menyalin data ke partisi D pada harddisk yang sama. Ketika harddisk rusak total atau perangkat terinfeksi ransomware, seluruh berkas pembukuan dan dokumen proyek ikut hilang sekaligus. Prinsip backup 3-2-1 yang diuji berkala adalah perlindungan mutlak.',
+                'm3_t' => 'Tidak Memiliki Dokumentasi Aset, Akun, dan Riwayat Perawatan IT',
+                'm3_d' => 'Tanpa catatan inventaris perangkat, lisensi software, dan kredensial jaringan yang dikelola rapi di bawah kendali manajemen, setiap pergantian karyawan atau gangguan sistem memaksa perusahaan mengulang penelusuran dari nol.',
+                'handover' => 'Setiap siklus kunjungan pemeliharaan ditutup dengan laporan kesehatan perangkat per divisi, status keberhasilan pengujian backup data, catatan perbaikan yang telah diselesaikan, serta rekomendasi peremajaan perangkat yang mulai memasuki batas usia pakai ekonomis.',
+            ],
+            default => [
+                'm1_t' => 'Terjebak Template Berat dan Puluhan Plugin Tidak Resmi',
+                'm1_d' => 'Situs yang dibangun secara instan memakai template serbaguna berat dan plugin bajakan umumnya lambat dibuka di ponsel, sulit menembus halaman awal Google, serta sangat rentan disusupi skrip iklan ilegal atau judi online yang merusak reputasi merek perusahaan secara instan.',
+                'm2_t' => 'Tidak Memegang Kepemilikan Penuh atas Akun Domain dan Hosting',
+                'm2_d' => 'Sebagian pemilik usaha baru menyadari kendala besar saat ingin memperbarui situs atau berpindah pengelola, tetapi nama domain terdaftar atas nama perorangan vendor lama dan akses panel server ditahan. Kepemilikan penuh aset digital wajib disepakati tertulis sejak hari pertama.',
+                'm3_t' => 'Membangun Tampilan Estetik Tanpa Alur Konversi dan Struktur SEO',
+                'm3_d' => 'Desain yang sekadar indah tetapi tidak menjelaskan manfaat layanan, tidak mencantumkan estimasi penawaran, tidak memiliki tombol WhatsApp yang mudah dijangkau di layar ponsel, serta mengabaikan struktur heading dan Schema Markup akan gagal mengubah pengunjung menjadi pelanggan.',
+                'handover' => 'Pada tahap serah terima, klien menerima kepemilikan penuh akses domain, panel server, akun admin website, panduan pengelolaan konten harian, hasil verifikasi pendaftaran Google Search Console, serta jadwal garansi pemeliharaan teknis sesuai paket yang disepakati.',
+            ],
+        };
+
+        return <<<HTML
+<h3>Kesalahan Umum di Lapangan yang Wajib Dihindari Pemilik Bisnis</h3>
+<p>Berdasarkan pengalaman pendampingan tim <strong>{$company}</strong> terhadap berbagai UMKM, perusahaan swasta, klinik, sekolah, dan fasilitas industri di wilayah {$shortGeo} serta Jabodetabek, sebagian besar pemborosan anggaran teknologi bersumber dari tiga kekeliruan yang sebenarnya sangat mudah dicegah sejak tahap perencanaan:</p>
+<ol>
+  <li><strong>{$specific['m1_t']}:</strong> {$specific['m1_d']}</li>
+  <li><strong>{$specific['m2_t']}:</strong> {$specific['m2_d']}</li>
+  <li><strong>{$specific['m3_t']}:</strong> {$specific['m3_d']}</li>
+</ol>
+
+<h3>Perbandingan Mitra IT Lokal Berkantor Fisik vs Vendor Jarak Jauh Tanpa Alamat Jelas</h3>
+<p>Ketika membandingkan penawaran di pasar, banyak pengambil keputusan perusahaan di {$shortGeo} mempertimbangkan apakah lebih baik memilih penyedia lepas jarak jauh atau bermitra dengan perusahaan konsultan IT berkantor fisik jelas. Tabel perbandingan praktis berikut membantu Anda menilai dampaknya terhadap kelancaran operasional jangka panjang:</p>
+
+<div class="table-responsive-wrapper">
+  <div class="table-scroll-hint">&larr; Geser tabel untuk melihat perbandingan lengkap &rarr;</div>
+  <table class="article-table">
+    <thead>
+      <tr>
+        <th>Aspek Penilaian</th>
+        <th>Vendor Lepas Tanpa Kantor Jelas</th>
+        <th>Mitra IT Resmi ({$company})</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Kecepatan Survei &amp; Dukungan On-Site</strong></td>
+        <td>Terbatas pada komunikasi chat; sulit menghadirkan teknisi saat terjadi gangguan mendesak di lokasi.</td>
+        <td>Berbasis di Ciawi, Bogor dengan jangkauan kunjungan langsung ke Bogor, Sentul, Cibinong, Citeureup, Gunung Putri, Sukabumi &amp; Jabodetabek.</td>
+      </tr>
+      <tr>
+        <td><strong>Transparansi Ruang Lingkup &amp; Biaya</strong></td>
+        <td>Rincian pekerjaan sering kabur dan rawan muncul biaya tambahan di tengah proyek.</td>
+        <td>Proposal, jadwal pengerjaan, spesifikasi komponen/kode, dan rincian biaya disepakati tertulis sejak awal.</td>
+      </tr>
+      <tr>
+        <td><strong>Kepemilikan Aset &amp; Dokumentasi</strong></td>
+        <td>Akses akun, dokumentasi topologi, atau catatan teknis kerap tidak diserahkan lengkap.</td>
+        <td>Hak milik penuh diserahkan ke klien beserta dokumentasi teknis dan laporan pengujian terstruktur.</td>
+      </tr>
+      <tr>
+        <td><strong>Keberlanjutan &amp; Garansi Purna Jual</strong></td>
+        <td>Sulit dihubungi kembali setelah pembayaran lunas ketika butuh perbaikan atau pengembangan lanjutan.</td>
+        <td>Didukung tim lintas bidang berbadan usaha resmi dengan jalur dukungan teknis dan garansi yang jelas.</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<h3>Standar Dokumentasi, Keamanan &amp; Serah Terima Pekerjaan</h3>
+<p>Keberhasilan proyek teknologi tidak berakhir ketika instalasi atau peluncuran selesai, melainkan diukur dari seberapa mudah sistem tersebut dioperasikan oleh tim Anda dalam aktivitas kerja sehari-hari. Karena itu, <strong>{$company}</strong> selalu menerapkan protokol serah terima yang terukur dan transparan untuk setiap proyek {$pack['synonym_short']}.</p>
+<p>{$specific['handover']}</p>
+<p>Dengan alur kerja yang rapi seperti ini, pemilik usaha maupun manajer operasional di {$shortGeo} tidak lagi merasa cemas menghadapi ketergantungan teknis yang tidak sehat. Setiap keputusan peremajaan, penambahan kapasitas, maupun optimasi lanjutan dapat direncanakan berdasarkan data aktual yang terdokumentasi dengan baik, sehingga teknologi benar-benar bekerja sebagai penggerak pertumbuhan bisnis jangka panjang.</p>
+
+<h3>Persiapan Praktis Tim Internal Anda Sebelum Memulai Pengerjaan</h3>
+<p>Agar proses pengerjaan berjalan lebih cepat, tepat sasaran, dan bebas revisi berulang yang memakan waktu, ada beberapa hal sederhana namun sangat berdampak yang sebaiknya disiapkan oleh pemilik usaha atau manajer penanggung jawab di {$shortGeo} sebelum sesi konsultasi teknis dimulai:</p>
+<ul>
+  <li><strong>Menetapkan Tujuan Bisnis Utama secara Spesifik:</strong> Tentukan prioritas terpenting yang ingin segera dicapai perusahaan—apakah meningkatkan jumlah permintaan penawaran dari pencarian lokal, menghilangkan gangguan operasional harian di kantor, merapikan keamanan data antar divisi, atau mempercepat proses kerja tim administrasi dan penjualan.</li>
+  <li><strong>Menunjuk Satu Koordinator Internal (PIC):</strong> Kehadiran satu penanggung jawab dari pihak perusahaan yang memahami alur kerja sehari-hari membuat proses persetujuan spesifikasi, penjadwalan kunjungan lapangan, hingga verifikasi hasil akhir berlangsung jauh lebih ringkas dan terkoordinasi.</li>
+  <li><strong>Menginventarisasi Kondisi Sistem Saat Ini:</strong> Catat secara garis besar perangkat, akun, layanan internet, atau kendala yang paling sering dikeluhkan karyawan selama tiga bulan terakhir. Informasi jujur di awal membantu konsultan merancang solusi paling efisien tanpa perlu membongkar komponen yang sebenarnya masih layak pakai.</li>
+  <li><strong>Menentukan Rentang Anggaran dan Target Waktu Realistis:</strong> Keterbukaan mengenai pagu anggaran dan jadwal peluncuran memungkinkan tim teknis menyusun skala prioritas yang paling menguntungkan—mana kebutuhan inti yang wajib segera dieksekusi sekarang dan mana fitur pengembangan tahap kedua yang dapat dijadwalkan menyusul.</li>
+</ul>
+
+<h3>Indikator Keberhasilan yang Dapat Diukur Secara Objektif oleh Manajemen</h3>
+<p>Investasi teknologi informasi yang sehat harus selalu dapat dievaluasi manfaatnya secara nyata oleh pimpinan perusahaan, bukan sekadar dinilai dari tampilan luar atau janji pemasaran semata. Setelah implementasi selesai dan berjalan dalam rutinitas kantor sehari-hari, manajemen dapat memantau empat tolok ukur praktis berikut: pertama, stabilitas dan kecepatan akses sistem pada jam kerja paling sibuk tanpa hambatan yang memotong produktivitas staf; kedua, penurunan frekuensi gangguan teknis berulang serta kejelasan waktu tanggap apabila tim membutuhkan bantuan; ketiga, kelengkapan dokumentasi dan kemudahan pengelolaan mandiri tanpa ketergantungan penuh pada satu pihak tertentu; serta keempat, kontribusi nyata terhadap kemudahan calon pelanggan menemukan layanan perusahaan Anda dan menghubungi tim sales melalui saluran resmi.</p>
+<p>Apabila keempat indikator tersebut terpenuhi secara konsisten, maka pengeluaran teknologi yang sebelumnya dianggap sebagai pos biaya rutin akan bertransformasi menjadi aset strategis yang melindungi kelancaran operasional sekaligus memperbesar peluang pendapatan perusahaan Anda di pasar {$shortGeo} dan Jabodetabek. Tim <strong>{$company}</strong> selalu siap mendampingi proses evaluasi berkala agar setiap penyesuaian teknis tetap sejalan dengan target pertumbuhan usaha Anda dari tahun ke tahun.</p>
 HTML;
     }
 

@@ -123,10 +123,14 @@ class CreativeArtDirector
 
         // 7. Verifikasi dimensi (<= 2620x1430), DPI (300x300), keterbacaan & logo resmi tunggal
         $verification = $this->verifyImageAndLogo($publicRelativePath);
+        $focusKw = trim((string) ($topicData['focus_keyword'] ?? ''));
+        $altText = ($focusKw !== '' && ! Str::contains(mb_strtolower($title), mb_strtolower($focusKw)))
+            ? 'Foto '.$focusKw.' - '.$title.' | PT. Nazwa Graha Pratama'
+            : 'Foto '.$title.' - PT. Nazwa Graha Pratama';
 
         return [
             'path' => $publicRelativePath,
-            'alt' => 'Foto '.$title.' - PT. Nazwa Graha Pratama',
+            'alt' => Str::limit($altText, 180, ''),
             'image_title' => Str::limit('Foto '.$title.' - PT. Nazwa Graha Pratama', 180, ''),
             'visual_prompt' => $visualPrompt,
             'image_source' => $imageSource,

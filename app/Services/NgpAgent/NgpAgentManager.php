@@ -28,7 +28,8 @@ class NgpAgentManager
         protected IntentKeywordStrategistService $intentStrategist,
         protected GeoSchemaGeneratorService $geoSchemaGenerator,
         protected EeatAntiSpamGuardrailService $guardrailService,
-        protected CroWhatsappInjectorService $croInjector
+        protected CroWhatsappInjectorService $croInjector,
+        protected NgpAgentLearningMemory $learningMemory
     ) {}
 
     /**
@@ -98,11 +99,11 @@ class NgpAgentManager
             $this->updateLogStage($agentLog, $currentStage);
             $metaData = $this->seoAuditor->auditAndPackMetadata($topicData, $contentHtml);
 
-            // 3a. Ekstrak 4 pasang FAQ spesifik dari HTML konten artikel untuk FAQPage Schema & Accordion
+            // 3a. Ekstrak 4-5 pasang FAQ spesifik dari HTML konten artikel untuk FAQPage Schema & Accordion
             $metaData['faqs'] = $this->geoSchemaGenerator->extractFaqsFromHtml(
                 $contentHtml,
                 $metaData['faqs'] ?? [],
-                4
+                5
             );
 
             // 3b. Post-Generation Anti-Stuffing Linter (hitung exact-match focus_keyword; warning jika > 6)
@@ -189,6 +190,9 @@ class NgpAgentManager
                 'draft',
                 $qcReport
             );
+
+            // Auto-update Learning Memory dengan kategori terakhir, artikel pilar, & data performa klik WA
+            $this->learningMemory->recordCycleSnapshot($article, 'draft_created');
 
             $durationMs = (int) round((microtime(true) - $startedAt) * 1000);
             $logStatus = $qcReport['status'] === QualityControlAuditor::STATUS_PASSED ? 'completed' : 'needs_review';

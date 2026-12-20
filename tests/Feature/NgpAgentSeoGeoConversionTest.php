@@ -132,12 +132,12 @@ class NgpAgentSeoGeoConversionTest extends TestCase
             'published_at' => now()->subDay(),
         ]);
 
-        // 1. Uji System Prompt Guardrail Anti-Stuffing & Conversion Copywriting (4 poin wajib)
+        // 1. Uji System Prompt Guardrail V3 (Anti-Stuffing, >=2.500 kata, 4-5 FAQ, FAQPage Schema JSON-LD)
         $writer = app(\App\Services\NgpAgent\Staff\SeniorContentWriter::class);
         $guardrailPrompt = $writer->buildAntiStuffingConversionGuardrail('jasa website bogor', 'Jasa Website Bogor', 'Bogor & Sukabumi');
         $this->assertStringContainsString('kaidah EYD', $guardrailPrompt);
         $this->assertStringContainsString('Evaluasi 30-60-90 Hari', $guardrailPrompt);
-        $this->assertStringContainsString('1.100 hingga 1.400 kata', $guardrailPrompt);
+        $this->assertStringContainsString('minimal 2.500 kata', $guardrailPrompt);
         $this->assertStringContainsString('FAQPage Schema JSON-LD', $guardrailPrompt);
 
         // 1b. Uji linter keyword stuffing langsung (> 6 kali harus warning = true)
@@ -163,11 +163,12 @@ class NgpAgentSeoGeoConversionTest extends TestCase
         $this->assertGreaterThanOrEqual(2, $internalLinkCount);
         $this->assertLessThanOrEqual(3, $internalLinkCount);
 
-        // Pastikan FAQPage Schema mengekstrak tepat 4 pasang Q&A dari konten FAQ
+        // Pastikan FAQPage Schema mengekstrak 4-5 pasang Q&A dari konten FAQ
         $decoded = json_decode((string) $article->schema_json_ld, true);
         $faqNode = collect($decoded['@graph'] ?? [])->firstWhere('@type', 'FAQPage');
         $this->assertNotNull($faqNode);
-        $this->assertCount(4, $faqNode['mainEntity'] ?? []);
+        $this->assertGreaterThanOrEqual(4, count($faqNode['mainEntity'] ?? []));
+        $this->assertLessThanOrEqual(5, count($faqNode['mainEntity'] ?? []));
 
         // 3. Publikasikan dan uji pelacakan klik WhatsApp (Order Attribution Tracking)
         $article->update(['is_published' => true, 'published_at' => now()]);

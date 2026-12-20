@@ -11,26 +11,30 @@ Artisan::command('inspire', function () {
 
 /*
 |--------------------------------------------------------------------------
-| NGP Agent Daily Production Schedule (Timezone: Asia/Jakarta)
+| NGP Agent Production Schedule — Setiap 2 Hari Sekali (Timezone: Asia/Jakarta)
 |--------------------------------------------------------------------------
 |
-| Menjalankan NGP Agent secara otomatis 1x setiap hari berdasarkan jadwal
-| yang dikonfigurasi di Backoffice (default 06:00 WIB / Asia/Jakarta).
-| DRAFT-ONLY POLICY: Seluruh artikel tersimpan sebagai Draft untuk Admin.
+| Menjalankan NGP Agent secara otomatis setiap 2 hari sekali berdasarkan jam
+| yang dikonfigurasi di Backoffice (default 08:00 WIB / Asia/Jakarta).
+| DRAFT-ONLY POLICY: Seluruh artikel tersimpan sebagai Draft / Pending Review.
 |
 */
-$ngpDailyTime = '06:00';
+$ngpScheduleTime = '08:00';
 $ngpTimezone = 'Asia/Jakarta';
 try {
     $ngpCfg = app(NgpAgentConfig::class);
-    $ngpDailyTime = $ngpCfg->dailyTime();
+    $ngpScheduleTime = $ngpCfg->dailyTime();
     $ngpTimezone = $ngpCfg->timezone();
 } catch (\Throwable $e) {
     // Fallback aman sebelum tabel site_settings tersedia
 }
 
+[$ngpHour, $ngpMinute] = array_pad(explode(':', $ngpScheduleTime), 2, '00');
+$ngpHour = (int) $ngpHour;
+$ngpMinute = (int) $ngpMinute;
+
 Schedule::command('ngp:run-agent --mode=draft --source=scheduler')
-    ->dailyAt($ngpDailyTime)
+    ->cron("{$ngpMinute} {$ngpHour} */2 * *")
     ->timezone($ngpTimezone)
     ->withoutOverlapping(30)
     ->appendOutputTo(storage_path('logs/ngp-agent.log'));

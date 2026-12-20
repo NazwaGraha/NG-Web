@@ -42,7 +42,7 @@ class GeoSchemaGeneratorService
      * Ekstrak 4 pasang pertanyaan & jawaban dari bagian FAQ HTML artikel (<h3>...</h3><p>...</p>).
      * Jika HTML belum memiliki 4 pasang lengkap, lengkapi secara otomatis dari $fallbackFaqs.
      */
-    public function extractFaqsFromHtml(string $contentHtml, array $fallbackFaqs = [], int $limit = 4): array
+    public function extractFaqsFromHtml(string $contentHtml, array $fallbackFaqs = [], int $limit = 5): array
     {
         $extracted = [];
 
@@ -104,7 +104,7 @@ class GeoSchemaGeneratorService
      */
     public function buildArticleSchemaJsonLd(array $articleData, array $faqs = [], string $contentHtml = ''): string
     {
-        $resolvedFaqs = $this->extractFaqsFromHtml($contentHtml, $faqs, 4);
+        $resolvedFaqs = $this->extractFaqsFromHtml($contentHtml, $faqs, 5);
         $kb = $this->knowledgeBase->load();
         $slug = $articleData['slug'] ?? Str::slug($articleData['title'] ?? 'artikel');
         $articleUrl = url('/'.$slug);

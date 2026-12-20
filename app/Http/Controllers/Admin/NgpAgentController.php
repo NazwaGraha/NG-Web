@@ -13,6 +13,7 @@ use App\Services\NgpAgent\CroWhatsappInjectorService;
 use App\Services\NgpAgent\EeatAntiSpamGuardrailService;
 use App\Services\NgpAgent\IntentKeywordStrategistService;
 use App\Services\NgpAgent\NgpAgentConfig;
+use App\Services\NgpAgent\NgpAgentLearningMemory;
 use App\Services\NgpAgent\NgpAgentManager;
 use App\Services\NgpAgent\SearchEngineIndexingService;
 use Carbon\Carbon;
@@ -167,9 +168,10 @@ class NgpAgentController extends Controller
                 ->update(['status' => 'published']);
         }
 
-        // Regenerate file fisik public/llms.txt otomatis setiap kali artikel baru dipublikasikan
+        // Regenerate file fisik public/llms.txt & perbarui Learning Memory secara otomatis
         try {
             $llmsTxtController->writeStaticFile($knowledgeBase);
+            app(NgpAgentLearningMemory::class)->recordCycleSnapshot($article->fresh(), 'published');
         } catch (\Throwable $e) {
             // Jangan gagalkan publikasi bila filesystem read-only
         }
@@ -208,7 +210,7 @@ class NgpAgentController extends Controller
             'image_model' => ['required', 'string', 'max:50'],
             'daily_time' => ['required', 'regex:/^([01]\d|2[0-3]):[0-5]\d$/'],
             'timezone' => ['required', 'string', 'max:60'],
-            'min_words' => ['required', 'integer', 'min:1000', 'max:6000'],
+            'min_words' => ['required', 'integer', 'min:2500', 'max:6000'],
             'language' => ['required', 'string', 'max:10'],
             'writing_style' => ['nullable', 'string', 'max:255'],
             'target_regions' => ['nullable', 'string', 'max:1000'],
