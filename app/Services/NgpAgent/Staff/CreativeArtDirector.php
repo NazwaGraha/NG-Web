@@ -67,16 +67,23 @@ class CreativeArtDirector
             $providerNotes[] = 'GEMINI_API_KEY belum diisi di .env server (menggunakan foto riil kategori raw + layout editorial 2620x1430 300DPI).';
         }
 
-        // 3. Prioritas 2: Pollinations.ai (hanya di luar unit test jika Gemini Image belum tersedia)
+        // 3. Prioritas 2: Pollinations.ai KHUSUS model fotorealistis (TOLAK model kartun seperti 'sana')
         if ($rawImageBinary === null && ! app()->runningUnitTests()) {
-            $encodedPrompt = rawurlencode($visualPrompt);
+            $strictRealPhotoPrompt = 'RAW candid DSLR commercial photograph, 35mm lens f/2.8, natural daylight, authentic real human skin texture, real corporate office environment, '.$visualPrompt.', strictly photorealistic real life photography, NOT cartoon, NOT illustration, NOT 3D render, NOT anime, NOT CGI, NOT digital art';
+            $encodedPrompt = rawurlencode($strictRealPhotoPrompt);
+            $negative = rawurlencode('cartoon, anime, illustration, 3d render, cgi, vector, comic, painting, drawing, hologram, neon, abstract, text, watermark, logo');
             $seed = abs(crc32($title.'|'.$timestamp)) % 999999;
-            $imageUrl = "https://image.pollinations.ai/prompt/{$encodedPrompt}?width=1600&height=900&nologo=true&enhance=false&seed={$seed}&model=flux";
+            $imageUrl = "https://image.pollinations.ai/prompt/{$encodedPrompt}?width=1600&height=900&nologo=true&enhance=false&seed={$seed}&model=flux-realism&negative={$negative}";
             try {
                 $response = Http::timeout(45)->get($imageUrl);
-                if ($response->successful() && strlen($response->body()) > 10000) {
+                $usedModel = strtolower((string) ($response->header('x-model-used') ?: ''));
+                // Tolak otomatis jika provider melakukan downgrade ke model kartun/ilustrasi (sana/turbo)
+                $isCartoonishDowngrade = str_contains($usedModel, 'sana') || str_contains($usedModel, 'turbo');
+                if ($response->successful() && strlen($response->body()) > 15000 && ! $isCartoonishDowngrade) {
                     $rawImageBinary = $response->body();
-                    $imageSource = 'pollinations_'.($response->header('x-model-used') ?: 'flux');
+                    $imageSource = 'pollinations_'.($usedModel ?: 'flux-realism');
+                } elseif ($isCartoonishDowngrade) {
+                    $providerNotes[] = "Pollinations ditolak karena downgrade ke model non-fotorealistis ({$usedModel}); beralih ke foto DSLR riil lokal.";
                 }
             } catch (\Throwable $e) {
                 $providerNotes[] = 'Pollinations timeout/error: '.$e->getMessage();
@@ -164,7 +171,7 @@ class CreativeArtDirector
                     'contents' => [
                         [
                             'role' => 'user',
-                            'parts' => [['text' => 'Take a real, crisp, candid commercial DSLR photograph in 16:9 landscape format with subject positioned cleanly on the right side: '.$visualPrompt]],
+                            'parts' => [['text' => 'Capture a 100% authentic, unedited real-world commercial DSLR documentary photograph (Canon EOS R5, 35mm f/2.8, natural daylight, genuine human skin texture, real physical hardware/office environment) in 16:9 landscape format with subject positioned cleanly on the right side. STRICTLY NO cartoon, NO anime, NO vector illustration, NO 3D CGI render, NO futuristic hologram, NO text overlays: '.$visualPrompt]],
                         ],
                     ],
                     'generationConfig' => [
@@ -421,7 +428,7 @@ class CreativeArtDirector
         $regFont = $this->resolveFontPath(false);
 
         $white = imagecolorallocate($canvas, 255, 255, 255);
-        $orange = imagecolorallocate($canvas, 242, 128, 27);
+        $orange = imagecolorallocate($canvas, 16, 184, 248); // Brand Cyan-Blue (#10b8f8) selaras logo resmi baru NGP
         $softSlate = imagecolorallocate($canvas, 203, 213, 225);
         $cardBg = imagecolorallocatealpha($canvas, 15, 32, 58, 22);
         $cardBorder = imagecolorallocatealpha($canvas, 148, 163, 184, 70);
@@ -788,6 +795,9 @@ PROMPT;
         }
         if (Str::contains($combined, ['ransomware', 'virus', 'recovery', 'backup'])) {
             return 'an Indonesian IT support specialist connecting an external backup drive to an office desktop computer while checking file recovery progress on the monitor';
+        }
+        if (Str::contains($combined, ['blank', 'mati total', 'blue screen', 'bsod', 'intel', 'core i3', 'core i5', 'ram', 'motherboard', 'memperbaiki pc', 'troubleshooting'])) {
+            return 'candid documentary photograph of an Indonesian IT technician inspecting an opened desktop PC motherboard and RAM memory modules on a real anti-static office workbench beside a dark monitor and precision screwdriver';
         }
         if (Str::contains($combined, ['sop', 'pemeliharaan rutin', 'debu', 'thermal'])) {
             return 'candid close-up of an Indonesian computer technician gently cleaning dust inside an opened desktop PC case on a clean office workbench with precision tools';

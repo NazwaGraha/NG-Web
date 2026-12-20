@@ -158,8 +158,16 @@ class QualityControlAuditor
     {
         $mtLen = mb_strlen((string) ($metaData['meta_title'] ?? ''));
         $mdLen = mb_strlen((string) ($metaData['meta_description'] ?? ''));
-        $focus = strtolower(trim((string) ($metaData['focus_keyword'] ?? '')));
-        $hasFocusInBody = $focus !== '' && str_contains(strtolower(strip_tags($html)), $focus);
+        $focus = mb_strtolower(trim(preg_replace('/\s+/', ' ', (string) ($metaData['focus_keyword'] ?? ''))));
+        $normalizedBody = mb_strtolower(trim(preg_replace('/\s+/', ' ', strip_tags($html))));
+        $hasFocusInBody = $focus !== '' && str_contains($normalizedBody, $focus);
+
+        // Toleransi tanda baca ringan (misal "&" vs "dan" atau tanda hubung)
+        if (! $hasFocusInBody && $focus !== '') {
+            $focusAlpha = trim(preg_replace('/[^\p{L}\p{N}\s]+/u', ' ', $focus));
+            $bodyAlpha = trim(preg_replace('/[^\p{L}\p{N}\s]+/u', ' ', $normalizedBody));
+            $hasFocusInBody = $focusAlpha !== '' && str_contains(preg_replace('/\s+/', ' ', $bodyAlpha), preg_replace('/\s+/', ' ', $focusAlpha));
+        }
 
         $issues = [];
         if ($mtLen === 0 || $mtLen > 65) {

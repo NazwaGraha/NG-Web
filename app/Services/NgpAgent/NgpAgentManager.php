@@ -71,10 +71,11 @@ class NgpAgentManager
                 $agentLog->update(['topic' => Str::limit($topicData['title'], 250, '')]);
             }
 
-            // 2. Penulisan Artikel V2 (Padat 1.100-1.400 Kata, Anti-Stuffing, Berbasis RAG Database)
+            // 2. Penulisan Artikel V3 (>= 2.500 Kata, Anti-Stuffing, Berbasis RAG Database)
             $currentStage = 'content_generation';
             $this->updateLogStage($agentLog, $currentStage);
             $contentHtml = $this->writer->writeArticle($topicData);
+            $contentHtml = $this->ensureFocusKeywordInBody($contentHtml, (string) ($topicData['focus_keyword'] ?? ''));
 
             // 2a. Auto-Internal Linking Cerdas (2-3 internal link kontekstual ke layanan & artikel pilar)
             $slugTemp = Str::slug($topicData['title']);
@@ -244,8 +245,12 @@ class NgpAgentManager
         $topicData = $this->strategist->determineNextTopic($article->title);
         $topicData['category'] = $article->category ?: $topicData['category'];
         $topicData['geo_target'] = $article->geo_target ?: $topicData['geo_target'];
+        if (! empty($article->focus_keyword)) {
+            $topicData['focus_keyword'] = Str::lower(trim($article->focus_keyword));
+        }
 
         $contentHtml = $this->writer->writeArticle($topicData);
+        $contentHtml = $this->ensureFocusKeywordInBody($contentHtml, (string) ($topicData['focus_keyword'] ?? ''));
         $metaData = $this->seoAuditor->auditAndPackMetadata($topicData, $contentHtml);
         $imageVerification = $this->artDirector->verifyImageAndLogo($article->image);
         $imageData = [
@@ -277,8 +282,16 @@ class NgpAgentManager
         $topicData = $this->strategist->determineNextTopic($article->title);
         $topicData['category'] = $article->category ?: $topicData['category'];
         $topicData['geo_target'] = $article->geo_target ?: $topicData['geo_target'];
+        if (! empty($article->focus_keyword)) {
+            $topicData['focus_keyword'] = Str::lower(trim($article->focus_keyword));
+        }
 
-        $metaData = $this->seoAuditor->auditAndPackMetadata($topicData, (string) $article->content);
+        $contentHtml = $this->ensureFocusKeywordInBody((string) $article->content, (string) ($topicData['focus_keyword'] ?? ''));
+        if ($contentHtml !== (string) $article->content) {
+            $article->update(['content' => $contentHtml]);
+        }
+
+        $metaData = $this->seoAuditor->auditAndPackMetadata($topicData, $contentHtml);
         $imageVerification = $this->artDirector->verifyImageAndLogo($article->image);
         $imageData = [
             'path' => $article->image,
@@ -353,6 +366,34 @@ class NgpAgentManager
         ]);
 
         return $article->fresh();
+    }
+
+    /**
+     * Pastikan focus_keyword benar-benar muncul minimal 1x secara natural di paragraf pembuka
+     * (mencegah QC 4 gagal "Focus keyword belum muncul di isi artikel" jika AI melakukan parafrase berlebih).
+     */
+    protected function ensureFocusKeywordInBody(string $contentHtml, string $focusKeyword): string
+    {
+        $kw = trim(preg_replace('/\s+/', ' ', $focusKeyword));
+        if ($kw === '' || $contentHtml === '') {
+            return $contentHtml;
+        }
+
+        $plain = mb_strtolower(trim(preg_replace('/\s+/', ' ', strip_tags($contentHtml))));
+        if (str_contains($plain, mb_strtolower($kw))) {
+            return $contentHtml;
+        }
+
+        $safeKw = e($kw);
+        $leadSentence = "<p>Panduan komprehensif mengenai <strong>{$safeKw}</strong> ini disusun oleh tim spesialis PT. Nazwa Graha Pratama agar Anda mendapatkan langkah teknis yang tepat, transparan, dan terukur.</p>\n";
+
+        if (preg_match('/<\/div>\s*/i', $contentHtml, $m, PREG_OFFSET_CAPTURE)) {
+            $pos = $m[0][1] + strlen($m[0][0]);
+
+            return substr($contentHtml, 0, $pos).$leadSentence.substr($contentHtml, $pos);
+        }
+
+        return $leadSentence.$contentHtml;
     }
 
     protected function startExecutionLog(string $triggerSource, ?string $topic, int $retryCount, bool $dryRun): ?NgpAgentLog

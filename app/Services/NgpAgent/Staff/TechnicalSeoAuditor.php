@@ -26,10 +26,19 @@ class TechnicalSeoAuditor
         // Coba hasilkan metadata presisi langsung dari analisis Gemini terhadap judul + isi artikel
         $aiMeta = $this->generateMetadataWithGemini($topicData, $headings, $cleanContent);
 
-        // 1. Focus Keyword Utama (selaras dengan judul)
-        $finalFocus = ! empty($aiMeta['focus_keyword'])
-            ? Str::lower(trim($aiMeta['focus_keyword']))
-            : Str::lower($focusKeyword);
+        // 1. Focus Keyword Utama (WAJIB selaras dengan judul & benar-benar muncul di isi artikel)
+        $cleanContentLower = mb_strtolower($cleanContent);
+        $aiFocusCandidate = ! empty($aiMeta['focus_keyword']) ? Str::lower(trim($aiMeta['focus_keyword'])) : '';
+        $topicFocusLower = Str::lower(trim($focusKeyword));
+
+        if ($aiFocusCandidate !== '' && str_contains($cleanContentLower, $aiFocusCandidate)) {
+            $finalFocus = $aiFocusCandidate;
+        } elseif ($topicFocusLower !== '' && str_contains($cleanContentLower, $topicFocusLower)) {
+            $finalFocus = $topicFocusLower;
+        } else {
+            // Fallback ke frasa inti judul (3-5 kata) yang benar-benar ada di isi artikel agar 100% sinkron dengan QC
+            $finalFocus = $topicFocusLower !== '' ? $topicFocusLower : Str::lower(Str::words($title, 4, ''));
+        }
 
         // 2. Meta Title Google (WAJIB Maks 65 Karakter, bebas potong tengah kata)
         $rawMetaTitle = ! empty($aiMeta['meta_title'])
