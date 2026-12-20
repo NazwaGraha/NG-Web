@@ -386,7 +386,10 @@ PROMPT;
                 return $trimmed;
             }
 
-            return $this->trimToWordBoundary($clean, 160);
+            $clean = $this->trimToWordBoundary($clean, 160);
+            if (mb_strlen($clean) >= 150 && mb_strlen($clean) <= 160) {
+                return $clean;
+            }
         }
 
         // Jika masih < 150 karakter, tambahkan CTA konversi ringkas agar tepat 150-160 karakter

@@ -51,13 +51,24 @@ class NgpAgentController extends Controller
             $lastRun = $logs->first();
         }
 
-        // Data Riset & Peluang Keyword (Modul A) + Auto-Archive > 5 hari tidak digunakan
-        $keywordView = request('kw_view', 'active') === 'archived' ? 'archived' : 'active';
+        // Data Riset & Peluang Keyword (Modul A) + Auto-Sync Status Published + Auto-Archive > 5 hari
+        $rawKwView = (string) request('kw_view', 'active');
+        $keywordView = in_array($rawKwView, ['active', 'published', 'archived'], true) ? $rawKwView : 'active';
         $keywordOpportunities = collect();
+        $publishedKeywordOpportunities = collect();
         $archivedKeywordOpportunities = collect();
+        $publishedKeywordsCount = 0;
         $archivedKeywordsCount = 0;
 
         if (Schema::hasTable('ngp_agent_keyword_opportunities')) {
+            // Auto-sync: jika artikel terkait sudah berstatus is_published = true, otomatis ubah status keyword menjadi 'published'
+            if (Schema::hasTable('articles')) {
+                NgpAgentKeywordOpportunity::where('status', '!=', 'published')
+                    ->whereNotNull('article_id')
+                    ->whereHas('article', fn ($q) => $q->where('is_published', true))
+                    ->update(['status' => 'published']);
+            }
+
             $hasArchivedAt = Schema::hasColumn('ngp_agent_keyword_opportunities', 'archived_at');
 
             if ($hasArchivedAt) {
@@ -68,27 +79,48 @@ class NgpAgentController extends Controller
                     ->where('created_at', '<=', now()->subDays(5))
                     ->update(['archived_at' => now()]);
 
+                // Daftar Aktif: hanya yang BELUM terbit (suggested / drafted) dan BELUM diarsipkan
                 $keywordOpportunities = NgpAgentKeywordOpportunity::with('article')
                     ->whereNull('archived_at')
+                    ->where('status', '!=', 'published')
                     ->orderByDesc('created_at')
+                    ->orderByDesc('id')
+                    ->take(50)
+                    ->get();
+
+                $publishedKeywordOpportunities = NgpAgentKeywordOpportunity::with('article')
+                    ->where('status', 'published')
+                    ->orderByDesc('updated_at')
                     ->orderByDesc('id')
                     ->take(50)
                     ->get();
 
                 $archivedKeywordOpportunities = NgpAgentKeywordOpportunity::with('article')
                     ->whereNotNull('archived_at')
+                    ->where('status', '!=', 'published')
                     ->orderByDesc('archived_at')
                     ->orderByDesc('id')
                     ->take(50)
                     ->get();
 
-                $archivedKeywordsCount = NgpAgentKeywordOpportunity::whereNotNull('archived_at')->count();
+                $publishedKeywordsCount = NgpAgentKeywordOpportunity::where('status', 'published')->count();
+                $archivedKeywordsCount = NgpAgentKeywordOpportunity::whereNotNull('archived_at')->where('status', '!=', 'published')->count();
             } else {
                 $keywordOpportunities = NgpAgentKeywordOpportunity::with('article')
+                    ->where('status', '!=', 'published')
                     ->orderByDesc('created_at')
                     ->orderByDesc('id')
                     ->take(50)
                     ->get();
+
+                $publishedKeywordOpportunities = NgpAgentKeywordOpportunity::with('article')
+                    ->where('status', 'published')
+                    ->orderByDesc('updated_at')
+                    ->orderByDesc('id')
+                    ->take(50)
+                    ->get();
+
+                $publishedKeywordsCount = NgpAgentKeywordOpportunity::where('status', 'published')->count();
             }
         }
 
@@ -147,6 +179,8 @@ class NgpAgentController extends Controller
             'logs',
             'systemHealth',
             'keywordOpportunities',
+            'publishedKeywordOpportunities',
+            'publishedKeywordsCount',
             'archivedKeywordOpportunities',
             'archivedKeywordsCount',
             'keywordView',

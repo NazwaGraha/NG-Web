@@ -248,19 +248,25 @@
 
 @if($activeTab === 'keywords')
   @php
-    $displayKeywords = ($keywordView ?? 'active') === 'archived'
-      ? ($archivedKeywordOpportunities ?? collect())
-      : $keywordOpportunities;
+    $kwViewCurrent = $keywordView ?? 'active';
+    $displayKeywords = match ($kwViewCurrent) {
+      'published' => $publishedKeywordOpportunities ?? collect(),
+      'archived' => $archivedKeywordOpportunities ?? collect(),
+      default => $keywordOpportunities,
+    };
   @endphp
   <div class="panel panel-default" style="border-radius: 12px;">
     <div class="panel-heading" style="font-weight: 700; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
       <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
         <span><i class="fa fa-search fa-fw text-primary"></i> Riset &amp; Peluang Keyword Lokal</span>
         <div class="btn-group btn-group-xs" role="group">
-          <a href="{{ route('admin.ngp_agent.index', ['tab' => 'keywords', 'kw_view' => 'active']) }}" class="btn {{ ($keywordView ?? 'active') === 'active' ? 'btn-primary' : 'btn-default' }}">
+          <a href="{{ route('admin.ngp_agent.index', ['tab' => 'keywords', 'kw_view' => 'active']) }}" class="btn {{ $kwViewCurrent === 'active' ? 'btn-primary' : 'btn-default' }}">
             <i class="fa fa-bolt"></i> Aktif ({{ $keywordOpportunities->count() }})
           </a>
-          <a href="{{ route('admin.ngp_agent.index', ['tab' => 'keywords', 'kw_view' => 'archived']) }}" class="btn {{ ($keywordView ?? 'active') === 'archived' ? 'btn-warning' : 'btn-default' }}">
+          <a href="{{ route('admin.ngp_agent.index', ['tab' => 'keywords', 'kw_view' => 'published']) }}" class="btn {{ $kwViewCurrent === 'published' ? 'btn-success' : 'btn-default' }}">
+            <i class="fa fa-check-circle"></i> Sudah Terbit ({{ $publishedKeywordsCount ?? 0 }})
+          </a>
+          <a href="{{ route('admin.ngp_agent.index', ['tab' => 'keywords', 'kw_view' => 'archived']) }}" class="btn {{ $kwViewCurrent === 'archived' ? 'btn-warning' : 'btn-default' }}">
             <i class="fa fa-archive"></i> Arsip &gt;5 Hari ({{ $archivedKeywordsCount ?? 0 }})
           </a>
         </div>
@@ -273,7 +279,7 @@
       </form>
     </div>
     <div style="padding: 8px 15px; background: #f8fafc; border-bottom: 1px solid #e2e8f0; font-size: 12px; color: #64748b;">
-      <i class="fa fa-info-circle text-primary"></i> Diurutkan dari <strong>keyword terbaru</strong>. Keyword berstatus <code>SUGGESTED</code> yang tidak dibuatkan draf dalam <strong>5 hari</strong> otomatis dipindahkan ke folder <strong>Arsip</strong>.
+      <i class="fa fa-info-circle text-primary"></i> Daftar <strong>Aktif</strong> hanya menampilkan keyword yang belum terbit (terbaru di atas). Keyword yang artikelnya sudah <strong>Terbit</strong> otomatis berpindah ke tab <strong>Sudah Terbit</strong> (tidak tampil berulang &amp; tetap terlindungi anti-kanibalisasi). Keyword <code>SUGGESTED</code> yang tidak digunakan &gt;<strong>5 hari</strong> otomatis masuk <strong>Arsip</strong>.
     </div>
     <div class="panel-body" style="padding: 0;">
       <div class="table-responsive">
@@ -294,7 +300,7 @@
           <tbody>
             @forelse($displayKeywords as $opp)
               @php
-                $isFresh = $opp->created_at && $opp->created_at->gt(now()->subHours(24)) && empty($opp->archived_at);
+                $isFresh = $opp->created_at && $opp->created_at->gt(now()->subHours(24)) && empty($opp->archived_at) && $opp->status !== 'published';
               @endphp
               <tr>
                 <td>
@@ -325,16 +331,22 @@
                   </span>
                 </td>
                 <td class="text-center">
-                  @if(!empty($opp->archived_at))
+                  @if($opp->status === 'published')
+                    <span class="label label-success"><i class="fa fa-check"></i> PUBLISHED</span>
+                  @elseif(!empty($opp->archived_at))
                     <span class="label label-default"><i class="fa fa-archive"></i> ARCHIVED</span>
                   @else
-                    <span class="label {{ $opp->status === 'published' ? 'label-success' : ($opp->status === 'drafted' ? 'label-warning' : 'label-default') }}">
+                    <span class="label {{ $opp->status === 'drafted' ? 'label-warning' : 'label-default' }}">
                       {{ strtoupper($opp->status) }}
                     </span>
                   @endif
                 </td>
                 <td class="text-right" style="white-space: nowrap;">
-                  @if(!empty($opp->archived_at))
+                  @if($opp->status === 'published' && $opp->article)
+                    <a href="{{ route('articles.show', $opp->article->slug) }}" target="_blank" class="btn btn-xs btn-success">
+                      <i class="fa fa-external-link"></i> Lihat Artikel
+                    </a>
+                  @elseif(!empty($opp->archived_at))
                     <form action="{{ route('admin.ngp_agent.keywords.restore', $opp->id) }}" method="POST" style="display:inline-block;">
                       @csrf
                       <button type="submit" class="btn btn-xs btn-warning">
@@ -358,7 +370,9 @@
             @empty
               <tr>
                 <td colspan="9" class="text-center text-muted" style="padding: 25px;">
-                  @if(($keywordView ?? 'active') === 'archived')
+                  @if($kwViewCurrent === 'published')
+                    Belum ada keyword yang artikelnya sudah diterbitkan.
+                  @elseif($kwViewCurrent === 'archived')
                     Folder Arsip masih kosong. Keyword yang tidak digunakan selama &gt;5 hari akan otomatis masuk ke sini.
                   @else
                     Belum ada peluang keyword aktif. Klik <strong>Generate 5 Peluang Keyword Baru</strong> di pojok kanan atas.

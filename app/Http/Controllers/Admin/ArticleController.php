@@ -10,6 +10,7 @@ use App\Services\NgpAgent\NgpAgentManager;
 use App\Services\NgpAgent\SearchEngineIndexingService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
@@ -336,12 +337,16 @@ class ArticleController extends Controller
         $wasPublished = (bool) $article->is_published;
         $article->update($validated);
 
-        // Jika berubah dari Draft / pending_review menjadi Terbit (Live), catat kuota mingguan & ping IndexNow
+        // Jika berubah dari Draft / pending_review menjadi Terbit (Live), catat kuota mingguan, sinkron status keyword & ping IndexNow
         if (! $wasPublished && $article->fresh()->isLive()) {
             $article->update([
                 'review_status' => 'published',
                 'published_quota_week' => app(EeatAntiSpamGuardrailService::class)->currentQuotaWeek(),
             ]);
+            if (Schema::hasTable('ngp_agent_keyword_opportunities')) {
+                \App\Models\NgpAgentKeywordOpportunity::where('article_id', $article->id)
+                    ->update(['status' => 'published']);
+            }
             app(SearchEngineIndexingService::class)->pingUrl(route('articles.show', $article->slug));
         }
 
@@ -380,6 +385,10 @@ class ArticleController extends Controller
                 }
                 $article->save();
                 if (! $wasPublished) {
+                    if (Schema::hasTable('ngp_agent_keyword_opportunities')) {
+                        \App\Models\NgpAgentKeywordOpportunity::where('article_id', $article->id)
+                            ->update(['status' => 'published']);
+                    }
                     $indexer->pingUrl(route('articles.show', $article->slug));
                 }
             }
