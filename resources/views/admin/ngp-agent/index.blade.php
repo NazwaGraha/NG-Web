@@ -247,9 +247,24 @@
 @endif
 
 @if($activeTab === 'keywords')
+  @php
+    $displayKeywords = ($keywordView ?? 'active') === 'archived'
+      ? ($archivedKeywordOpportunities ?? collect())
+      : $keywordOpportunities;
+  @endphp
   <div class="panel panel-default" style="border-radius: 12px;">
     <div class="panel-heading" style="font-weight: 700; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
-      <span><i class="fa fa-search fa-fw text-primary"></i> Riset &amp; Peluang Keyword Lokal (Anti-Keyword Cannibalization)</span>
+      <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+        <span><i class="fa fa-search fa-fw text-primary"></i> Riset &amp; Peluang Keyword Lokal</span>
+        <div class="btn-group btn-group-xs" role="group">
+          <a href="{{ route('admin.ngp_agent.index', ['tab' => 'keywords', 'kw_view' => 'active']) }}" class="btn {{ ($keywordView ?? 'active') === 'active' ? 'btn-primary' : 'btn-default' }}">
+            <i class="fa fa-bolt"></i> Aktif ({{ $keywordOpportunities->count() }})
+          </a>
+          <a href="{{ route('admin.ngp_agent.index', ['tab' => 'keywords', 'kw_view' => 'archived']) }}" class="btn {{ ($keywordView ?? 'active') === 'archived' ? 'btn-warning' : 'btn-default' }}">
+            <i class="fa fa-archive"></i> Arsip &gt;5 Hari ({{ $archivedKeywordsCount ?? 0 }})
+          </a>
+        </div>
+      </div>
       <form action="{{ route('admin.ngp_agent.keywords.generate') }}" method="POST" style="margin:0;">
         @csrf
         <button type="submit" class="btn btn-xs btn-orange">
@@ -257,12 +272,16 @@
         </button>
       </form>
     </div>
+    <div style="padding: 8px 15px; background: #f8fafc; border-bottom: 1px solid #e2e8f0; font-size: 12px; color: #64748b;">
+      <i class="fa fa-info-circle text-primary"></i> Diurutkan dari <strong>keyword terbaru</strong>. Keyword berstatus <code>SUGGESTED</code> yang tidak dibuatkan draf dalam <strong>5 hari</strong> otomatis dipindahkan ke folder <strong>Arsip</strong>.
+    </div>
     <div class="panel-body" style="padding: 0;">
       <div class="table-responsive">
         <table class="table table-striped table-hover" style="margin-bottom: 0; font-size: 13px;">
           <thead>
             <tr>
               <th>Keyword Target</th>
+              <th>Tanggal Dibuat</th>
               <th>Intent</th>
               <th>Lokasi Target</th>
               <th>Catatan Celah Kompetitor</th>
@@ -273,16 +292,32 @@
             </tr>
           </thead>
           <tbody>
-            @forelse($keywordOpportunities as $opp)
+            @forelse($displayKeywords as $opp)
+              @php
+                $isFresh = $opp->created_at && $opp->created_at->gt(now()->subHours(24)) && empty($opp->archived_at);
+              @endphp
               <tr>
-                <td><strong>{{ $opp->keyword }}</strong></td>
+                <td>
+                  <strong>{{ $opp->keyword }}</strong>
+                  @if($isFresh)
+                    <span class="label label-success" style="font-size: 9px; margin-left: 4px;">BARU</span>
+                  @endif
+                </td>
+                <td style="white-space: nowrap;">
+                  @if($opp->created_at)
+                    <div style="font-weight: 600; color: #0f172a;">{{ $opp->created_at->timezone($config['timezone'] ?? 'Asia/Jakarta')->format('d M Y, H:i') }}</div>
+                    <small class="text-muted">{{ $opp->created_at->diffForHumans() }}</small>
+                  @else
+                    <span class="text-muted">-</span>
+                  @endif
+                </td>
                 <td>
                   <span class="label {{ $opp->intent === 'transactional' ? 'label-success' : ($opp->intent === 'commercial' ? 'label-info' : 'label-default') }}">
                     {{ strtoupper($opp->intent) }}
                   </span>
                 </td>
                 <td><i class="fa fa-map-marker text-danger"></i> {{ $opp->target_location }}</td>
-                <td style="max-width: 320px;"><small class="text-muted">{{ $opp->competitor_gap_note }}</small></td>
+                <td style="max-width: 280px;"><small class="text-muted">{{ $opp->competitor_gap_note }}</small></td>
                 <td class="text-center"><strong>{{ $opp->priority_score }}</strong>/100</td>
                 <td class="text-center">
                   <span class="label {{ ($opp->wa_clicks_count ?? 0) > 0 ? 'label-success' : 'label-default' }}">
@@ -290,12 +325,23 @@
                   </span>
                 </td>
                 <td class="text-center">
-                  <span class="label {{ $opp->status === 'published' ? 'label-success' : ($opp->status === 'drafted' ? 'label-warning' : 'label-default') }}">
-                    {{ strtoupper($opp->status) }}
-                  </span>
+                  @if(!empty($opp->archived_at))
+                    <span class="label label-default"><i class="fa fa-archive"></i> ARCHIVED</span>
+                  @else
+                    <span class="label {{ $opp->status === 'published' ? 'label-success' : ($opp->status === 'drafted' ? 'label-warning' : 'label-default') }}">
+                      {{ strtoupper($opp->status) }}
+                    </span>
+                  @endif
                 </td>
-                <td class="text-right">
-                  @if($opp->article_id)
+                <td class="text-right" style="white-space: nowrap;">
+                  @if(!empty($opp->archived_at))
+                    <form action="{{ route('admin.ngp_agent.keywords.restore', $opp->id) }}" method="POST" style="display:inline-block;">
+                      @csrf
+                      <button type="submit" class="btn btn-xs btn-warning">
+                        <i class="fa fa-undo"></i> Pulihkan
+                      </button>
+                    </form>
+                  @elseif($opp->article_id)
                     <a href="{{ route('admin.articles.edit', $opp->article_id) }}" class="btn btn-xs btn-primary">
                       <i class="fa fa-pencil"></i> Lihat Draf
                     </a>
@@ -311,8 +357,12 @@
               </tr>
             @empty
               <tr>
-                <td colspan="8" class="text-center text-muted" style="padding: 25px;">
-                  Belum ada peluang keyword. Klik <strong>Generate 5 Peluang Keyword Baru</strong> di pojok kanan atas.
+                <td colspan="9" class="text-center text-muted" style="padding: 25px;">
+                  @if(($keywordView ?? 'active') === 'archived')
+                    Folder Arsip masih kosong. Keyword yang tidak digunakan selama &gt;5 hari akan otomatis masuk ke sini.
+                  @else
+                    Belum ada peluang keyword aktif. Klik <strong>Generate 5 Peluang Keyword Baru</strong> di pojok kanan atas.
+                  @endif
                 </td>
               </tr>
             @endforelse

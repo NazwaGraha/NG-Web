@@ -18,11 +18,13 @@ class NgpAgentKeywordOpportunity extends Model
         'status',
         'article_id',
         'wa_clicks_count',
+        'archived_at',
     ];
 
     protected $casts = [
         'priority_score' => 'integer',
         'wa_clicks_count' => 'integer',
+        'archived_at' => 'datetime',
     ];
 
     public function article(): BelongsTo

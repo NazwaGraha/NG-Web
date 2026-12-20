@@ -210,5 +210,37 @@ class NgpAgentSeoGeoConversionTest extends TestCase
             'KONSULTAN IT',
             \App\Services\NgpAgent\Staff\KeywordStrategist::resolveDomainKey('tips memperbaiki PC Intel Core I3 Blank')
         );
+
+        // 5. Uji Auto-Archive keyword >5 hari & Restore ke daftar Aktif
+        $staleOpp = NgpAgentKeywordOpportunity::create([
+            'keyword' => 'jasa jaringan lama ciawi',
+            'intent' => 'transactional',
+            'target_location' => 'Ciawi, Bogor',
+            'priority_score' => 85,
+            'status' => 'suggested',
+            'article_id' => null,
+        ]);
+        \Illuminate\Support\Facades\DB::table('ngp_agent_keyword_opportunities')
+            ->where('id', $staleOpp->id)
+            ->update(['created_at' => now()->subDays(6)]);
+
+        $this->actingAs($admin)
+            ->get(route('admin.ngp_agent.index', ['tab' => 'keywords']))
+            ->assertStatus(200)
+            ->assertSee('Tanggal Dibuat')
+            ->assertDontSee('jasa jaringan lama ciawi');
+
+        $this->assertNotNull($staleOpp->fresh()->archived_at);
+
+        $this->actingAs($admin)
+            ->get(route('admin.ngp_agent.index', ['tab' => 'keywords', 'kw_view' => 'archived']))
+            ->assertStatus(200)
+            ->assertSee('jasa jaringan lama ciawi');
+
+        $this->actingAs($admin)
+            ->post(route('admin.ngp_agent.keywords.restore', $staleOpp->id))
+            ->assertRedirect();
+
+        $this->assertNull($staleOpp->fresh()->archived_at);
     }
 }

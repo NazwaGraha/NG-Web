@@ -308,7 +308,7 @@ class IntentKeywordStrategistService
             $pool[] = [
                 'keyword' => strtolower($kw),
                 'intent' => $tpl['intent'],
-                'target_location' => $city === 'Sukabumi' ? 'Sukabumi & Bogor' : $city.', Bogor',
+                'target_location' => $city === 'Sukabumi' ? 'Sukabumi & Bogor' : ($city === 'Bogor' ? 'Bogor, Jawa Barat' : $city.', Bogor'),
                 'competitor_gap_note' => $tpl['gap'],
                 'priority_score' => $tpl['score'],
             ];

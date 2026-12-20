@@ -122,6 +122,7 @@ Route::prefix('admin')->middleware('auth')->name('admin.')->group(function () {
     Route::post('/ngp-agent/logs/{log}/retry', [AdminNgpAgentController::class, 'retryLog'])->name('ngp_agent.logs.retry');
     Route::post('/ngp-agent/keywords/generate', [AdminNgpAgentController::class, 'generateKeywords'])->name('ngp_agent.keywords.generate');
     Route::post('/ngp-agent/keywords/{opportunity}/draft', [AdminNgpAgentController::class, 'draftFromKeyword'])->name('ngp_agent.keywords.draft');
+    Route::post('/ngp-agent/keywords/{opportunity}/restore', [AdminNgpAgentController::class, 'restoreKeyword'])->name('ngp_agent.keywords.restore');
     Route::post('/ngp-agent/articles/{article}/approve-publish', [AdminNgpAgentController::class, 'approveAndPublish'])->name('ngp_agent.articles.approve_publish');
     Route::post('/ngp-agent/guardrail', [AdminNgpAgentController::class, 'updateGuardrailConfig'])->name('ngp_agent.guardrail.update');
 

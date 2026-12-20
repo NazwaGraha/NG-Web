@@ -51,10 +51,46 @@ class NgpAgentController extends Controller
             $lastRun = $logs->first();
         }
 
-        // Data Riset & Peluang Keyword (Modul A)
-        $keywordOpportunities = Schema::hasTable('ngp_agent_keyword_opportunities')
-            ? NgpAgentKeywordOpportunity::with('article')->orderByDesc('priority_score')->orderByDesc('id')->take(30)->get()
-            : collect();
+        // Data Riset & Peluang Keyword (Modul A) + Auto-Archive > 5 hari tidak digunakan
+        $keywordView = request('kw_view', 'active') === 'archived' ? 'archived' : 'active';
+        $keywordOpportunities = collect();
+        $archivedKeywordOpportunities = collect();
+        $archivedKeywordsCount = 0;
+
+        if (Schema::hasTable('ngp_agent_keyword_opportunities')) {
+            $hasArchivedAt = Schema::hasColumn('ngp_agent_keyword_opportunities', 'archived_at');
+
+            if ($hasArchivedAt) {
+                // Otomatis pindahkan keyword status 'suggested' tanpa artikel yang sudah > 5 hari ke folder Arsip
+                NgpAgentKeywordOpportunity::whereNull('archived_at')
+                    ->whereNull('article_id')
+                    ->where('status', 'suggested')
+                    ->where('created_at', '<=', now()->subDays(5))
+                    ->update(['archived_at' => now()]);
+
+                $keywordOpportunities = NgpAgentKeywordOpportunity::with('article')
+                    ->whereNull('archived_at')
+                    ->orderByDesc('created_at')
+                    ->orderByDesc('id')
+                    ->take(50)
+                    ->get();
+
+                $archivedKeywordOpportunities = NgpAgentKeywordOpportunity::with('article')
+                    ->whereNotNull('archived_at')
+                    ->orderByDesc('archived_at')
+                    ->orderByDesc('id')
+                    ->take(50)
+                    ->get();
+
+                $archivedKeywordsCount = NgpAgentKeywordOpportunity::whereNotNull('archived_at')->count();
+            } else {
+                $keywordOpportunities = NgpAgentKeywordOpportunity::with('article')
+                    ->orderByDesc('created_at')
+                    ->orderByDesc('id')
+                    ->take(50)
+                    ->get();
+            }
+        }
 
         // Data Antrean Review & Skor E-E-A-T (Modul D)
         $pendingReviewArticles = Schema::hasTable('articles')
@@ -111,6 +147,9 @@ class NgpAgentController extends Controller
             'logs',
             'systemHealth',
             'keywordOpportunities',
+            'archivedKeywordOpportunities',
+            'archivedKeywordsCount',
+            'keywordView',
             'pendingReviewArticles',
             'publishedArticlesList',
             'totalWaClicks',
@@ -144,6 +183,18 @@ class NgpAgentController extends Controller
 
         return redirect()->route('admin.ngp_agent.index', ['tab' => 'keywords'])
             ->with('error', $result['message']);
+    }
+
+    public function restoreKeyword(NgpAgentKeywordOpportunity $opportunity)
+    {
+        if (Schema::hasColumn('ngp_agent_keyword_opportunities', 'archived_at')) {
+            $opportunity->archived_at = null;
+            $opportunity->created_at = now();
+            $opportunity->save();
+        }
+
+        return redirect()->route('admin.ngp_agent.index', ['tab' => 'keywords', 'kw_view' => 'active'])
+            ->with('success', 'Keyword "'.$opportunity->keyword.'" berhasil dipulihkan dari Arsip ke daftar Aktif (masa aktif 5 hari baru).');
     }
 
     public function approveAndPublish(
