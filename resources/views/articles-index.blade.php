@@ -13,7 +13,7 @@
   <title>{{ $settings['meta_title'] }}</title>
   <meta name="description" content="{{ $settings['meta_description'] }}">
   <meta name="keywords" content="berita teknologi bogor, edukasi website murah, tips seo ranking 1, panduan jaringan lan kantor, maintenance it bogor">
-  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+  <meta name="robots" content="{{ $settings['meta_robots'] ?? 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1' }}">
   <link rel="canonical" href="{{ $settings['canonical_url'] }}">
 
   {{-- GEO Tagging --}}

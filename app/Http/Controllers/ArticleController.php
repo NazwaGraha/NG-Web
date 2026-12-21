@@ -56,13 +56,32 @@ class ArticleController extends Controller
         $settings = $this->getCommonSettings();
         $settings['meta_title'] = 'Wawasan, Berita & Edukasi Teknologi IT Terkini | NazwaGraha';
         $settings['meta_description'] = 'Kumpulan artikel panduan jasa pembuatan website murah, strategi SEO ranking 1, instalasi jaringan LAN, pengadaan PC kantor, dan maintenance IT di Bogor & Ciawi.';
-        $settings['canonical_url'] = route('articles.index');
+
+        // Amankan query string dari input array (mencegah TypeError / HTTP 500 dari bot/crawler)
+        $rawSearch = $request->query('q', '');
+        $search = is_scalar($rawSearch) ? trim((string) $rawSearch) : '';
+
+        $rawCategory = $request->query('category', '');
+        $category = is_scalar($rawCategory) ? trim((string) $rawCategory) : '';
+
+        $rawPage = $request->query('page', 1);
+        $page = is_scalar($rawPage) && is_numeric($rawPage) && (int) $rawPage > 1 ? (int) $rawPage : 1;
+
+        $isFiltered = $search !== '' || ($category !== '' && strtolower($category) !== 'semua');
+
+        // Halaman filter pencarian/kategori di-noindex agar tidak memicu duplikat kanonis di GSC
+        $settings['meta_robots'] = $isFiltered
+            ? 'noindex, follow'
+            : 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1';
+
+        $settings['canonical_url'] = (! $isFiltered && $page > 1)
+            ? route('articles.index', ['page' => $page])
+            : route('articles.index');
 
         $query = Article::published();
 
         // Filter by search query
-        $search = trim($request->get('q', ''));
-        if (! empty($search)) {
+        if ($search !== '') {
             $query->where(function ($q) use ($search) {
                 $q->where('title', 'like', "%{$search}%")
                     ->orWhere('excerpt', 'like', "%{$search}%")
@@ -72,14 +91,13 @@ class ArticleController extends Controller
         }
 
         // Filter by category
-        $category = trim($request->get('category', ''));
-        if (! empty($category) && strtolower($category) !== 'semua') {
+        if ($category !== '' && strtolower($category) !== 'semua') {
             $query->where('category', $category);
         }
 
         // 9 records per page
         $articles = $query->orderByDesc('published_at')
-            ->paginate(9)
+            ->paginate(9, ['*'], 'page', $page)
             ->withQueryString();
 
         $categories = [
@@ -170,16 +188,28 @@ class ArticleController extends Controller
         $settings['focus_keyword'] = $article->focus_keyword ?: 'jasa pembuatan website murah bogor';
         $settings['geo_target'] = $article->geo_target ?: 'Bogor, Ciawi, Jawa Barat';
 
-        // Build rich keyword list (Focus + Secondary + LSI + GEO)
-        $keywordParts = array_filter([
+        // Build rich keyword list (Focus + Secondary + LSI + GEO) secara aman tanpa risiko Array to string conversion
+        $rawKeywordParts = [
             $article->focus_keyword,
             $article->secondary_keywords,
             $article->lsi_keywords,
             $article->geo_target,
             'jasa website murah',
             'konsultan it bogor',
-        ]);
+        ];
+        $keywordParts = [];
+        foreach ($rawKeywordParts as $part) {
+            if (is_array($part)) {
+                $joined = implode(', ', array_filter(array_map(fn ($item) => is_scalar($item) ? trim((string) $item) : '', $part)));
+                if ($joined !== '') {
+                    $keywordParts[] = $joined;
+                }
+            } elseif (is_scalar($part) && trim((string) $part) !== '') {
+                $keywordParts[] = trim((string) $part);
+            }
+        }
         $settings['all_keywords'] = implode(', ', $keywordParts);
+        $articleImageUrl = asset($article->image ?: 'assets/images/hero-technology.webp');
 
         // Related articles
         $relatedArticles = Article::published()
@@ -198,7 +228,7 @@ class ArticleController extends Controller
             ],
             'headline' => $article->title,
             'description' => $article->meta_description ?: $article->excerpt,
-            'image' => asset($article->image),
+            'image' => $articleImageUrl,
             'author' => [
                 '@type' => 'Person',
                 'name' => $article->author ?: 'Tim NazwaGraha',

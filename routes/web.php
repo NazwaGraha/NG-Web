@@ -28,6 +28,7 @@ Route::get('/berita', [ArticleController::class, 'index'])->name('articles.index
 Route::get('/berita/{slug}', function (string $slug) {
     return redirect('/'.$slug, 301);
 });
+Route::get('/inquiry', fn () => redirect()->route('contact.index', [], 301));
 Route::post('/inquiry', [InquiryController::class, 'store'])->name('inquiry.store');
 
 // Contact Us Routes
@@ -146,8 +147,11 @@ Route::prefix('admin')->middleware('auth')->name('admin.')->group(function () {
 });
 
 // Root-Level Article Detail Route (e.g. /{slug})
-// Placed at the end so all fixed system & admin routes take precedence
-Route::get('/{slug}', [ArticleController::class, 'show'])->name('articles.show');
+// Placed at the end so all fixed system & admin routes take precedence.
+// Dibatasi hanya karakter slug valid agar request file statis (.ico, .php, .txt) langsung ke fallback.
+Route::get('/{slug}', [ArticleController::class, 'show'])
+    ->where('slug', '[A-Za-z0-9\-_]+')
+    ->name('articles.show');
 
 // Global 404 Auto-Redirect ke Halaman Utama (301) untuk halaman HTML publik yang tidak ditemukan
 // (Mengecualikan /admin/*, /api/*, request JSON, dan file aset statis seperti .css/.js/.webp/.png)
@@ -155,7 +159,7 @@ Route::fallback(function (\Illuminate\Http\Request $request) {
     if (
         $request->expectsJson()
         || $request->is('admin', 'admin/*', 'api', 'api/*')
-        || preg_match('/\.(css|js|map|png|jpe?g|gif|webp|svg|ico|pdf|xml|txt|woff2?|ttf|eot|json)$/i', $request->path())
+        || preg_match('/\.(css|js|map|png|jpe?g|gif|webp|svg|ico|pdf|xml|txt|woff2?|ttf|eot|json|php)$/i', $request->path())
     ) {
         abort(404);
     }

@@ -5,6 +5,15 @@
 
     RewriteEngine On
 
+    # Force HTTPS & Non-WWW Canonical (khusus domain produksi nazwagraha.com)
+    RewriteCond %{HTTP_HOST} ^www\.nazwagraha\.com$ [NC]
+    RewriteRule ^ https://nazwagraha.com%{REQUEST_URI} [L,R=301]
+
+    RewriteCond %{HTTP_HOST} ^nazwagraha\.com$ [NC]
+    RewriteCond %{HTTPS} off
+    RewriteCond %{HTTP:X-Forwarded-Proto} !https [NC]
+    RewriteRule ^ https://nazwagraha.com%{REQUEST_URI} [L,R=301]
+
     # Handle Authorization Header
     RewriteCond %{HTTP:Authorization} .
     RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]

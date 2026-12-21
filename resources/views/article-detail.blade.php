@@ -30,7 +30,7 @@
   <meta property="og:title" content="{{ $settings['meta_title'] }}">
   <meta property="og:description" content="{{ $settings['meta_description'] }}">
   <meta property="og:url" content="{{ $settings['canonical_url'] }}">
-  <meta property="og:image" content="{{ asset($article->image) }}">
+  <meta property="og:image" content="{{ asset($article->image ?: 'assets/images/hero-technology.webp') }}">
   <meta property="article:published_time" content="{{ $article->published_at ? $article->published_at->toIso8601String() : now()->toIso8601String() }}">
   <meta property="article:section" content="{{ $article->category }}">
 
@@ -38,7 +38,7 @@
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="{{ $settings['meta_title'] }}">
   <meta name="twitter:description" content="{{ $settings['meta_description'] }}">
-  <meta name="twitter:image" content="{{ asset($article->image) }}">
+  <meta name="twitter:image" content="{{ asset($article->image ?: 'assets/images/hero-technology.webp') }}">
 
   <link rel="icon" type="image/webp" href="{{ asset('assets/images/favicon-nazwagraha.webp') }}?v={{ @filemtime(public_path('assets/images/favicon-nazwagraha.webp')) ?: '20261216' }}">
   <link rel="stylesheet" href="{{ asset('assets/css/styles.css') }}?v={{ @filemtime(public_path('assets/css/styles.css')) ?: '20261216' }}">
