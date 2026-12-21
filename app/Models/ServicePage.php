@@ -3,9 +3,14 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Schema;
+use RalphJSmit\Laravel\SEO\Support\HasSEO;
+use RalphJSmit\Laravel\SEO\Support\SEOData;
 
 class ServicePage extends Model
 {
+    use HasSEO;
+
     protected $table = 'service_pages';
 
     protected $fillable = [
@@ -32,4 +37,49 @@ class ServicePage extends Model
         'faq_items' => 'array',
         'is_active' => 'boolean',
     ];
+
+    public function addSEO(): static
+    {
+        if (Schema::hasTable('seo')) {
+            $this->seo()->create();
+        }
+
+        return $this;
+    }
+
+    public function getDynamicSEOData(): SEOData
+    {
+        $slugToPath = [
+            'website' => '/jasa-pembuatan-website-murah',
+            'seo' => '/jasa-seo-murah',
+            'network' => '/instalasi-jaringan-lan',
+            'hardware' => '/pengadaan-komputer',
+            'maintenance' => '/konsultan-it-maintenance',
+        ];
+
+        $path = $slugToPath[$this->slug] ?? ('/'.ltrim((string) $this->slug, '/'));
+        $canonicalUrl = url($path);
+
+        $imagePath = ! empty($this->hero_image)
+            ? $this->hero_image
+            : 'assets/images/hero-jasa-website-bogor.webp';
+
+        $absoluteImage = str_starts_with($imagePath, 'http://') || str_starts_with($imagePath, 'https://')
+            ? $imagePath
+            : asset(ltrim($imagePath, '/'));
+
+        return new SEOData(
+            title: $this->meta_title ?: ($this->service_title.' | NazwaGraha'),
+            description: $this->meta_description ?: $this->hero_lead,
+            author: 'PT. Nazwa Graha Pratama',
+            image: $absoluteImage,
+            url: $canonicalUrl,
+            enableTitleSuffix: false,
+            type: 'website',
+            site_name: config('seo.site_name', 'PT. Nazwa Graha Pratama (NazwaGraha)'),
+            locale: 'id_ID',
+            robots: 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1',
+            canonical_url: $canonicalUrl,
+        );
+    }
 }

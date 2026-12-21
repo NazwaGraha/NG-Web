@@ -9,33 +9,27 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="theme-color" content="#0070c8">
 
-  {{-- SEO & Metadata Dinamis Halaman News & Events --}}
-  <title>{{ $settings['meta_title'] }}</title>
-  <meta name="description" content="{{ $settings['meta_description'] }}">
+  {{-- SEO & Metadata Dinamis Halaman News & Events (ralphjsmit/laravel-seo) --}}
+  {!! seo(new \RalphJSmit\Laravel\SEO\Support\SEOData(
+      title: $settings['meta_title'],
+      description: $settings['meta_description'],
+      author: 'PT. Nazwa Graha Pratama',
+      image: asset('assets/images/hero-technology.webp'),
+      url: $settings['canonical_url'],
+      enableTitleSuffix: false,
+      type: 'website',
+      site_name: config('seo.site_name', 'PT. Nazwa Graha Pratama (NazwaGraha)'),
+      locale: 'id_ID',
+      robots: $settings['meta_robots'] ?? 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1',
+      canonical_url: $settings['canonical_url'],
+  )) !!}
   <meta name="keywords" content="berita teknologi bogor, edukasi website murah, tips seo ranking 1, panduan jaringan lan kantor, maintenance it bogor">
-  <meta name="robots" content="{{ $settings['meta_robots'] ?? 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1' }}">
-  <link rel="canonical" href="{{ $settings['canonical_url'] }}">
 
   {{-- GEO Tagging --}}
   <meta name="geo.region" content="{{ $settings['geo_region'] ?? 'ID-JB' }}">
   <meta name="geo.placename" content="{{ $settings['geo_placename'] ?? 'Bogor, Jawa Barat' }}">
   <meta name="geo.position" content="{{ $settings['geo_latitude'] ?? '-6.6698' }};{{ $settings['geo_longitude'] ?? '106.8532' }}">
   <meta name="ICBM" content="{{ $settings['geo_latitude'] ?? '-6.6698' }}, {{ $settings['geo_longitude'] ?? '106.8532' }}">
-
-  {{-- Open Graph / WhatsApp / Facebook --}}
-  <meta property="og:locale" content="id_ID">
-  <meta property="og:type" content="website">
-  <meta property="og:site_name" content="NazwaGraha">
-  <meta property="og:title" content="{{ $settings['meta_title'] }}">
-  <meta property="og:description" content="{{ $settings['meta_description'] }}">
-  <meta property="og:url" content="{{ $settings['canonical_url'] }}">
-  <meta property="og:image" content="{{ asset('assets/images/hero-technology.webp') }}">
-
-  {{-- Twitter Card --}}
-  <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="{{ $settings['meta_title'] }}">
-  <meta name="twitter:description" content="{{ $settings['meta_description'] }}">
-  <meta name="twitter:image" content="{{ asset('assets/images/hero-technology.webp') }}">
 
   <link rel="icon" type="image/webp" href="{{ asset('assets/images/favicon-nazwagraha.webp') }}?v={{ @filemtime(public_path('assets/images/favicon-nazwagraha.webp')) ?: '20261216' }}">
   <link rel="stylesheet" href="{{ asset('assets/css/styles.css') }}?v={{ @filemtime(public_path('assets/css/styles.css')) ?: '20261216' }}">

@@ -33,6 +33,12 @@ try {
 $ngpHour = (int) $ngpHour;
 $ngpMinute = (int) $ngpMinute;
 
+Schedule::command('ngp:refresh-knowledge')
+    ->dailyAt('07:30')
+    ->timezone($ngpTimezone)
+    ->withoutOverlapping(15)
+    ->appendOutputTo(storage_path('logs/ngp-agent.log'));
+
 Schedule::command('ngp:run-agent --mode=draft --source=scheduler')
     ->cron("{$ngpMinute} {$ngpHour} */2 * *")
     ->timezone($ngpTimezone)

@@ -7,9 +7,13 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Support\Facades\Schema;
+use RalphJSmit\Laravel\SEO\Support\HasSEO;
+use RalphJSmit\Laravel\SEO\Support\SEOData;
 
 class Article extends Model
 {
+    use HasSEO;
     protected $fillable = [
         'title',
         'slug',
@@ -73,6 +77,51 @@ class Article extends Model
         'keyword_stuffing_warning' => 'boolean',
         'focus_keyword_count' => 'integer',
     ];
+
+    public function addSEO(): static
+    {
+        if (Schema::hasTable('seo')) {
+            $this->seo()->create();
+        }
+
+        return $this;
+    }
+
+    /**
+     * Sinkronisasi data SEO dinamis langsung dari hasil riset NGP Agent
+     * untuk dirender oleh ralphjsmit/laravel-seo ({!! seo()->for($article) !!}).
+     */
+    public function getDynamicSEOData(): SEOData
+    {
+        $canonicalUrl = ! empty($this->slug)
+            ? route('articles.show', $this->slug)
+            : url()->current();
+
+        $imagePath = ! empty($this->image)
+            ? $this->image
+            : 'assets/images/hero-technology.webp';
+
+        $absoluteImage = str_starts_with($imagePath, 'http://') || str_starts_with($imagePath, 'https://')
+            ? $imagePath
+            : asset(ltrim($imagePath, '/'));
+
+        return new SEOData(
+            title: $this->meta_title ?: $this->title,
+            description: $this->meta_description ?: $this->excerpt,
+            author: $this->author ?: 'PT. Nazwa Graha Pratama',
+            image: $absoluteImage,
+            url: $canonicalUrl,
+            enableTitleSuffix: false,
+            published_time: $this->published_at,
+            modified_time: $this->updated_at,
+            section: $this->category ?: null,
+            type: 'article',
+            site_name: config('seo.site_name', 'PT. Nazwa Graha Pratama (NazwaGraha)'),
+            locale: 'id_ID',
+            robots: 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1',
+            canonical_url: $canonicalUrl,
+        );
+    }
 
     public function clusterPillar(): BelongsTo
     {

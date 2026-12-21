@@ -126,6 +126,13 @@ class IntentKeywordStrategistService
      */
     public function generateOpportunities(int $count = 5): Collection
     {
+        // Auto-Upgrade Knowledge sebelum melakukan riset keyword baru
+        try {
+            app(NgpAgentLearningMemory::class)->refreshKnowledge('before_keyword_research');
+        } catch (\Throwable $e) {
+            // fail-safe
+        }
+
         $existingArticleKeywords = Schema::hasTable('articles')
             ? Article::whereNotNull('focus_keyword')->pluck('focus_keyword')->map(fn ($k) => strtolower(trim($k)))->toArray()
             : [];

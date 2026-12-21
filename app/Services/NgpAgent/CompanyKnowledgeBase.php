@@ -4,11 +4,14 @@ namespace App\Services\NgpAgent;
 
 use App\Models\Portfolio;
 use App\Models\Service;
+use App\Models\ServicePage;
 use App\Models\SiteSetting;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Schema;
 
 class CompanyKnowledgeBase
 {
+    public const CACHE_KEY = 'ngp_agent_company_knowledge_snapshot';
     /**
      * Muat sumber kebenaran bisnis PT. Nazwa Graha Pratama dari database existing
      * (site_settings, services, portfolios) agar NGP Agent tidak mengarang fakta bisnis.
@@ -19,6 +22,7 @@ class CompanyKnowledgeBase
         $kb = $this->readSettingsByGroup('knowledge_base');
 
         $services = $this->loadVerifiedServices();
+        $servicePages = $this->loadVerifiedServicePages();
         $portfolios = $this->loadVerifiedPortfolios();
 
         return [
@@ -35,9 +39,46 @@ class CompanyKnowledgeBase
             'approved_pricing_notes' => $kb['kb_pricing_notes'] ?? 'Estimasi paket pembuatan website mulai dari Rp 1.500.000 (Starter UMKM), Rp 2.500.000 (Bisnis Pro), dan Custom Laravel sesuai ruang lingkup. Layanan SEO, instalasi jaringan LAN, pengadaan komputer, dan kontrak SLA maintenance dihitung transparan berdasarkan survei dan kebutuhan spesifikasi klien.',
             'service_policy' => $kb['kb_service_policy'] ?? 'Hak kepemilikan penuh domain & hosting diserahkan ke klien. Pengadaan hardware menggunakan komponen baru bergaransi distributor resmi. Setiap layanan teknis dilengkapi dokumentasi dan dukungan purna jual.',
             'verified_services' => $services,
+            'verified_service_pages' => $servicePages,
             'verified_portfolios' => $portfolios,
             'official_logo_path' => 'assets/images/logo-nazwagraha.webp',
         ];
+    }
+
+    /**
+     * Auto-Upgrade Knowledge Base: baca ulang layanan aktif, harga riil dari `services` & `service_pages`,
+     * serta portofolio resmi dari database lalu simpan snapshot ke `site_settings` & cache.
+     */
+    public function refreshKnowledge(): array
+    {
+        $kb = $this->load();
+
+        $snapshot = [
+            'refreshed_at' => now('Asia/Jakarta')->toIso8601String(),
+            'company_name' => $kb['company_name'],
+            'website_url' => $kb['website_url'],
+            'services_count' => count($kb['verified_services']),
+            'service_pages_count' => count($kb['verified_service_pages']),
+            'portfolios_count' => count($kb['verified_portfolios']),
+            'verified_services' => $kb['verified_services'],
+            'verified_service_pages' => $kb['verified_service_pages'],
+        ];
+
+        try {
+            Cache::put(self::CACHE_KEY, $snapshot, now()->addHours(12));
+
+            if (Schema::hasTable('site_settings')) {
+                SiteSetting::set(
+                    'ngp_company_knowledge_snapshot',
+                    (string) json_encode($snapshot, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
+                    'knowledge_base'
+                );
+            }
+        } catch (\Throwable $e) {
+            // fail-safe
+        }
+
+        return $snapshot;
     }
 
     /**
@@ -126,6 +167,47 @@ CTX;
                 ->orderBy('sort_order')
                 ->get(['name', 'slug', 'short_description', 'price_starting_from'])
                 ->toArray();
+        } catch (\Throwable $e) {
+            return [];
+        }
+    }
+
+    protected function loadVerifiedServicePages(): array
+    {
+        try {
+            if (! Schema::hasTable('service_pages')) {
+                return [];
+            }
+
+            $slugToPath = [
+                'website' => '/jasa-pembuatan-website-murah',
+                'seo' => '/jasa-seo-murah',
+                'network' => '/instalasi-jaringan-lan',
+                'hardware' => '/pengadaan-komputer',
+                'maintenance' => '/konsultan-it-maintenance',
+            ];
+
+            return ServicePage::where('is_active', true)
+                ->get(['slug', 'service_title', 'meta_title', 'focus_keyword', 'pricing_packages'])
+                ->map(function (ServicePage $page) use ($slugToPath) {
+                    $packages = is_array($page->pricing_packages) ? $page->pricing_packages : [];
+                    $packageSummary = collect($packages)
+                        ->take(4)
+                        ->map(fn ($pkg) => trim(($pkg['name'] ?? '').': '.($pkg['price'] ?? '')))
+                        ->filter(fn ($txt) => $txt !== ':')
+                        ->values()
+                        ->all();
+
+                    return [
+                        'slug' => $page->slug,
+                        'url' => $slugToPath[$page->slug] ?? ('/'.ltrim($page->slug, '/')),
+                        'title' => $page->service_title,
+                        'focus_keyword' => $page->focus_keyword,
+                        'packages' => $packageSummary,
+                    ];
+                })
+                ->values()
+                ->all();
         } catch (\Throwable $e) {
             return [];
         }

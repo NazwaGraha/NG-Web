@@ -64,6 +64,9 @@ class NgpAgentManager
         $currentStage = 'keyword_research';
 
         try {
+            // 0. Auto-Upgrade Knowledge & Learning Memory sebelum riset & penulisan artikel
+            $this->learningMemory->refreshKnowledge('before_produce_article');
+
             // 1. Keyword Research, Anti-Cannibalization, Search Intent & Outline
             $this->updateLogStage($agentLog, $currentStage);
             $topicData = $this->strategist->determineNextTopic($customTopic);

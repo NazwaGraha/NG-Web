@@ -19,6 +19,7 @@ use App\Services\NgpAgent\SearchEngineIndexingService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
@@ -253,10 +254,16 @@ class NgpAgentController extends Controller
                 ->update(['status' => 'published']);
         }
 
-        // Regenerate file fisik public/llms.txt & perbarui Learning Memory secara otomatis
+        // Urutan wajib pasca-publish:
+        // 1. Auto-Upgrade Knowledge & Learning Memory
+        // 2. Bersihkan cache pengetahuan/SEO halaman
+        // 3. Perbarui file statis public/llms.txt
+        // 4. Kirim ping IndexNow
         try {
+            app(NgpAgentLearningMemory::class)->refreshKnowledge('published', $article->fresh());
+            Cache::forget('seo_article_'.$article->slug);
+            Cache::forget('sitemap_xml_cache');
             $llmsTxtController->writeStaticFile($knowledgeBase);
-            app(NgpAgentLearningMemory::class)->recordCycleSnapshot($article->fresh(), 'published');
         } catch (\Throwable $e) {
             // Jangan gagalkan publikasi bila filesystem read-only
         }
