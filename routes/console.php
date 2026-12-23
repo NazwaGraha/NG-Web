@@ -33,6 +33,12 @@ try {
 $ngpHour = (int) $ngpHour;
 $ngpMinute = (int) $ngpMinute;
 
+Schedule::command('ngp:audit-content --refresh-keywords')
+    ->weeklyOn(1, '07:00')
+    ->timezone($ngpTimezone)
+    ->withoutOverlapping(20)
+    ->appendOutputTo(storage_path('logs/ngp-agent.log'));
+
 Schedule::command('ngp:refresh-knowledge')
     ->dailyAt('07:30')
     ->timezone($ngpTimezone)

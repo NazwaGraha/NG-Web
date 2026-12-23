@@ -21,6 +21,7 @@ class IntentKeywordStrategistService
         'Citeureup',
         'Gunung Putri',
         'Sukabumi',
+        'Jabodetabek',
     ];
 
     /**

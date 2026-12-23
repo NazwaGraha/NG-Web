@@ -538,9 +538,20 @@ class CreativeArtDirector
         $footerLine = 'PT. NAZWA GRAHA PRATAMA  |  Konsultan Solusi Digital & IT Bogor  |  WhatsApp: 0812-9850-6111  |  www.nazwagraha.com';
         $this->drawCenteredTextLine($canvas, $footerLine, $targetWidth, $photoAreaH + (int) round(54 * $scale), (int) round(25 * $scale), $white, $boldFont);
 
-        ob_start();
-        imagejpeg($canvas, null, 92);
-        $output = ob_get_clean();
+        // Kompresi JPEG adaptif agar ukuran file selalu ringan (< 1 MB / <= 950 KB) untuk Core Web Vitals (LCP)
+        $maxBytes = 950 * 1024;
+        $output = null;
+        foreach ([88, 82, 76, 70, 64, 58] as $quality) {
+            ob_start();
+            imagejpeg($canvas, null, $quality);
+            $candidate = ob_get_clean();
+            if ($candidate !== false && $candidate !== '') {
+                $output = $candidate;
+                if (strlen($output) <= $maxBytes) {
+                    break;
+                }
+            }
+        }
         imagedestroy($canvas);
 
         return $output ?: null;

@@ -190,6 +190,76 @@
     </div>
   </div>
 
+  <!-- Executive Dashboard: Sebaran Kategori & Status 4 Divisi Otonom -->
+  <div class="row" style="margin-top: 10px;">
+    <div class="col-md-6">
+      <div class="panel panel-default" style="border-radius: 12px;">
+        <div class="panel-heading" style="font-weight: 700; display:flex; justify-content:space-between; align-items:center;">
+          <span><i class="fa fa-pie-chart fa-fw text-primary"></i> Sebaran Kategori Artikel (Rotasi Otonom)</span>
+          <span class="label label-default">{{ count($categoryDistribution ?? []) }} Kategori</span>
+        </div>
+        <div class="panel-body" style="padding: 14px 16px;">
+          @forelse($categoryDistribution ?? [] as $catStat)
+            <div style="margin-bottom: 10px;">
+              <div style="display:flex; justify-content:space-between; font-size:12.5px; margin-bottom:4px;">
+                <strong>{{ $catStat['name'] }}</strong>
+                <span class="text-muted">{{ $catStat['count'] }} artikel ({{ $catStat['percent'] }}%)</span>
+              </div>
+              <div class="progress" style="height: 8px; margin-bottom: 0; background:#e2e8f0; border-radius:99px;">
+                <div class="progress-bar progress-bar-info" role="progressbar" style="width: {{ max(4, $catStat['percent']) }}%; background:#0070c8;"></div>
+              </div>
+            </div>
+          @empty
+            <p class="text-muted small" style="margin:0;">Belum ada data sebaran kategori artikel.</p>
+          @endforelse
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-6">
+      <div class="panel panel-default" style="border-radius: 12px;">
+        <div class="panel-heading" style="font-weight: 700;">
+          <i class="fa fa-building-o fa-fw text-success"></i> Status 4 Divisi Kantor Digital Otonom
+        </div>
+        <div class="panel-body" style="padding: 0;">
+          <table class="table table-striped" style="margin-bottom: 0; font-size: 12.5px;">
+            <tbody>
+              <tr>
+                <td><strong>Divisi 1 — SEO &amp; GEO Strategist</strong></td>
+                <td class="text-right"><span class="label label-success">Rotasi Kategori + Anti-Kanibalisasi</span></td>
+              </tr>
+              <tr>
+                <td><strong>Divisi 2 — Technical Writer (RAG)</strong></td>
+                <td class="text-right"><span class="label label-success">Fakta DB Asli &amp; Anti-Halusinasi</span></td>
+              </tr>
+              <tr>
+                <td><strong>Divisi 3 — Visual Director</strong></td>
+                <td class="text-right"><span class="label label-success">Foto Realistis 16:9 &lt; 1 MB + 1 Logo</span></td>
+              </tr>
+              <tr>
+                <td><strong>Divisi 4 — Content Maintainer &amp; CRO</strong></td>
+                <td class="text-right">
+                  @php $maintCount = $maintenanceReport['needs_maintenance_count'] ?? 0; @endphp
+                  <span class="label {{ $maintCount > 0 ? 'label-warning' : 'label-success' }}">
+                    {{ $maintCount > 0 ? $maintCount.' Artikel Perlu Disegarkan' : 'Semua Artikel Sehat' }}
+                  </span>
+                </td>
+              </tr>
+              <tr>
+                <td><strong>Antrean Draf Siap Tinjau</strong></td>
+                <td class="text-right">
+                  <a href="{{ route('admin.ngp_agent.index', ['tab' => 'review']) }}" class="label label-primary">
+                    {{ $pendingReviewArticles->count() }} Pending Review &rarr;
+                  </a>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Performa Artikel Terbit & Atribusi Klik WA (Order Attribution Tracking V2) -->
   <div class="panel panel-default" style="border-radius: 12px; margin-top: 10px;">
     <div class="panel-heading" style="font-weight: 700; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
@@ -237,6 +307,80 @@
             @empty
               <tr>
                 <td colspan="5" class="text-center text-muted" style="padding: 20px;">Belum ada artikel yang diterbitkan.</td>
+              </tr>
+            @endforelse
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Divisi 4: Daftar Artikel yang Butuh Pemeliharaan (Content Maintainer) -->
+  <div class="panel panel-default" style="border-radius: 12px; margin-top: 15px;">
+    <div class="panel-heading" style="font-weight: 700; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+      <span>
+        <i class="fa fa-wrench fa-fw text-warning"></i> Daftar Artikel Butuh Pemeliharaan (Divisi 4 — Content Maintainer)
+        <span class="label {{ ($maintenanceReport['needs_maintenance_count'] ?? 0) > 0 ? 'label-warning' : 'label-success' }}" style="margin-left:6px;">
+          {{ $maintenanceReport['needs_maintenance_count'] ?? 0 }} Perlu Perhatian
+        </span>
+      </span>
+      <form action="{{ route('admin.ngp_agent.audit_maintenance') }}" method="POST" style="margin:0;">
+        @csrf
+        <button type="submit" class="btn btn-xs btn-default">
+          <i class="fa fa-refresh fa-fw"></i> Audit Ulang Sekarang
+        </button>
+      </form>
+    </div>
+    <div class="panel-body" style="padding: 0;">
+      <div class="table-responsive">
+        <table class="table table-striped table-hover" style="margin-bottom: 0; font-size: 12.5px;">
+          <thead>
+            <tr>
+              <th>Artikel &amp; Usia</th>
+              <th class="text-center">Prioritas</th>
+              <th>Temuan Audit &amp; Rekomendasi Penyegaran</th>
+              <th class="text-right">Aksi</th>
+            </tr>
+          </thead>
+          <tbody>
+            @forelse($maintenanceReport['items'] ?? [] as $mItem)
+              <tr>
+                <td style="max-width: 280px;">
+                  <a href="{{ route('articles.show', $mItem['slug']) }}" target="_blank"><strong>{{ Str::limit($mItem['title'], 62) }}</strong></a>
+                  <div class="small text-muted">
+                    {{ $mItem['category'] }} • Update terakhir: {{ $mItem['updated_at'] }} ({{ $mItem['age_days'] }} hari) • WA: {{ $mItem['wa_clicks_count'] }}
+                  </div>
+                </td>
+                <td class="text-center">
+                  @if($mItem['priority'] === 'HIGH')
+                    <span class="label label-danger">HIGH</span>
+                  @elseif($mItem['priority'] === 'MEDIUM')
+                    <span class="label label-warning">MEDIUM</span>
+                  @else
+                    <span class="label label-info">LOW</span>
+                  @endif
+                </td>
+                <td>
+                  <ul style="margin:0; padding-left:16px;">
+                    @foreach(array_slice($mItem['reasons'], 0, 2) as $rsn)
+                      <li>{{ $rsn }}</li>
+                    @endforeach
+                  </ul>
+                  @if(!empty($mItem['recommendations'][0]))
+                    <div class="small text-primary" style="margin-top:3px;"><i class="fa fa-lightbulb-o"></i> {{ $mItem['recommendations'][0] }}</div>
+                  @endif
+                </td>
+                <td class="text-right">
+                  <a href="{{ route('admin.articles.edit', $mItem['id']) }}" class="btn btn-xs btn-warning">
+                    <i class="fa fa-edit"></i> Segarkan
+                  </a>
+                </td>
+              </tr>
+            @empty
+              <tr>
+                <td colspan="4" class="text-center text-muted" style="padding: 18px;">
+                  Semua artikel terbit dalam kondisi optimal (usia &lt; 60 hari, meta lengkap, CTA WA &amp; internal link aktif).
+                </td>
               </tr>
             @endforelse
           </tbody>

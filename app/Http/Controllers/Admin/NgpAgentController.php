@@ -9,6 +9,7 @@ use App\Models\NgpAgentKeywordOpportunity;
 use App\Models\NgpAgentLog;
 use App\Models\SiteSetting;
 use App\Services\NgpAgent\CompanyKnowledgeBase;
+use App\Services\NgpAgent\ContentMaintainerService;
 use App\Services\NgpAgent\CroWhatsappInjectorService;
 use App\Services\NgpAgent\EeatAntiSpamGuardrailService;
 use App\Services\NgpAgent\IntentKeywordStrategistService;
@@ -31,7 +32,8 @@ class NgpAgentController extends Controller
         CompanyKnowledgeBase $knowledgeBase,
         EeatAntiSpamGuardrailService $guardrailService,
         CroWhatsappInjectorService $croInjector,
-        SearchEngineIndexingService $indexingService
+        SearchEngineIndexingService $indexingService,
+        ContentMaintainerService $contentMaintainer
     ) {
         $config = $agentConfig->all();
         $kb = $knowledgeBase->load();
@@ -142,6 +144,23 @@ class NgpAgentController extends Controller
             ? (int) Article::sum('wa_clicks_count')
             : 0;
 
+        // Executive Dashboard: Sebaran Kategori Artikel & Laporan Pemeliharaan Konten (Divisi 4)
+        $categoryDistribution = [];
+        if (Schema::hasTable('articles') && $totalArticles > 0) {
+            $categoryDistribution = Article::query()
+                ->selectRaw("COALESCE(NULLIF(TRIM(category), ''), 'UMUM') as cat_name, COUNT(*) as total")
+                ->groupBy('cat_name')
+                ->orderByDesc('total')
+                ->get()
+                ->map(fn ($row) => [
+                    'name' => $row->cat_name,
+                    'count' => (int) $row->total,
+                    'percent' => (int) round(((int) $row->total / max(1, $totalArticles)) * 100),
+                ])
+                ->all();
+        }
+        $maintenanceReport = $contentMaintainer->getLatestReport();
+
         // Status Kuota Mingguan Anti-Spam & IndexNow
         $weeklyQuota = $guardrailService->getWeeklyQuotaStatus();
         $guardrailSettings = [
@@ -189,8 +208,18 @@ class NgpAgentController extends Controller
             'publishedArticlesList',
             'totalWaClicks',
             'weeklyQuota',
-            'guardrailSettings'
+            'guardrailSettings',
+            'categoryDistribution',
+            'maintenanceReport'
         ));
+    }
+
+    public function runMaintenanceAudit(ContentMaintainerService $contentMaintainer)
+    {
+        $report = $contentMaintainer->auditPublishedArticles();
+
+        return redirect()->route('admin.ngp_agent.index', ['tab' => 'dashboard'])
+            ->with('success', 'Audit Content Maintainer selesai: '.$report['needs_maintenance_count'].' dari '.$report['total_published'].' artikel terbit memerlukan penyegaran.');
     }
 
     public function generateKeywords(IntentKeywordStrategistService $intentStrategist)

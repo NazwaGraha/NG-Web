@@ -108,8 +108,7 @@ GUARDRAIL;
         $serviceUrl = $this->resolveServiceUrl($category);
         $forbiddenOffTopics = $this->getForbiddenOffTopicsByCategory($category);
         $kbContext = $this->knowledgeBase->toPromptContext();
-        $ragContext = $this->ragBuilder->buildContext()['prompt_block'] ?? '';
-        $learningContext = $this->learningMemory->buildPromptMemory($category);
+        $ragContext = $this->ragBuilder->buildContext($category)['prompt_block'] ?? '';
         $guardrailPrompt = $this->buildAntiStuffingConversionGuardrail($focus, $title, $geo, $forbiddenOffTopics);
 
         $systemPrompt = <<<PROMPT
@@ -118,8 +117,6 @@ Anda adalah Principal SEO Strategist, Senior IT Consultant, dan Conversion Copyw
 {$kbContext}
 
 {$ragContext}
-
-{$learningContext}
 
 {$guardrailPrompt}
 
