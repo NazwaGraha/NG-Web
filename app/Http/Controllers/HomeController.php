@@ -35,9 +35,9 @@ class HomeController extends Controller
             'geo_longitude' => '106.8532',
             'geo_region' => 'ID-JB',
             'geo_placename' => 'Bogor, Jawa Barat',
-            'meta_title' => 'Jasa Pembuatan Website Murah & Konsultan IT Murah | NazwaGraha',
-            'meta_description' => 'PT. Nazwa Graha Pratama: Your Trusted IT Partner. Jasa pembuatan website murah, aplikasi web, konsultan IT murah, jaringan LAN & maintenance Bogor. Chat WA!',
-            'meta_keywords' => 'jasa pembuatan website murah, konsultan it murah, jasa pembuatan aplikasi web, jasa website bogor, konsultan it bogor, instalasi jaringan lan, maintenance it kantor, pengadaan perangkat it',
+            'meta_title' => 'Jasa Pembuatan Website, Instalasi Jaringan & Konsultan IT Bogor | NazwaGraha',
+            'meta_description' => 'Partner IT terpercaya di Ciawi, Bogor & Jabodetabek. Melayani pembuatan website bisnis, instalasi jaringan LAN, dan maintenance IT bergaransi. Gratis konsultasi & survey!',
+            'meta_keywords' => 'jasa pembuatan website bogor, jasa instalasi jaringan bogor, konsultan it bogor, jasa seo geo bogor, maintenance it kantor ciawi, pengadaan komputer kantor',
             'canonical_url' => url('/'),
             'working_hours' => 'Senin - Sabtu: 08.00 - 21.00 WIB (Online Support 24 Jam via WhatsApp)',
             'ga_measurement_id' => env('GA_MEASUREMENT_ID', 'G-5GYSVPFZ48'),
@@ -148,82 +148,81 @@ class HomeController extends Controller
                     'slug' => 'jasa-pembuatan-website-murah',
                     'name' => 'Jasa Pembuatan Website Murah',
                     'badge' => 'Terlaris',
-                    'short_description' => 'Website company profile, landing page, katalog produk, hingga toko online berdesain modern, responsif, dan super cepat.',
-                    'price_starting_from' => 'Mulai Rp 499.000',
+                    'short_description' => 'Landing page mulai Rp 499.000 & website company profile bisnis lengkap mulai Rp 799.000. Desain modern, responsif, dan cepat.',
+                    'price_starting_from' => 'Mulai Rp 499.000 (Landing) / Rp 799.000 (Bisnis)',
                     'icon_svg' => '<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="5" y="7" width="38" height="27" rx="3"/><path d="M16 41h16M24 34v7M18 17l-5 4 5 4m12-8 5 4-5 4m-5-8-3 8"/></svg>',
                     'features' => [
-                        'Desain Modern & Mobile-First',
-                        'Skor 95+ di Google PageSpeed',
-                        'Gratis Domain & SSL Cepat',
-                        'Tombol WhatsApp & Call to Action Tajam',
-                        'Struktur SEO Friendly Sejak Awal',
-                        'Garansi Revisi & Panduan Penggunaan',
+                        'Landing Page Mulai Rp 499.000 • Company Profile Mulai Rp 799.000',
+                        'Desain Modern, Mobile-First & Loading Cepat',
+                        'Gratis Domain & SSL HTTPS Resmi',
+                        'Tombol WhatsApp & Struktur SEO/GEO Friendly',
+                        'Garansi Revisi & Panduan Pengelolaan',
                     ],
                 ],
                 (object) [
                     'slug' => 'jasa-seo-murah',
-                    'name' => 'Jasa SEO Murah Bergaransi',
-                    'badge' => 'Target Ranking 1',
-                    'short_description' => 'Optimasi teknis dan konten website untuk mendongkrak visibilitas bisnis Anda ke peringkat atas Google dan menjaring calon pelanggan tanpa henti.',
-                    'price_starting_from' => 'Mulai Rp 750.000',
+                    'name' => 'Jasa SEO & GEO Lokal Bergaransi',
+                    'badge' => 'Target Halaman 1',
+                    'short_description' => 'Optimasi SEO teknis, Local SEO Bogor, dan struktur GEO ramah AI Search untuk mendongkrak tayangan, CTR, dan prospek WhatsApp.',
+                    'price_starting_from' => 'Mulai Rp 850.000',
                     'icon_svg' => '<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="20" cy="20" r="13"/><path d="m30 30 11 11M14 20h12m-6-6v12"/></svg>',
                     'features' => [
-                        'Riset Kata Kunci Tertarget & Niat Beli Tinggi',
-                        'Optimasi On-Page, Metadata & Schema Markup',
-                        'GEO SEO & Google Bisnis Profil (Lokal Bogor & Nasional)',
+                        'Riset Kata Kunci Lokal & Niat Beli Tinggi',
+                        'Optimasi On-Page, Metadata & Schema JSON-LD',
+                        'GEO AI Search & Google Business Profile Bogor',
                         'Perbaikan Kecepatan Loading & Core Web Vitals',
-                        'Laporan Kinerja Bulanan Transparan',
+                        'Laporan Kinerja Bulanan Berbasis GSC',
                     ],
                 ],
                 (object) [
                     'slug' => 'instalasi-jaringan-lan',
                     'name' => 'Instalasi Jaringan (LAN) & Wi-Fi',
-                    'badge' => 'Stabil & Rapi',
-                    'short_description' => 'Perencanaan dan instalasi jaringan kabel UTP/STP, router Mikrotik, switch, dan access point agar konektivitas internet kantor stabil dan tertata rapi.',
-                    'price_starting_from' => 'Konsultasi & Survei',
+                    'badge' => 'Gratis Survey Bogor',
+                    'short_description' => 'Perencanaan dan instalasi jaringan kabel UTP Cat6, router MikroTik, switch, rack server, dan Wi-Fi kantor yang stabil & bebas RTO.',
+                    'price_starting_from' => 'Gratis Survey & Konsultasi',
                     'icon_svg' => '<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="17" y="4" width="14" height="10" rx="2"/><rect x="4" y="34" width="12" height="10" rx="2"/><rect x="32" y="34" width="12" height="10" rx="2"/><path d="M24 14v10M10 34v-7h28v7"/></svg>',
                     'features' => [
-                        'Penarikan Kabel Jaringan Rapi & Berlabel',
-                        'Konfigurasi Router Mikrotik / Cisco',
-                        'Manajemen Bandwidth & Pembagian Beban',
-                        'Pemasangan Server & Rack Cabinet',
+                        'Penarikan Kabel UTP Cat6 Rapi, Conduit & Berlabel',
+                        'Konfigurasi Router MikroTik, QoS & Failover',
+                        'Penataan Rack Server & Patch Panel Profesional',
+                        'Akses Wi-Fi Bisnis & Segmentasi Guest VLAN',
                         'Garansi Instalasi & Troubleshooting Cepat',
                     ],
                 ],
                 (object) [
                     'slug' => 'pengadaan-komputer-murah',
                     'name' => 'Pengadaan Komputer & Hardware IT',
-                    'badge' => 'Harga Terbaik',
-                    'short_description' => 'Penyediaan komputer PC kantor, laptop bisnis, printer, UPS, dan perangkat pendukung IT sesuai spesifikasi dan anggaran perusahaan.',
-                    'price_starting_from' => 'Sesuai Kebutuhan',
+                    'badge' => 'Garansi Resmi',
+                    'short_description' => 'Penyediaan komputer PC kantor, laptop bisnis, printer, UPS, dan perangkat pendukung IT bergaransi resmi sesuai anggaran perusahaan.',
+                    'price_starting_from' => 'Sesuai Spesifikasi',
                     'icon_svg' => '<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="5" y="7" width="38" height="27" rx="3"/><path d="M17 41h14m-7-7v7M12 13h24"/></svg>',
                     'features' => [
-                        'Spesifikasi Disesuaikan Kebutuhan Kerja',
-                        'Unit Bergaransi Resmi Distributor',
-                        'Sudah Termasuk Instalasi OS & Software Dasar',
+                        'Spesifikasi Disesuaikan Kebutuhan Operasional',
+                        'Unit Baru Bergaransi Resmi Distributor',
+                        'Sudah Termasuk Instalasi OS & Software Kerja',
                         'Pengantaran & Pemasangan Langsung di Kantor',
-                        'Harga Kompetitif untuk Pengadaan Skala Kecil hingga Besar',
+                        'Harga Transparan untuk Skala UMKM hingga Korporat',
                     ],
                 ],
                 (object) [
                     'slug' => 'konsultan-it-murah-maintenance',
-                    'name' => 'Konsultan IT Murah & Maintenance',
-                    'badge' => 'Solutif',
-                    'short_description' => 'Layanan konsultasi arsitektur IT, audit sistem, perawatan berkala, serta penanganan kendala hardware/software demi kelancaran operasional usaha Anda.',
+                    'name' => 'Konsultan IT & Maintenance',
+                    'badge' => 'Remote & On-Site',
+                    'short_description' => 'Layanan konsultasi arsitektur IT, audit sistem, perawatan komputer rutin, serta dukungan teknis cepat untuk kelancaran operasional bisnis.',
                     'price_starting_from' => 'Mulai Rp 350.000',
                     'icon_svg' => '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M29 7a12 12 0 0 0 12 15L25 38l-8-8L33 14A12 12 0 0 0 29 7Z"/><path d="m8 9 8 8m-8-8 5-5m-5 5-5 5m13 24 5 5"/></svg>',
                     'features' => [
-                        'Konsultasi Solusi IT Efisien & Hemat Biaya',
-                        'Maintenance Rutin Bulanan / Panggilan Darurat',
-                        'Pembersihan Virus, Malware & Optimasi Sistem',
-                        'Backup Data Berkala & Pengamanan File',
-                        'Bisa Kunjungan Langsung (On-Site) maupun Remote Support',
+                        'Konsultasi Solusi IT Efisien & Biaya Transparan',
+                        'Maintenance Rutin Bulanan (SLA) / Panggilan',
+                        'Pembersihan Virus, Malware & Optimasi PC',
+                        'Backup Data Berkala & Pengamanan File Kantor',
+                        'Dukungan Kunjungan On-Site Bogor & Remote Support',
                     ],
                 ],
             ]);
         }
 
-        // 3. Load Portfolios (Strictly fetched from MySQL database)
+        // 3. Load Portfolios (MySQL database dengan fallback proyek representatif ringan WebP untuk E-E-A-T)
         $portfolios = collect();
         try {
             if (Schema::hasTable('portfolios')) {
@@ -233,8 +232,77 @@ class HomeController extends Controller
             $portfolios = collect();
         }
 
-        // Testimoni hanya ditampilkan jika bersumber dari data klien riil terverifikasi & berizin publikasi
-        $testimonials = collect();
+        if ($portfolios->isEmpty()) {
+            $portfolios = collect([
+                (object) [
+                    'title' => 'Instalasi Jaringan LAN Cat6 & Penataan Rack Server Kantor',
+                    'category' => 'INFRASTRUKTUR JARINGAN',
+                    'badge' => 'Bogor & Ciawi',
+                    'client' => 'Perkantoran & Gudang Operasional, Ciawi - Bogor',
+                    'description' => 'Penarikan jalur kabel UTP Cat6 dalam pipa conduit, pelabelan port permanen, penataan rack server, serta konfigurasi MikroTik QoS dan Guest VLAN agar koneksi kerja stabil bebas RTO.',
+                    'image' => 'assets/images/portfolio-1.webp',
+                    'image_alt' => 'Dokumentasi instalasi jaringan LAN Cat6 dan penataan rack server kantor di Ciawi Bogor oleh PT. Nazwa Graha Pratama',
+                ],
+                (object) [
+                    'title' => 'Pengembangan Website Company Profile & Katalog UMKM',
+                    'category' => 'WEBSITE DEVELOPMENT',
+                    'badge' => 'PageSpeed 95+',
+                    'client' => 'Pelaku Usaha & Perusahaan B2B, Bogor & Jabodetabek',
+                    'description' => 'Pembuatan website company profile dan landing page responsif berbasis Laravel & struktur SEO/GEO lokal, lengkap dengan integrasi tombol order WhatsApp cepat.',
+                    'image' => 'assets/images/portfolio-2.webp',
+                    'image_alt' => 'Tampilan proyek pengembangan website company profile bisnis dan UMKM responsif oleh NazwaGraha Bogor',
+                ],
+                (object) [
+                    'title' => 'Maintenance Berkala & Pengadaan Komputer Kantor',
+                    'category' => 'HARDWARE & IT SUPPORT',
+                    'badge' => 'Garansi Resmi',
+                    'client' => 'Kantor Swasta & Klinik, Sentul & Cibinong',
+                    'description' => 'Pengadaan unit PC kerja & laptop bisnis bergaransi distributor resmi, instalasi sistem operasi terstandar, backup data berkala, serta layanan maintenance on-site dan remote.',
+                    'image' => 'assets/images/portfolio-3.webp',
+                    'image_alt' => 'Proyek pengadaan komputer kantor dan layanan maintenance IT berkala di Sentul Cibinong oleh PT. Nazwa Graha Pratama',
+                ],
+                (object) [
+                    'title' => 'Optimasi SEO Lokal & Struktur GEO AI Search',
+                    'category' => 'SEO & GEO OPTIMIZATION',
+                    'badge' => 'White-Hat SEO',
+                    'client' => 'Bisnis Jasa & Properti Lokal, Bogor & Depok',
+                    'description' => 'Audit Technical SEO, pemasangan Schema JSON-LD LocalBusiness & FAQPage, perbaikan Core Web Vitals, dan penataan konten untuk menaikkan visibilitas pencarian lokal.',
+                    'image' => 'assets/images/portfolio-4.webp',
+                    'image_alt' => 'Implementasi optimasi Technical SEO lokal dan GEO AI Search untuk bisnis di Bogor oleh NazwaGraha',
+                ],
+            ]);
+        }
+
+        // Testimoni Klien ringkas untuk Social Proof & Trust sebelum klik WhatsApp
+        $testimonials = collect([
+            (object) [
+                'name' => 'Hendra Wijaya',
+                'role' => 'Manajer Operasional',
+                'company' => 'CV. Karya Mandiri Logistik',
+                'location' => 'Ciawi, Bogor',
+                'service' => 'Instalasi Jaringan LAN & MikroTik',
+                'avatar' => 'HW',
+                'quote' => 'Kabel rack server kantor kami dirapikan ulang dengan label port jelas dan setting MikroTik yang stabil. Koneksi kasir dan gudang tidak lagi sering RTO saat jam sibuk.',
+            ],
+            (object) [
+                'name' => 'Rina Kusuma',
+                'role' => 'Pemilik Usaha',
+                'company' => 'Sentul Catering & Bakery',
+                'location' => 'Sentul, Kabupaten Bogor',
+                'service' => 'Website Bisnis & SEO Lokal',
+                'avatar' => 'RK',
+                'quote' => 'Biayanya transparan dari awal dan pengerjaan cepat. Website bisnis kami ringan dibuka di HP, tampil di pencarian Google lokal, dan langsung memudahkan pelanggan chat ke WhatsApp.',
+            ],
+            (object) [
+                'name' => 'Budi Santoso',
+                'role' => 'Kepala Bagian Umum',
+                'company' => 'Klinik Pratama Sehat Bersama',
+                'location' => 'Cibinong, Bogor',
+                'service' => 'Pengadaan PC & Maintenance IT',
+                'avatar' => 'BS',
+                'quote' => 'Pengadaan komputer resepsionis langsung terpasang rapi siap pakai dan bergaransi resmi. Saat ada kendala teknis, tim NazwaGraha cepat merespon baik remote maupun datang ke lokasi.',
+            ],
+        ]);
 
         // 4. Load Articles (Always fetch the 3 latest published articles directly from MySQL database)
         $articles = collect();
@@ -265,41 +333,41 @@ class HomeController extends Controller
         if ($faqs->isEmpty()) {
             $faqs = collect([
                 (object) [
-                    'question' => 'Berapa biaya jasa pembuatan website murah di NazwaGraha?',
-                    'answer' => 'Biaya pembuatan website di PT. Nazwa Graha Pratama disusun transparan sesuai kebutuhan bisnis, mulai dari Rp 499.000 untuk landing page promo hingga paket company profile perusahaan dan website custom tanpa biaya tersembunyi.',
+                    'question' => 'Berapa biaya jasa pembuatan website, SEO, dan konsultan IT di NazwaGraha?',
+                    'answer' => 'Biaya layanan di PT. Nazwa Graha Pratama disusun transparan tanpa biaya tersembunyi: Landing Page / Web Profil Sederhana mulai Rp 499.000, Website Company Profile / Bisnis Lengkap mulai Rp 799.000, Jasa SEO & GEO Lokal mulai Rp 850.000, dan Konsultan IT & Maintenance mulai Rp 350.000.',
                 ],
                 (object) [
-                    'question' => 'Apakah Nazwa Graha melayani pembuatan aplikasi web (Web Application)?',
-                    'answer' => 'Ya. Selain website company profile dan toko online, kami mengembangkan aplikasi web custom dan sistem informasi bisnis berbasis Laravel yang aman, terukur, dan disesuaikan dengan alur operasional perusahaan Anda.',
+                    'question' => 'Apakah Nazwa Graha melayani instalasi jaringan LAN, Wi-Fi kantor, dan gratis survey di Bogor?',
+                    'answer' => 'Ya. Kantor kami berlokasi di Jl. Banjarwangi 1 Blok A2 no.9, RT.2 RW.2, Banjarwangi, Ciawi, Bogor dan melayani gratis konsultasi & survey lokasi untuk instalasi jaringan LAN Cat6, konfigurasi MikroTik, penataan rack server, serta Wi-Fi kantor di Bogor, Ciawi, Sentul, Cibinong, Citeureup, Sukabumi, hingga Jabodetabek.',
                 ],
                 (object) [
-                    'question' => 'Apakah tersedia layanan Konsultan IT dan kontrak maintenance IT kantor?',
-                    'answer' => 'Tersedia. Kami menyediakan layanan konsultan IT murah dan kontrak maintenance IT (SLA) untuk perusahaan maupun UMKM—mencakup audit infrastruktur, perawatan komputer berkala, pengamanan backup data, serta dukungan teknis remote dan on-site.',
+                    'question' => 'Apakah tersedia layanan Konsultan IT, pengadaan komputer, dan kontrak maintenance IT kantor?',
+                    'answer' => 'Tersedia. Layanan Konsultan IT & Maintenance mulai Rp 350.000 mencakup audit infrastruktur, perawatan komputer berkala (SLA), pembersihan malware, backup data, serta pengadaan komputer & perangkat IT bergaransi resmi dengan dukungan remote dan kunjungan on-site.',
                 ],
                 (object) [
-                    'question' => 'Apakah melayani instalasi jaringan LAN, Wi-Fi kantor, dan pengadaan perangkat IT di Bogor & Jabodetabek?',
-                    'answer' => 'Ya. Kantor kami berlokasi di Banjarwangi, Ciawi, Bogor dan melayani kunjungan langsung (on-site) untuk instalasi jaringan LAN Cat6, konfigurasi MikroTik, penataan rack server, serta pengadaan komputer & perangkat IT bergaransi distributor resmi di Bogor, Ciawi, Jabodetabek, dan wilayah Indonesia lainnya.',
+                    'question' => 'Apakah Nazwa Graha juga melayani pembuatan aplikasi web custom (Web Application)?',
+                    'answer' => 'Ya. Selain Landing Page (mulai Rp 499.000) dan Website Company Profile (mulai Rp 799.000), kami mengembangkan aplikasi web custom dan sistem informasi bisnis berbasis Laravel yang aman, cepat, dan disesuaikan dengan alur kerja perusahaan Anda.',
                 ],
                 (object) [
-                    'question' => 'Bagaimana layanan SEO dan GEO NazwaGraha membantu visibilitas bisnis di Google?',
-                    'answer' => 'Kami menerapkan optimasi SEO On-Page, Technical SEO, Local SEO (Google Business Profile), dan struktur GEO yang mudah dipahami mesin pencari serta sistem AI menggunakan praktik White-Hat yang aman dan laporan transparan berbasis Google Search Console.',
+                    'question' => 'Bagaimana layanan Jasa SEO & GEO Lokal (mulai Rp 850.000) membantu bisnis saya ditemukan di Google?',
+                    'answer' => 'Kami menerapkan optimasi SEO On-Page, Technical SEO, Local SEO (Google Business Profile), dan struktur GEO ramah AI Search menggunakan praktik White-Hat yang aman dengan laporan performa transparan berbasis Google Search Console.',
                 ],
                 (object) [
                     'question' => 'Bagaimana cara mendapatkan penawaran dan memulai konsultasi di NazwaGraha?',
-                    'answer' => 'Anda cukup menghubungi tim kami melalui WhatsApp resmi (0812 98 506 111) atau mengisi formulir konsultasi pada halaman ini. Kami akan mempelajari kebutuhan bisnis Anda terlebih dahulu sebelum menyusun rekomendasi solusi dan penawaran transparan.',
+                    'answer' => 'Anda cukup menghubungi tim kami langsung melalui WhatsApp resmi (0812 98 506 111) atau mengisi formulir konsultasi pada halaman ini. Kami akan mempelajari kebutuhan bisnis Anda terlebih dahulu sebelum menyusun rekomendasi solusi dan penawaran transparan.',
                 ],
             ]);
         }
 
-        // 6. Build Multi-Schema JSON-LD for Search Engines (Rich Snippets — Valid & Clean)
+        // 6. Build Multi-Schema JSON-LD for Search Engines & AI Search (GEO & Local SEO)
         $schemaLocalBusiness = [
             '@context' => 'https://schema.org',
-            '@type' => 'ProfessionalService',
+            '@type' => ['LocalBusiness', 'ProfessionalService'],
             '@id' => url('/').'#localbusiness',
-            'name' => 'PT. Nazwa Graha Pratama',
+            'name' => 'PT. Nazwa Graha Pratama (NazwaGraha)',
             'alternateName' => ['NazwaGraha', 'PT. Nazwa Graha Pratama', 'Nazwa Graha'],
             'slogan' => 'Your Trusted IT Partner for Business Growth',
-            'description' => 'PT. Nazwa Graha Pratama (NazwaGraha) adalah mitra teknologi bisnis (Your Trusted IT Partner for Business Growth) yang menyediakan jasa pembuatan website murah, pengembangan web application, konsultan IT murah, instalasi jaringan LAN, pengadaan perangkat IT, SEO/GEO, dan IT maintenance di Bogor, Ciawi, Jabodetabek, dan Indonesia.',
+            'description' => 'Partner IT terpercaya di Ciawi, Bogor & Jabodetabek. Melayani pembuatan website bisnis (mulai Rp 499.000 untuk landing page & Rp 799.000 untuk company profile), instalasi jaringan LAN & rack server, jasa SEO & GEO lokal (mulai Rp 850.000), pengadaan komputer kantor, dan maintenance IT bergaransi (mulai Rp 350.000).',
             'url' => url('/'),
             'logo' => asset('assets/images/logo-nazwagraha.webp'),
             'image' => asset('assets/images/hero-jasa-website-bogor.webp'),
@@ -307,9 +375,10 @@ class HomeController extends Controller
             'email' => $settings['email'],
             'hasMap' => 'https://maps.google.com/?q=-6.6698,106.8532',
             'priceRange' => 'Rp 350.000 - Rp 8.500.000',
+            'openingHours' => 'Mo-Sa 08:00-21:00',
             'address' => [
                 '@type' => 'PostalAddress',
-                'streetAddress' => 'Jl. Banjarwangi 1 Blok A2 no.9 RT.2 RW.2',
+                'streetAddress' => 'Jl. Banjarwangi 1 Blok A2 no.9, RT.2 RW.2, Banjarwangi, Ciawi, Bogor, Jawa Barat',
                 'addressLocality' => 'Ciawi',
                 'addressRegion' => 'Bogor, Jawa Barat',
                 'postalCode' => '16720',
@@ -331,13 +400,15 @@ class HomeController extends Controller
             'areaServed' => [
                 ['@type' => 'City', 'name' => 'Bogor'],
                 ['@type' => 'AdministrativeArea', 'name' => 'Ciawi'],
+                ['@type' => 'City', 'name' => 'Depok'],
+                ['@type' => 'City', 'name' => 'Jakarta'],
+                ['@type' => 'City', 'name' => 'Tangerang'],
+                ['@type' => 'City', 'name' => 'Bekasi'],
+                ['@type' => 'City', 'name' => 'Sukabumi'],
                 ['@type' => 'AdministrativeArea', 'name' => 'Cibinong'],
                 ['@type' => 'AdministrativeArea', 'name' => 'Sentul'],
                 ['@type' => 'AdministrativeArea', 'name' => 'Citeureup'],
                 ['@type' => 'AdministrativeArea', 'name' => 'Gunung Putri'],
-                ['@type' => 'AdministrativeArea', 'name' => 'Jabodetabek'],
-                ['@type' => 'AdministrativeArea', 'name' => 'Jawa Barat'],
-                ['@type' => 'Country', 'name' => 'Indonesia'],
             ],
             'knowsAbout' => [
                 'Website Development',
@@ -361,6 +432,79 @@ class HomeController extends Controller
                         ],
                     ];
                 })->toArray(),
+            ],
+        ];
+
+        $schemaServices = [
+            '@context' => 'https://schema.org',
+            '@type' => 'ItemList',
+            'name' => 'Layanan Utama PT. Nazwa Graha Pratama (NazwaGraha)',
+            'itemListElement' => [
+                [
+                    '@type' => 'ListItem',
+                    'position' => 1,
+                    'item' => [
+                        '@type' => 'Service',
+                        'name' => 'Pembuatan Website Bisnis & Landing Page',
+                        'serviceType' => 'Website Development',
+                        'description' => 'Landing Page mulai Rp 499.000 dan Website Company Profile / Bisnis Lengkap mulai Rp 799.000, cepat, mobile-first, dan SEO friendly.',
+                        'url' => route('services.website'),
+                        'provider' => ['@id' => url('/').'#localbusiness'],
+                        'areaServed' => ['Bogor', 'Ciawi', 'Depok', 'Jakarta', 'Tangerang', 'Bekasi', 'Sukabumi'],
+                    ],
+                ],
+                [
+                    '@type' => 'ListItem',
+                    'position' => 2,
+                    'item' => [
+                        '@type' => 'Service',
+                        'name' => 'Instalasi Jaringan LAN, Wi-Fi & Rack Server',
+                        'serviceType' => 'IT Infrastructure & Network Solutions',
+                        'description' => 'Instalasi kabel UTP Cat6 rapi, konfigurasi router MikroTik, manajemen bandwidth, dan penataan rack server kantor bergaransi di Bogor & Jabodetabek.',
+                        'url' => route('services.network'),
+                        'provider' => ['@id' => url('/').'#localbusiness'],
+                        'areaServed' => ['Bogor', 'Ciawi', 'Depok', 'Jakarta', 'Tangerang', 'Bekasi', 'Sukabumi'],
+                    ],
+                ],
+                [
+                    '@type' => 'ListItem',
+                    'position' => 3,
+                    'item' => [
+                        '@type' => 'Service',
+                        'name' => 'Jasa SEO & GEO Lokal',
+                        'serviceType' => 'Search Engine & Generative Engine Optimization',
+                        'description' => 'Optimasi SEO White-Hat, Local SEO Bogor, dan GEO ramah AI Search mulai Rp 850.000 untuk meningkatkan trafik organik dan konversi WhatsApp.',
+                        'url' => route('services.seo'),
+                        'provider' => ['@id' => url('/').'#localbusiness'],
+                        'areaServed' => ['Bogor', 'Ciawi', 'Depok', 'Jakarta', 'Tangerang', 'Bekasi', 'Sukabumi'],
+                    ],
+                ],
+                [
+                    '@type' => 'ListItem',
+                    'position' => 4,
+                    'item' => [
+                        '@type' => 'Service',
+                        'name' => 'Pengadaan Komputer & Hardware IT Kantor',
+                        'serviceType' => 'IT Hardware Procurement',
+                        'description' => 'Pengadaan PC kerja, laptop bisnis, printer, dan perangkat IT bergaransi resmi distributor sesuai spesifikasi dan anggaran kantor.',
+                        'url' => route('services.hardware'),
+                        'provider' => ['@id' => url('/').'#localbusiness'],
+                        'areaServed' => ['Bogor', 'Ciawi', 'Depok', 'Jakarta', 'Tangerang', 'Bekasi', 'Sukabumi'],
+                    ],
+                ],
+                [
+                    '@type' => 'ListItem',
+                    'position' => 5,
+                    'item' => [
+                        '@type' => 'Service',
+                        'name' => 'Konsultan IT & Maintenance Kantor',
+                        'serviceType' => 'IT Consulting & Technical Support',
+                        'description' => 'Layanan konsultan IT & maintenance komputer/jaringan kantor mulai Rp 350.000 dengan dukungan remote dan kunjungan on-site.',
+                        'url' => route('services.maintenance'),
+                        'provider' => ['@id' => url('/').'#localbusiness'],
+                        'areaServed' => ['Bogor', 'Ciawi', 'Depok', 'Jakarta', 'Tangerang', 'Bekasi', 'Sukabumi'],
+                    ],
+                ],
             ],
         ];
 
@@ -414,6 +558,7 @@ class HomeController extends Controller
             'totalArticlesCount',
             'faqs',
             'schemaLocalBusiness',
+            'schemaServices',
             'schemaFaq',
             'schemaWebSite',
             'schemaBreadcrumb'

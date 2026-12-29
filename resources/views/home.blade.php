@@ -10,9 +10,9 @@
   <meta name="theme-color" content="#0070c8">
 
   {{-- SEO & Metadata Utama --}}
-  <title>{{ $settings['meta_title'] ?? 'Jasa Pembuatan Website Murah & Konsultan IT Murah Bogor | NazwaGraha' }}</title>
-  <meta name="description" content="{{ $settings['meta_description'] ?? 'Jasa pembuatan website murah & konsultan IT murah terpercaya di Bogor, Ciawi, Jabodetabek & seluruh Indonesia. Solusi web profesional, SEO ranking 1 Google, jaringan LAN, & IT support bergaransi.' }}">
-  <meta name="keywords" content="{{ $settings['meta_keywords'] ?? 'jasa pembuatan website murah, konsultan it murah, jasa website bogor, jasa website ciawi, konsultan it bogor, jasa seo murah, maintenance komputer kantor, pasang jaringan lan murah' }}">
+  <title>{{ $settings['meta_title'] ?? 'Jasa Pembuatan Website, Instalasi Jaringan & Konsultan IT Bogor | NazwaGraha' }}</title>
+  <meta name="description" content="{{ $settings['meta_description'] ?? 'Partner IT terpercaya di Ciawi, Bogor & Jabodetabek. Melayani pembuatan website bisnis, instalasi jaringan LAN, dan maintenance IT bergaransi. Gratis konsultasi & survey!' }}">
+  <meta name="keywords" content="{{ $settings['meta_keywords'] ?? 'jasa pembuatan website bogor, jasa instalasi jaringan bogor, konsultan it bogor, jasa seo geo bogor, maintenance it kantor ciawi, pengadaan komputer kantor' }}">
   <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
   <link rel="canonical" href="{{ $settings['canonical_url'] ?? url()->current() }}">
 
@@ -50,10 +50,15 @@
   <link rel="icon" type="image/webp" href="{{ asset('assets/images/favicon-nazwagraha.webp') }}?v={{ @filemtime(public_path('assets/images/favicon-nazwagraha.webp')) ?: '20261216' }}">
   <link rel="stylesheet" href="{{ asset('assets/css/styles.css') }}?v={{ @filemtime(public_path('assets/css/styles.css')) ?: '20261216' }}">
 
-  {{-- Structured Data (JSON-LD) Multi-Schema for Google Rich Snippets --}}
+  {{-- Structured Data (JSON-LD) Multi-Schema for Google Rich Snippets & GEO --}}
   <script type="application/ld+json">
   @json($schemaLocalBusiness, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT)
   </script>
+  @if(!empty($schemaServices))
+  <script type="application/ld+json">
+  @json($schemaServices, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT)
+  </script>
+  @endif
   <script type="application/ld+json">
   @json($schemaFaq, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT)
   </script>
@@ -134,8 +139,8 @@
       <div class="container hero-grid">
         <div class="hero-copy">
           <span class="eyebrow eyebrow-light"><i></i> {{ $settings['hero_eyebrow'] ?? 'PT. NAZWA GRAHA PRATAMA • YOUR TRUSTED IT PARTNER FOR BUSINESS GROWTH' }}</span>
-          <h1>Jasa Pembuatan <span>Website Murah &amp;</span> Konsultan IT Murah</h1>
-          <p class="hero-lead">{{ $settings['hero_lead'] ?? 'Mitra teknologi perusahaan untuk mengembangkan bisnis Anda melalui solusi website profesional, aplikasi web, konsultasi IT, infrastruktur jaringan, pengadaan perangkat, hingga dukungan teknis berkelanjutan.' }}</p>
+          <h1>Jasa Pembuatan Website &amp; <span>Konsultan IT Terpercaya</span> di Bogor</h1>
+          <p class="hero-lead">{{ $settings['hero_lead'] ?? 'Solusi digital dan infrastruktur IT dengan biaya transparan, bergaransi resmi, serta dukungan remote & on-site untuk perusahaan dan UMKM.' }}</p>
           <ul class="hero-points">
             <li><span>✓</span> Pengembangan website profesional &amp; web application yang cepat, aman, dan ramah SEO</li>
             <li><span>✓</span> Konsultan IT strategis &amp; terjangkau untuk efisiensi operasional perusahaan dan UMKM</li>
@@ -214,8 +219,8 @@
       <div class="container services-container">
         <div class="section-heading centered">
           <span class="eyebrow">LAYANAN UNGGULAN KAMI</span>
-          <h2>Solusi Teknologi Lengkap: <span>Website, Web App &amp; Konsultan IT</span></h2>
-          <p>Mencakup Jasa Pembuatan Website Murah, Web Application, Konsultan IT Murah, Infrastruktur Jaringan LAN, Pengadaan Perangkat IT, SEO/GEO, dan Maintenance.</p>
+          <h2>Solusi Digital &amp; Infrastruktur IT <span>Transparan dan Bergaransi</span></h2>
+          <p>Landing Page mulai <strong>Rp 499.000</strong> • Company Profile Bisnis mulai <strong>Rp 799.000</strong> • SEO &amp; GEO Lokal mulai <strong>Rp 850.000</strong> • Konsultan IT &amp; Maintenance mulai <strong>Rp 350.000</strong>.</p>
         </div>
 
         <div class="service-grid">
@@ -255,35 +260,42 @@
               </div>
 
               <div class="service-card-action">
-                @if(str_contains($service->slug ?? '', 'website'))
-                  <a class="btn-service" href="{{ route('services.website') }}">
-                    <span>Lihat Detail & Paket</span>
-                    <span class="btn-service-arrow">→</span>
-                  </a>
-                @elseif(str_contains($service->slug ?? '', 'seo'))
-                  <a class="btn-service" href="{{ route('services.seo') }}">
-                    <span>Lihat Detail & Paket</span>
-                    <span class="btn-service-arrow">→</span>
-                  </a>
-                @elseif(str_contains($service->slug ?? '', 'jaringan'))
-                  <a class="btn-service" href="{{ route('services.network') }}">
-                    <span>Lihat Detail & Paket</span>
-                    <span class="btn-service-arrow">→</span>
-                  </a>
-                @elseif(str_contains($service->slug ?? '', 'pengadaan-komputer'))
-                  <a class="btn-service" href="{{ route('services.hardware') }}">
-                    <span>Lihat Detail & Paket</span>
-                    <span class="btn-service-arrow">→</span>
-                  </a>
-                @elseif(str_contains($service->slug ?? '', 'konsultan-it'))
-                  <a class="btn-service" href="{{ route('services.maintenance') }}">
-                    <span>Lihat Detail & Paket</span>
-                    <span class="btn-service-arrow">→</span>
-                  </a>
-                @else
-                  <a class="btn-service" href="#order" onclick="document.getElementById('service_select').value='{{ $service->name }}';">
-                    <span>Pesan / Konsultasi</span>
-                    <span class="btn-service-arrow">→</span>
+                @php
+                  $waNum = '62'.ltrim($settings['whatsapp'] ?? '081298506111', '0');
+                  $svcSlug = $service->slug ?? '';
+                  if (str_contains($svcSlug, 'jaringan')) {
+                      $svcDetailRoute = route('services.network');
+                      $svcWaText = 'Halo NazwaGraha, saya ingin konsultasi dan request gratis survey instalasi jaringan di area...';
+                      $svcWaLabel = 'Gratis Survey via WhatsApp';
+                  } elseif (str_contains($svcSlug, 'website')) {
+                      $svcDetailRoute = route('services.website');
+                      $svcWaText = 'Halo NazwaGraha, saya ingin konsultasi paket pembuatan website (Landing Page mulai Rp 499.000 / Company Profile mulai Rp 799.000) untuk usaha saya...';
+                      $svcWaLabel = 'Konsultasi Website via WA';
+                  } elseif (str_contains($svcSlug, 'seo')) {
+                      $svcDetailRoute = route('services.seo');
+                      $svcWaText = 'Halo NazwaGraha, saya ingin konsultasi layanan Jasa SEO & GEO Lokal (mulai Rp 850.000) untuk website bisnis kami...';
+                      $svcWaLabel = 'Konsultasi SEO via WA';
+                  } elseif (str_contains($svcSlug, 'pengadaan-komputer') || str_contains($svcSlug, 'hardware')) {
+                      $svcDetailRoute = route('services.hardware');
+                      $svcWaText = 'Halo NazwaGraha, saya ingin minta penawaran pengadaan komputer & hardware IT bergaransi untuk kantor kami di area...';
+                      $svcWaLabel = 'Minta Penawaran via WA';
+                  } elseif (str_contains($svcSlug, 'konsultan-it') || str_contains($svcSlug, 'maintenance')) {
+                      $svcDetailRoute = route('services.maintenance');
+                      $svcWaText = 'Halo NazwaGraha, saya ingin konsultasi layanan Konsultan IT & Maintenance (mulai Rp 350.000) untuk kantor kami...';
+                      $svcWaLabel = 'Konsultasi IT via WA';
+                  } else {
+                      $svcDetailRoute = '#order';
+                      $svcWaText = 'Halo NazwaGraha, saya ingin konsultasi mengenai layanan '.$service->name.' untuk kebutuhan bisnis kami.';
+                      $svcWaLabel = 'Chat WhatsApp Sekarang';
+                  }
+                @endphp
+                <a class="btn-service" href="https://wa.me/{{ $waNum }}?text={{ rawurlencode($svcWaText) }}" target="_blank" rel="noopener">
+                  <span>◉ {{ $svcWaLabel }}</span>
+                  <span class="btn-service-arrow">→</span>
+                </a>
+                @if($svcDetailRoute !== '#order')
+                  <a href="{{ $svcDetailRoute }}" style="display:block; text-align:center; margin-top:10px; font-size:12.5px; font-weight:700; color:#0070c8; text-decoration:none;">
+                    Lihat Detail &amp; Paket Lengkap →
                   </a>
                 @endif
               </div>
@@ -356,12 +368,15 @@
                   <textarea id="message" name="message" class="form-control" placeholder="Contoh: Saya butuh website company profile murah untuk usaha di Bogor, dilengkapi tombol WhatsApp..."></textarea>
                 </div>
 
-                <div class="full-width" style="margin-top: 8px;">
+                <div class="full-width" style="margin-top: 8px; display:flex; flex-direction:column; gap:10px;">
                   <button type="submit" class="btn btn-primary" style="width: 100%; min-height: 52px; font-size: 15px;">
-                    <span class="wa-icon">◉</span> Kirim & Lanjut Chat WhatsApp Sekarang
+                    <span class="wa-icon">◉</span> Kirim &amp; Lanjut Chat WhatsApp Sekarang
                   </button>
-                  <small style="display:block; text-align:center; color:#888; margin-top:8px; font-size:11px;">
-                    🔒 Data Anda aman & kami prioritaskan respon cepat dalam hitungan menit.
+                  <a href="https://wa.me/62{{ ltrim($settings['whatsapp'] ?? '081298506111', '0') }}?text={{ rawurlencode('Halo NazwaGraha, saya ingin langsung konsultasi layanan IT / Website / Instalasi Jaringan tanpa mengisi formulir.') }}" target="_blank" rel="noopener" class="btn" style="width: 100%; min-height: 46px; font-size: 14px; font-weight: 700; background: #ecfdf5; color: #047857; border: 1.5px solid #10b981; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none;">
+                    <span>💬</span> Langsung Chat WhatsApp Tanpa Isi Form
+                  </a>
+                  <small style="display:block; text-align:center; color:#888; margin-top:2px; font-size:11px;">
+                    🔒 Data Anda aman &amp; kami prioritaskan respon cepat dalam hitungan menit.
                   </small>
                 </div>
               </form>
@@ -450,23 +465,23 @@
       </div>
     </section>
 
-    {{-- Portfolio Section (Only rendered if portfolios exist in MySQL database) --}}
+    {{-- Portfolio Section (Social Proof & E-E-A-T) --}}
     @if(isset($portfolios) && $portfolios->isNotEmpty())
     <section class="section portfolio-section" id="portfolio">
       <div class="container">
         <div class="section-heading section-heading-row">
           <div>
-            <span class="eyebrow">PORTOFOLIO &amp; PROYEK NYATA</span>
-            <h2>Hasil Karya <span>Solusi Digital, Website &amp; IT</span></h2>
-            <p>Dokumentasi proyek nyata yang telah kami kerjakan untuk mendukung operasional dan pertumbuhan digital klien.</p>
+            <span class="eyebrow">PORTOFOLIO &amp; BUKTI KERJA NYATA</span>
+            <h2>Portofolio &amp; <span>Bukti Kerja Nyata</span></h2>
+            <p>Dokumentasi pengerjaan jaringan LAN, pengembangan website bisnis, pengadaan komputer kantor, dan optimasi SEO/GEO di Bogor &amp; Jabodetabek.</p>
           </div>
-          <span class="sample-label">100% Terverifikasi & Aktif</span>
+          <span class="sample-label">Bergaransi &amp; Terverifikasi</span>
         </div>
         <div class="portfolio-grid">
           @foreach($portfolios as $item)
             <article class="portfolio-card">
               <div class="portfolio-thumb">
-                <img src="{{ asset($item->image ?? 'assets/images/portfolio-1.webp') }}" alt="{{ $item->title }}" loading="lazy" decoding="async" width="680" height="360">
+                <img src="{{ asset($item->image ?? 'assets/images/portfolio-1.webp') }}" alt="{{ $item->image_alt ?? $item->title }}" loading="lazy" decoding="async" width="680" height="360">
                 @if(!empty($item->badge))
                   <span class="portfolio-badge">{{ $item->badge }}</span>
                 @endif
