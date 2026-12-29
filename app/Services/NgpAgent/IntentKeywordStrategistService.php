@@ -156,11 +156,16 @@ class IntentKeywordStrategistService
                 continue;
             }
 
-            // Cegah kemiripan ekstrem (> 85%) dengan keyword yang sudah ada
+            // Cegah kemiripan ekstrem (> 85%) DAN cegah pola Doorway Content (base keyword sama persis beda nama kecamatan/kota)
             $tooSimilar = false;
+            $kwBase = $this->normalizeKeywordWithoutCity($kwLower);
             foreach ($usedKeywords as $used) {
                 similar_text($kwLower, $used, $pct);
                 if ($pct > 85) {
+                    $tooSimilar = true;
+                    break;
+                }
+                if ($kwBase !== '' && $kwBase === $this->normalizeKeywordWithoutCity($used)) {
                     $tooSimilar = true;
                     break;
                 }
@@ -309,6 +314,7 @@ class IntentKeywordStrategistService
 
         foreach ($serviceTemplates as $idx => $tpl) {
             $city = $cities[$idx % count($cities)];
+            $profile = self::getLocalContextProfile($city);
             $kw = Str::contains($tpl['base'], strtolower($city))
                 ? $tpl['base']
                 : $tpl['base'].' '.$city;
@@ -316,8 +322,8 @@ class IntentKeywordStrategistService
             $pool[] = [
                 'keyword' => strtolower($kw),
                 'intent' => $tpl['intent'],
-                'target_location' => $city === 'Sukabumi' ? 'Sukabumi & Bogor' : ($city === 'Bogor' ? 'Bogor, Jawa Barat' : $city.', Bogor'),
-                'competitor_gap_note' => $tpl['gap'],
+                'target_location' => $city === 'Sukabumi' ? 'Sukabumi & Bogor' : ($city === 'Bogor' ? 'Bogor, Jawa Barat' : ($city === 'Jabodetabek' ? 'Jabodetabek & Bogor' : $city.', Bogor')),
+                'competitor_gap_note' => $tpl['gap'].' Konteks '.$city.': '.$profile['focus'].'.',
                 'priority_score' => $tpl['score'],
             ];
         }
@@ -325,5 +331,81 @@ class IntentKeywordStrategistService
         usort($pool, fn ($a, $b) => $b['priority_score'] <=> $a['priority_score']);
 
         return $pool;
+    }
+
+    /**
+     * Profil konteks lokal unik per wilayah agar setiap artikel lokal kaya konteks nyata
+     * dan TIDAK menjadi Doorway Content (sekadar ganti nama kota dengan isi seragam).
+     */
+    public static function getLocalContextProfile(string $location): array
+    {
+        $lower = mb_strtolower($location);
+
+        return match (true) {
+            str_contains($lower, 'citeureup') => [
+                'sector' => 'Pabrik Manufaktur, Industri & Gudang Produksi',
+                'focus' => 'stabilitas jaringan 24/7, kabel Cat6 berpelindung conduit anti-debu/tikus, dan kontrak SLA pencegahan downtime produksi',
+                'title_angle' => 'Solusi Minim Downtime untuk Pabrik & Kawasan Industri Citeureup',
+            ],
+            str_contains($lower, 'gunung putri') => [
+                'sector' => 'Pergudangan Logistik, Supplier B2B & Klaster Bisnis',
+                'focus' => 'integrasi VPN site-to-site antar gudang, jaringan CCTV/ERP stabil, serta backup data otomatis untuk operasional distribusi',
+                'title_angle' => 'Panduan Infrastruktur & IT Support Gudang Logistik Gunung Putri',
+            ],
+            str_contains($lower, 'sentul') => [
+                'sector' => 'Perkantoran Modern, Properti, Hotel & Bisnis Hospitality',
+                'focus' => 'Wi-Fi roaming multi-lantai UniFi/Ruijie, website bisnis performa tinggi, dan optimasi Local SEO Google Maps',
+                'title_angle' => 'Strategi Digital & Infrastruktur Kantor Modern Area Sentul',
+            ],
+            str_contains($lower, 'cibinong') => [
+                'sector' => 'Kantor Pemerintahan, Klinik, Sekolah & Perusahaan Jasa',
+                'focus' => 'segmentasi keamanan jaringan VLAN, pengadaan komputer bergaransi distributor resmi, dan maintenance IT rutin',
+                'title_angle' => 'Standar Keamanan & Efisiensi Operasional Kantor di Cibinong',
+            ],
+            str_contains($lower, 'ciawi') => [
+                'sector' => 'UMKM, Ruko Komersial & Bisnis Koridor Tol Bocimi',
+                'focus' => 'biaya transparan ramah UMKM, respon kunjungan teknisi tercepat dari kantor pusat Banjarwangi, dan gratis survey lokasi',
+                'title_angle' => 'Dukungan Cepat On-Site & Biaya Transparan untuk Bisnis Ciawi',
+            ],
+            str_contains($lower, 'sukabumi') => [
+                'sector' => 'Agribisnis, Distribusi Regional & Perhotelan',
+                'focus' => 'website katalog B2B/pemesanan online, monitoring jaringan jarak jauh, dan dukungan IT remote + jadwal kunjungan',
+                'title_angle' => 'Solusi Teknologi Bisnis & Dukungan Remote-OnSite Sukabumi',
+            ],
+            str_contains($lower, 'jabodetabek') => [
+                'sector' => 'Perusahaan Multi-Cabang & Korporasi Regional',
+                'focus' => 'skalabilitas sistem web Laravel, standar keamanan siber, dan konektivitas antar kantor cabang Jabodetabek',
+                'title_angle' => 'Arsitektur Web & IT Terukur untuk Bisnis Multi-Cabang Jabodetabek',
+            ],
+            default => [
+                'sector' => 'UMKM, Perusahaan Swasta & Instansi Kota/Kabupaten Bogor',
+                'focus' => 'solusi digital terintegrasi, gratis konsultasi & survey lokasi, serta garansi resmi PT. Nazwa Graha Pratama',
+                'title_angle' => 'Panduan Praktis & Estimasi Transparan untuk Bisnis di Bogor',
+            ],
+        };
+    }
+
+    /**
+     * Hasilkan judul unik berbasis konteks wilayah (menghindari judul template seragam / doorway).
+     */
+    public function buildUniqueLocalTitle(NgpAgentKeywordOpportunity $opportunity): string
+    {
+        $profile = self::getLocalContextProfile((string) $opportunity->target_location);
+        $cleanKw = Str::title(trim((string) $opportunity->keyword));
+
+        return $cleanKw.': '.$profile['title_angle'];
+    }
+
+    /**
+     * Hapus nama kota/kecamatan dari keyword untuk mendeteksi duplikasi base keyword (anti-doorway).
+     */
+    protected function normalizeKeywordWithoutCity(string $keyword): string
+    {
+        $clean = mb_strtolower(trim($keyword));
+        $cities = array_map(fn ($c) => preg_quote(mb_strtolower($c), '/'), $this->localCities);
+        $pattern = '/\b('.implode('|', $cities).')\b/u';
+        $stripped = preg_replace($pattern, '', $clean);
+
+        return trim((string) preg_replace('/\s+/', ' ', (string) $stripped));
     }
 }

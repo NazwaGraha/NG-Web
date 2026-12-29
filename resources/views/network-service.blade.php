@@ -10,8 +10,8 @@
   <meta name="theme-color" content="#0070c8">
 
   {{-- SEO & Metadata Khusus Instalasi Jaringan LAN --}}
-  <title>{{ $settings['meta_title'] ?? 'Jasa Instalasi Jaringan LAN & Wi-Fi Kantor Murah Bogor | NazwaGraha' }}</title>
-  <meta name="description" content="{{ $settings['meta_description'] ?? 'Jasa instalasi jaringan LAN, penarikan kabel UTP/STP Cat6, setting Router Mikrotik & Cisco, Wi-Fi kantor, server rack & troubleshooting di Bogor & Jabodetabek. Bergaransi & rapi.' }}">
+  <title>{{ $settings['meta_title'] ?? 'Jasa Instalasi Jaringan LAN & Wi-Fi Kantor Bogor Bergaransi | NazwaGraha' }}</title>
+  <meta name="description" content="{{ $settings['meta_description'] ?? 'Jasa instalasi jaringan LAN, penarikan kabel UTP/STP rapi, setting Mikrotik/Cisco & rack server di Bogor, Ciawi, Sentul & Jabodetabek. Gratis survey lokasi!' }}">
   <meta name="keywords" content="jasa instalasi jaringan bogor, instalasi kabel lan ciawi, jaringan kantor citeureup gunung putri, setting mikrotik sentul cibinong">
   <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
   <link rel="canonical" href="{{ $settings['canonical_url'] ?? url()->current() }}">
@@ -143,7 +143,7 @@
             @if(!empty($servicePage?->hero_h1))
               {{ $servicePage->hero_h1 }}
             @else
-              Jasa Instalasi Jaringan LAN & Wi-Fi Kantor <span>Stabil, Cepat & Rapi Bergaransi</span>
+              Jasa Instalasi Jaringan LAN &amp; Wi-Fi Kantor di <span>Bogor</span>
             @endif
           </h1>
 
@@ -184,11 +184,11 @@
           </ul>
 
           <div class="service-hero-actions">
-            <a class="btn btn-primary btn-large" href="https://wa.me/62{{ ltrim($settings['whatsapp'] ?? '081298506111', '0') }}?text=Halo%20NazwaGraha%2C%20saya%20tertarik%20dengan%20Jasa%20Instalasi%20Jaringan%20LAN%20dan%20Wi-Fi.%20Bisa%20jadwalkan%20survei%20lokasi%20kantor%3F" target="_blank" rel="noopener">
-              <span class="wa-icon">◉</span> Jadwalkan Survei / Konsultasi WA
+            <a class="btn btn-primary btn-large" href="https://wa.me/62{{ ltrim($settings['whatsapp'] ?? '081298506111', '0') }}?text={{ rawurlencode('Halo NazwaGraha, saya ingin konsultasi dan request gratis survey instalasi jaringan LAN / Wi-Fi kantor di area...') }}" target="_blank" rel="noopener">
+              <span class="wa-icon">◉</span> Request Gratis Survey via WhatsApp
             </a>
             <a class="btn btn-secondary btn-large" href="#pricing-network">
-              Pilih Paket Jaringan (Mulai Rp 650rb) <span>↓</span>
+              Lihat Estimasi Skema Layanan <span>↓</span>
             </a>
           </div>
 
@@ -232,9 +232,58 @@
           </p>
           <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; padding-top:12px; border-top:1px solid #e2e8f0;">
             <span style="font-size:13.5px; color:#475569;">Tersedia pengerjaan malam/akhir pekan agar operasional kantor tidak terganggu.</span>
-            <a class="btn btn-primary" href="https://wa.me/62{{ ltrim($settings['whatsapp'] ?? '081298506111', '0') }}?text={{ rawurlencode('Halo NazwaGraha, saya butuh Jasa Instalasi Jaringan LAN & Wi-Fi di area Bogor. Bisa jadwalkan survei lokasi?') }}" target="_blank" rel="noopener">
-              <span class="wa-icon">◉</span> Jadwalkan Survei WA (0812-9850-6111)
+            <a class="btn btn-primary" href="https://wa.me/62{{ ltrim($settings['whatsapp'] ?? '081298506111', '0') }}?text={{ rawurlencode('Halo NazwaGraha, saya ingin konsultasi dan request gratis survey instalasi jaringan LAN / Wi-Fi di area Bogor...') }}" target="_blank" rel="noopener">
+              <span class="wa-icon">◉</span> Request Gratis Survey WA (0812-9850-6111)
             </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    {{-- Rincian Layanan & Cakupan Teknis + Estimasi Skema Layanan (GEO & E-E-A-T) --}}
+    <section class="section" id="cakupan-teknis" style="padding:28px 0 12px;">
+      <div class="container">
+        <div class="section-heading centered" style="margin-bottom:24px;">
+          <span class="eyebrow">RINCIAN LAYANAN &amp; CAKUPAN TEKNIS</span>
+          <h2>Standar Pengerjaan <span>Infrastruktur Jaringan Profesional</span></h2>
+          <p>Setiap proyek dikerjakan mengikuti standar kerapian, pelabelan, pengujian konektivitas, dan dokumentasi topologi agar mudah dirawat jangka panjang.</p>
+        </div>
+
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); gap:18px; margin-bottom:24px;">
+          <div style="background:#ffffff; border:1px solid #e2e8f0; border-radius:14px; padding:20px;">
+            <strong style="display:block; color:#0f172a; font-size:15.5px; margin-bottom:8px;">1. Penarikan Kabel LAN (Cat5e / Cat6 / STP) Berlabel</strong>
+            <p style="margin:0; font-size:13.5px; color:#475569; line-height:1.65;">Penarikan kabel tembaga murni dalam pipa conduit/ducting PVC rapi, terminasi RJ45 &amp; faceplate modular, pelabelan nomor port di kedua ujung, serta pengujian LAN tester.</p>
+          </div>
+          <div style="background:#ffffff; border:1px solid #e2e8f0; border-radius:14px; padding:20px;">
+            <strong style="display:block; color:#0f172a; font-size:15.5px; margin-bottom:8px;">2. Instalasi &amp; Penataan Rack Server</strong>
+            <p style="margin:0; font-size:13.5px; color:#475569; line-height:1.65;">Pemasangan wallmount/standing rack 19&quot;, penataan ulang kabel kusut (re-cabling), terminasi patch panel &amp; cable management bar, hingga integrasi UPS &amp; server lokal (NAS).</p>
+          </div>
+          <div style="background:#ffffff; border:1px solid #e2e8f0; border-radius:14px; padding:20px;">
+            <strong style="display:block; color:#0f172a; font-size:15.5px; margin-bottom:8px;">3. Router Mikrotik / Cisco &amp; Access Point (UniFi / Ruijie)</strong>
+            <p style="margin:0; font-size:13.5px; color:#475569; line-height:1.65;">Konfigurasi router enterprise, pemisahan VLAN staf dan Wi-Fi tamu, VPN site-to-site antar cabang, serta pemasangan Access Point roaming stabil untuk kantor multi-lantai.</p>
+          </div>
+          <div style="background:#ffffff; border:1px solid #e2e8f0; border-radius:14px; padding:20px;">
+            <strong style="display:block; color:#0f172a; font-size:15.5px; margin-bottom:8px;">4. Bandwidth Management &amp; Dual-ISP Failover</strong>
+            <p style="margin:0; font-size:13.5px; color:#475569; line-height:1.65;">Pembagian kapasitas internet adil (QoS) agar rapat Zoom, sistem kasir, dan ERP tidak lemot saat jam sibuk, ditambah failover otomatis jika salah satu ISP mengalami gangguan.</p>
+          </div>
+        </div>
+
+        <div style="background:#eff6ff; border:1px solid #bfdbfe; border-radius:14px; padding:20px 24px;">
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:16px;">
+            <div style="flex:1; min-width:260px;">
+              <strong style="display:block; color:#1e3a8a; font-size:16px; margin-bottom:8px;">Estimasi Skema Layanan Transparan</strong>
+              <ul style="margin:0; padding-left:18px; color:#1e293b; font-size:13.5px; line-height:1.75;">
+                <li><strong>Survey &amp; Audit Jaringan Lokasi:</strong> <span style="color:#047857; font-weight:700;">GRATIS</span> untuk area Ciawi &amp; Bogor.</li>
+                <li><strong>Instalasi per Titik Kabel LAN &amp; Setting Perangkat:</strong> tersedia paket mulai <strong>Rp 650.000</strong> (perapian/troubleshooting) hingga paket bisnis/enterprise.</li>
+                <li><strong>Maintenance Jaringan Berkala (SLA):</strong> mulai <strong>Rp 350.000</strong> untuk perawatan rutin, audit bandwidth, &amp; dukungan cepat on-site/remote.</li>
+              </ul>
+              <p style="margin:8px 0 0; font-size:12.5px; color:#475569;"><em>*Catatan: Harga final menyesuaikan jumlah titik kabel, panjang jalur/ketinggian plafon, serta spesifikasi perangkat sesuai hasil survey lokasi.</em></p>
+            </div>
+            <div style="align-self:center;">
+              <a class="btn btn-primary" href="https://wa.me/62{{ ltrim($settings['whatsapp'] ?? '081298506111', '0') }}?text={{ rawurlencode('Halo NazwaGraha, saya ingin konsultasi estimasi biaya dan request gratis survey instalasi jaringan LAN / Wi-Fi di area...') }}" target="_blank" rel="noopener">
+                <span class="wa-icon">◉</span> Konsultasi &amp; Gratis Survey WA
+              </a>
+            </div>
           </div>
         </div>
       </div>

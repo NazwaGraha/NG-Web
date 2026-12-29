@@ -4,6 +4,7 @@ namespace App\Services\NgpAgent\Staff;
 
 use App\Models\Service;
 use App\Services\NgpAgent\CompanyKnowledgeBase;
+use App\Services\NgpAgent\IntentKeywordStrategistService;
 use App\Services\NgpAgent\NgpAgentConfig;
 use App\Services\NgpAgent\NgpAgentLearningMemory;
 use App\Services\NgpAgent\RagContextBuilderService;
@@ -109,6 +110,11 @@ GUARDRAIL;
         $forbiddenOffTopics = $this->getForbiddenOffTopicsByCategory($category);
         $kbContext = $this->knowledgeBase->toPromptContext();
         $ragContext = $this->ragBuilder->buildContext($category)['prompt_block'] ?? '';
+        $localProfile = IntentKeywordStrategistService::getLocalContextProfile($geo);
+        $localContextBlock = "KONTEKS LOKAL UNIK WILAYAH {$geo} (ANTI-DOORWAY CONTENT — WAJIB UNIK, JANGAN SEKADAR GANTI NAMA KOTA):\n"
+            ."- Karakter Bisnis Dominan: {$localProfile['sector']}\n"
+            ."- Tantangan & Fokus Teknis Lokal: {$localProfile['focus']}\n"
+            ."- Sudut Pandang Wajib: Bahas skenario operasional nyata sektor {$localProfile['sector']} di {$geo} agar isi & snippet 100% berbeda dari artikel kecamatan lain.";
         $guardrailPrompt = $this->buildAntiStuffingConversionGuardrail($focus, $title, $geo, $forbiddenOffTopics);
 
         $systemPrompt = <<<PROMPT
@@ -117,6 +123,8 @@ Anda adalah Principal SEO Strategist, Senior IT Consultant, dan Conversion Copyw
 {$kbContext}
 
 {$ragContext}
+
+{$localContextBlock}
 
 {$guardrailPrompt}
 

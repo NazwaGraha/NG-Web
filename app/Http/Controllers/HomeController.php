@@ -1104,8 +1104,8 @@ class HomeController extends Controller
     public function networkService()
     {
         $settings = $this->getCommonSettings();
-        $settings['meta_title'] = 'Jasa Instalasi Jaringan Bogor (LAN & Wi-Fi) | NazwaGraha';
-        $settings['meta_description'] = 'Jasa instalasi jaringan Bogor (LAN Cat6, MikroTik & Wi-Fi kantor) melayani Ciawi, Citeureup, Gunung Putri, Sentul & Cibinong mulai Rp 650rb. Chat WA!';
+        $settings['meta_title'] = 'Jasa Instalasi Jaringan LAN & Wi-Fi Kantor Bogor Bergaransi | NazwaGraha';
+        $settings['meta_description'] = 'Jasa instalasi jaringan LAN, penarikan kabel UTP/STP rapi, setting Mikrotik/Cisco & rack server di Bogor, Ciawi, Sentul & Jabodetabek. Gratis survey lokasi!';
         $settings['canonical_url'] = url('/instalasi-jaringan-lan');
 
         $packages = [

@@ -230,9 +230,12 @@ class NgpAgentController extends Controller
             ->with('success', $created->count().' peluang kata kunci lokal baru (Commercial & Transactional) berhasil dianalisis tanpa kanibalisasi.');
     }
 
-    public function draftFromKeyword(NgpAgentKeywordOpportunity $opportunity, NgpAgentManager $agentManager)
-    {
-        $titleProposal = Str::title($opportunity->keyword).': Panduan Lengkap & Solusi Resmi '.$opportunity->target_location;
+    public function draftFromKeyword(
+        NgpAgentKeywordOpportunity $opportunity,
+        NgpAgentManager $agentManager,
+        IntentKeywordStrategistService $intentStrategist
+    ) {
+        $titleProposal = $intentStrategist->buildUniqueLocalTitle($opportunity);
         $result = $agentManager->produceArticle($titleProposal, 'draft', false, 'keyword_opportunity');
 
         if ($result['success']) {
