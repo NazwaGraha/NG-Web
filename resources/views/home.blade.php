@@ -31,18 +31,18 @@
   <meta property="og:locale" content="id_ID">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="NazwaGraha">
-  <meta property="og:title" content="{{ $settings['meta_title'] ?? 'Jasa Pembuatan Website Murah & Profesional Bogor | NazwaGraha' }}">
-  <meta property="og:description" content="{{ $settings['meta_description'] ?? 'Jasa pembuatan website murah & profesional di Bogor & Jabodetabek. Desain cepat, mobile-first, SEO friendly, gratis konsultasi & garansi resmi.' }}">
+  <meta property="og:title" content="{{ $settings['meta_title'] ?? 'Jasa Pembuatan Website, Instalasi Jaringan & Konsultan IT Bogor | NazwaGraha' }}">
+  <meta property="og:description" content="{{ $settings['meta_description'] ?? 'Partner IT terpercaya di Ciawi, Bogor & Jabodetabek. Melayani pembuatan website bisnis, instalasi jaringan LAN, dan maintenance IT bergaransi. Gratis konsultasi & survey!' }}">
   <meta property="og:url" content="{{ $settings['canonical_url'] ?? url()->current() }}">
   <meta property="og:image" content="{{ asset('assets/images/hero-jasa-website-bogor.webp') }}">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="675">
-  <meta property="og:image:alt" content="NazwaGraha - Jasa Pembuatan Website Murah & Konsultan IT Bogor">
+  <meta property="og:image:alt" content="PT. Nazwa Graha Pratama (NazwaGraha) - Partner IT & Website Bisnis Bogor">
 
   {{-- Twitter Card --}}
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="{{ $settings['meta_title'] ?? 'Jasa Pembuatan Website Murah & Profesional Bogor | NazwaGraha' }}">
-  <meta name="twitter:description" content="{{ $settings['meta_description'] ?? 'Jasa pembuatan website murah, cepat, mobile-first, dan SEO friendly oleh PT. Nazwa Graha Pratama.' }}">
+  <meta name="twitter:title" content="{{ $settings['meta_title'] ?? 'Jasa Pembuatan Website, Instalasi Jaringan & Konsultan IT Bogor | NazwaGraha' }}">
+  <meta name="twitter:description" content="{{ $settings['meta_description'] ?? 'Partner IT terpercaya di Ciawi, Bogor & Jabodetabek. Website bisnis, instalasi jaringan LAN, SEO/GEO & maintenance IT bergaransi.' }}">
   <meta name="twitter:image" content="{{ asset('assets/images/hero-jasa-website-bogor.webp') }}">
 
   {{-- Core Web Vitals Optimization (Preload LCP & Styles) --}}
@@ -95,7 +95,7 @@
   <header class="site-header" id="top">
     <div class="container nav-wrap">
       <a class="brand" href="#home" aria-label="NazwaGraha - Beranda">
-        <img src="{{ asset('assets/images/logo-nazwagraha.webp') }}?v={{ @filemtime(public_path('assets/images/logo-nazwagraha.webp')) ?: '20261216' }}" alt="Logo NazwaGraha - Jasa Pembuatan Website Murah & Konsultan IT Murah" width="105" height="40">
+        <img src="{{ asset('assets/images/logo-nazwagraha.webp') }}?v={{ @filemtime(public_path('assets/images/logo-nazwagraha.webp')) ?: '20261216' }}" alt="Logo PT. Nazwa Graha Pratama (NazwaGraha) - Partner IT & Website Bisnis Bogor" width="105" height="40">
       </a>
       <button class="menu-toggle" type="button" aria-label="Buka menu navigasi" aria-expanded="false" aria-controls="primary-nav">
         <span></span><span></span><span></span>
@@ -108,11 +108,11 @@
             <button class="nav-link dropdown-toggle" type="button" aria-expanded="false">Layanan Kami <span class="chevron">⌄</span></button>
             <div class="dropdown-menu">
               <a href="#services">Semua Layanan</a>
-              <a href="{{ route('services.website') }}">Jasa Pembuatan Website Murah</a>
-              <a href="{{ route('services.seo') }}">Jasa SEO Murah</a>
+              <a href="{{ route('services.website') }}">Jasa Pembuatan Website</a>
+              <a href="{{ route('services.seo') }}">Jasa SEO &amp; GEO Lokal</a>
               <a href="{{ route('services.network') }}">Instalasi Jaringan LAN</a>
               <a href="{{ route('services.hardware') }}">Pengadaan Komputer</a>
-              <a href="{{ route('services.maintenance') }}">Konsultan IT & Maintenance</a>
+              <a href="{{ route('services.maintenance') }}">Konsultan IT &amp; Maintenance</a>
             </div>
           </div>
           <a class="nav-link" href="{{ route('articles.index') }}">News & Events</a>
@@ -156,7 +156,7 @@
         </div>
         <div class="hero-visual">
           <div class="visual-glow"></div>
-          <img src="{{ asset('assets/images/hero-technology.webp') }}" alt="PT. Nazwa Graha Pratama - Jasa Pembuatan Website Murah dan Konsultan IT Murah" width="764" height="1024" fetchpriority="high">
+          <img src="{{ asset('assets/images/hero-technology.webp') }}" alt="PT. Nazwa Graha Pratama - Partner Teknologi, Pembuatan Website & Konsultan IT Bogor" width="764" height="1024" fetchpriority="high">
           <div class="floating-chip chip-one">
             <span class="chip-icon">⌘</span>
             <span><b>Website &amp; Web App</b><small>Solusi Digital &amp; SEO Terarah</small></span>
@@ -447,7 +447,7 @@
             <span class="step-number">02</span>
             <div class="step-symbol">⌕</div>
             <h3>2. Penawaran & Solusi</h3>
-            <p>Kami buatkan rencana kerja, estimasi waktu, serta penawaran harga termurah dan transparan.</p>
+            <p>Kami buatkan rencana kerja, estimasi waktu, serta penawaran biaya yang transparan dan bergaransi.</p>
           </div>
           <div class="process-step">
             <span class="step-number">03</span>
@@ -589,8 +589,8 @@
       <div class="container faq-grid">
         <div class="faq-intro">
           <span class="eyebrow">FAQ</span>
-          <h2>Pertanyaan Seputar <span>Jasa Pembuatan Website Murah &amp; IT</span></h2>
-          <p>Temukan jawaban cepat atas pertanyaan seputar jasa pembuatan website murah, konsultasi IT, dan instalasi jaringan.</p>
+          <h2>Pertanyaan Seputar <span>Pembuatan Website, Jaringan &amp; IT</span></h2>
+          <p>Temukan jawaban transparan seputar biaya website, layanan SEO &amp; GEO lokal, instalasi jaringan LAN, serta dukungan konsultan IT.</p>
           <a class="text-link" href="https://wa.me/62{{ ltrim($settings['whatsapp'] ?? '081298506111', '0') }}?text=Halo%20NazwaGraha%2C%20saya%20mau%20tanya%20seputar%20layanan%20IT." target="_blank" rel="noopener">
             Tanyakan langsung via WhatsApp <span>→</span>
           </a>
@@ -628,7 +628,7 @@
         <a href="#home">
           <img src="{{ asset('assets/images/logo-nazwagraha-white.webp') }}?v={{ @filemtime(public_path('assets/images/logo-nazwagraha-white.webp')) ?: '20261216' }}" alt="NazwaGraha" width="110" height="42" loading="lazy" decoding="async">
         </a>
-        <p><strong>PT. Nazwa Graha Pratama (NazwaGraha)</strong> — <em>Your Trusted IT Partner for Business Growth</em>. Solusi Jasa Pembuatan Website Murah, Web Application, Konsultan IT Murah, Jaringan LAN, Pengadaan Perangkat IT &amp; Maintenance.</p>
+        <p><strong>PT. Nazwa Graha Pratama (NazwaGraha)</strong> — <em>Your Trusted IT Partner for Business Growth</em>. Solusi Pembuatan Website Profesional &amp; Terjangkau, Web Application, Konsultan IT, Instalasi Jaringan LAN, Pengadaan Perangkat IT &amp; Maintenance Bergaransi.</p>
         <div class="footer-geo-box">
           <strong>📍 Lokasi Kantor Resmi:</strong>
           {{ $settings['address'] ?? 'Jl. Banjarwangi 1 Blok A2 no.9 RT.2 RW.2 Banjarwangi Ciawi Bogor, Jawa Barat' }}
@@ -649,11 +649,11 @@
       </div>
       <div>
         <h3>Layanan Kami</h3>
-        <a href="{{ route('services.website') }}">Jasa Pembuatan Website Murah</a>
-        <a href="{{ route('services.seo') }}">Jasa SEO Murah Bergaransi</a>
-        <a href="{{ route('services.network') }}">Instalasi Jaringan LAN & Wi-Fi</a>
+        <a href="{{ route('services.website') }}">Jasa Pembuatan Website</a>
+        <a href="{{ route('services.seo') }}">Jasa SEO &amp; GEO Bergaransi</a>
+        <a href="{{ route('services.network') }}">Instalasi Jaringan LAN &amp; Wi-Fi</a>
         <a href="{{ route('services.hardware') }}">Pengadaan Komputer Kantor</a>
-        <a href="{{ route('services.maintenance') }}">Konsultan IT & Maintenance</a>
+        <a href="{{ route('services.maintenance') }}">Konsultan IT &amp; Maintenance</a>
       </div>
       <div class="footer-contact">
         <h3>Hubungi Kami</h3>

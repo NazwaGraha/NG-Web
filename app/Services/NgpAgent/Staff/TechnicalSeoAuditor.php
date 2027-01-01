@@ -404,6 +404,10 @@ PROMPT;
             ' Info lengkap.',
             ' Hubungi NGP.',
             ' Mulai kini.',
+            ' Info WA.',
+            ' Cek WA.',
+            ' Chat!',
+            ' NGP.',
         ];
 
         $result = rtrim($clean, '. ').'.';
