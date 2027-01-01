@@ -693,7 +693,7 @@
 
           {{-- Featured Image --}}
           <div class="article-featured-img-wrap">
-            <img src="{{ asset($article->image) }}" alt="{{ $article->image_alt ?: $article->title }}" loading="eager">
+            <img src="{{ asset($article->image ?: 'assets/images/hero-technology.webp') }}" alt="{{ $article->image_alt ?: $article->title }}" width="1600" height="900" loading="eager" fetchpriority="high" decoding="async">
           </div>
 
           {{-- AI Quick Summary & Key Takeaways (Optimasi Google AI Overviews & SearchGPT) + Micro-CTA Above The Fold --}}
@@ -787,7 +787,7 @@
               <h3 style="color:#38bdf8; font-size:19px; margin:0; line-height:1.3;">Konsultasi Kebutuhan IT & Website Bisnis Anda Sekarang!</h3>
             </div>
             <p style="margin:0; font-size:14px; color:#cbd5e1; line-height:1.65;">
-              Tim ahli <strong>NazwaGraha Ciawi Bogor</strong> siap membantu merancang solusi website profesional, optimasi SEO Google ranking 1, instalasi kabel LAN kantor, hingga pengadaan perangkat IT bergaransi resmi.
+              Tim ahli <strong>NazwaGraha Ciawi Bogor</strong> siap membantu merancang solusi website profesional, optimasi SEO &amp; GEO untuk halaman pertama Google &amp; AI Search, instalasi kabel LAN kantor, hingga pengadaan perangkat IT bergaransi resmi.
             </p>
             <div>
               <a class="btn btn-primary" href="https://wa.me/62{{ ltrim($settings['whatsapp'] ?? '081298506111', '0') }}?text={{ urlencode('Halo NazwaGraha, saya membaca artikel: ' . $article->title . ' dan ingin konsultasi gratis.') }}" target="_blank" rel="noopener" style="min-height:48px;">
@@ -850,7 +850,7 @@
               <div style="display:grid; gap:14px;">
                 @foreach($relatedArticles as $rel)
                   <a href="{{ route('articles.show', $rel->slug) }}" style="display:flex; gap:12px; align-items:center; text-decoration:none;">
-                    <img src="{{ asset($rel->image) }}" alt="{{ $rel->title }}" style="width:88px; height:50px; object-fit:contain; background:#0f172a; border-radius:8px; border:1px solid #e2e8f0; flex-shrink:0;">
+                    <img src="{{ asset($rel->image ?: 'assets/images/hero-technology.webp') }}" alt="{{ $rel->image_alt ?: $rel->title }}" width="88" height="50" loading="lazy" decoding="async" style="width:88px; height:50px; object-fit:contain; background:#0f172a; border-radius:8px; border:1px solid #e2e8f0; flex-shrink:0;">
                     <div>
                       <h4 style="font-size:12.5px; color:#0f172a; margin:0 0 4px; line-height:1.35; font-weight:700;">{{ Str::limit($rel->title, 55) }}</h4>
                       <span style="font-size:11px; color:#64748b;">{{ $rel->published_at ? $rel->published_at->translatedFormat('d M Y') : '' }}</span>

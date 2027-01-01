@@ -10,8 +10,8 @@
   <meta name="theme-color" content="#0070c8">
 
   {{-- SEO & Metadata Khusus Jasa SEO Murah --}}
-  <title>{{ $settings['meta_title'] ?? 'Jasa SEO Murah Bergaransi Ranking 1 Google | NazwaGraha' }}</title>
-  <meta name="description" content="{{ $settings['meta_description'] ?? 'Jasa SEO murah & bergaransi di Bogor & seluruh Indonesia. Optimasi kata kunci tertarget, Google Bisnis Profil, teknik White-Hat aman, dan laporan transparan. Mulai Rp 750rb.' }}">
+  <title>{{ $settings['meta_title'] ?? 'Jasa SEO & GEO AI Lokal Bogor Bergaransi | NazwaGraha' }}</title>
+  <meta name="description" content="{{ $settings['meta_description'] ?? 'Jasa SEO & GEO lokal di Bogor & Jabodetabek. Optimasi halaman pertama Google, AI Overviews & Google Business Profile secara White-Hat transparan. Mulai Rp 850rb.' }}">
   <meta name="keywords" content="jasa seo murah, jasa seo ai, jasa ai seo, jasa geo, jasa seo bulanan, optimasi geo bogor">
   <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
   <link rel="canonical" href="{{ $settings['canonical_url'] ?? url()->current() }}">
@@ -135,8 +135,8 @@
       <div class="container service-hero-grid">
         <div class="service-hero-copy">
           <div class="service-promo-badge">
-            <span>{{ $servicePage->eyebrow ?? '📈 SPESIALIS RANKING 1 GOOGLE' }}</span>
-            <span>Mulai Rp 750.000/bln • 100% White-Hat</span>
+            <span>{{ $servicePage->eyebrow ?? '📈 TARGET HALAMAN 1 GOOGLE & AI SEARCH' }}</span>
+            <span>Mulai Rp 850.000/bln • 100% White-Hat</span>
           </div>
 
           <h1 class="service-hero-title">
@@ -208,7 +208,7 @@
               <picture>
                 <source srcset="{{ asset('assets/images/hero-jasa-seo-bogor.webp') }}" type="image/webp">
                 <img src="{{ asset('assets/images/hero-jasa-seo-bogor.png') }}" 
-                     alt="Jasa SEO Murah Bergaransi Ranking 1 Google - NazwaGraha" 
+                     alt="Jasa SEO & GEO Lokal Bogor untuk Halaman Pertama Google & AI Search - NazwaGraha" 
                      width="896" 
                      height="1200"
                      class="hero-showcase-img"

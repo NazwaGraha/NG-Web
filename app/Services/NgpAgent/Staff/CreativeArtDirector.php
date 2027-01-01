@@ -36,8 +36,9 @@ class CreativeArtDirector
 
         $safeSlug = Str::slug(Str::limit($slug ?: $title, 40, ''));
         $timestamp = time();
-        // Gunakan .jpg agar metadata resolusi 300 x 300 DPI tersimpan penuh di header JFIF
-        $filename = $timestamp.'_'.$safeSlug.'.jpg';
+        $useWebp = function_exists('imagewebp');
+        $extension = $useWebp ? 'webp' : 'jpg';
+        $filename = $timestamp.'_'.$safeSlug.'.'.$extension;
         $fullPath = $storageDir.'/'.$filename;
         $publicRelativePath = 'assets/images/articles/'.$filename;
 
@@ -69,7 +70,7 @@ class CreativeArtDirector
 
         // 3. Prioritas 2: Pollinations.ai KHUSUS model fotorealistis (TOLAK model kartun seperti 'sana')
         if ($rawImageBinary === null && ! app()->runningUnitTests()) {
-            $strictRealPhotoPrompt = 'RAW candid DSLR commercial photograph, 35mm lens f/2.8, natural daylight, authentic real human skin texture, real corporate office environment, '.$visualPrompt.', strictly photorealistic real life photography, NOT cartoon, NOT illustration, NOT 3D render, NOT anime, NOT CGI, NOT digital art';
+            $strictRealPhotoPrompt = 'Authentic candid documentary photograph shot on 35mm DSLR f/2.8, natural daylight, realistic Indonesian corporate office and IT workspace environment, genuine human skin texture, '.$visualPrompt.', strictly real-world editorial photography, zero text or letters inside scene, NOT cartoon, NOT plastic 3D render, NOT anime, NOT CGI, NOT futuristic neon hologram, NOT generic AI art';
             $encodedPrompt = rawurlencode($strictRealPhotoPrompt);
             $negative = rawurlencode('cartoon, anime, illustration, 3d render, cgi, vector, comic, painting, drawing, hologram, neon, abstract, text, watermark, logo');
             $seed = abs(crc32($title.'|'.$timestamp)) % 999999;
@@ -538,12 +539,17 @@ class CreativeArtDirector
         $footerLine = 'PT. NAZWA GRAHA PRATAMA  |  Konsultan Solusi Digital & IT Bogor  |  WhatsApp: 0812-9850-6111  |  www.nazwagraha.com';
         $this->drawCenteredTextLine($canvas, $footerLine, $targetWidth, $photoAreaH + (int) round(54 * $scale), (int) round(25 * $scale), $white, $boldFont);
 
-        // Kompresi JPEG adaptif agar ukuran file selalu ringan (< 1 MB / <= 950 KB) untuk Core Web Vitals (LCP)
-        $maxBytes = 950 * 1024;
+        // Kompresi adaptif WebP (prioritas utama untuk PageSpeed 95+) atau JPEG fallback agar ukuran selalu ringan (< 450 KB / wajib < 1 MB)
+        $useWebp = function_exists('imagewebp');
+        $maxBytes = $useWebp ? (450 * 1024) : (950 * 1024);
         $output = null;
-        foreach ([88, 82, 76, 70, 64, 58] as $quality) {
+        foreach ([84, 78, 72, 66, 60, 54] as $quality) {
             ob_start();
-            imagejpeg($canvas, null, $quality);
+            if ($useWebp) {
+                imagewebp($canvas, null, $quality);
+            } else {
+                imagejpeg($canvas, null, $quality);
+            }
             $candidate = ob_get_clean();
             if ($candidate !== false && $candidate !== '') {
                 $output = $candidate;

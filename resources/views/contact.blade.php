@@ -506,7 +506,7 @@
         <span class="eyebrow" style="color: var(--orange); font-size: 12px; font-weight: 800; letter-spacing: 2px;">HUBUNGI KAMI • CONTACT US</span>
         <h1>Konsultasi Gratis Bersama <span>Tim IT NazwaGraha</span></h1>
         <p>
-          Diskusikan rencana pembuatan website murah, optimasi SEO ranking 1 Google, perbaikan jaringan LAN, hingga pengadaan PC kantor. Kami siap mendengarkan dan memberikan solusi paling efisien.
+          Diskusikan rencana pembuatan website bisnis, optimasi SEO &amp; GEO lokal, perbaikan jaringan LAN, hingga pengadaan PC kantor. Kami siap mendengarkan dan memberikan solusi paling efisien.
         </p>
         <div class="contact-badges-row">
           <span class="hero-pill-badge">

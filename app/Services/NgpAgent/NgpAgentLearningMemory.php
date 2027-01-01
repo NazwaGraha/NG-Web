@@ -310,6 +310,15 @@ class NgpAgentLearningMemory
                 $lines[] = '- Pertahankan standar kualitas tinggi: kedalaman teknis nyata >= 2.500 kata, meta_title <= 65 karakter, meta_description 150-160 karakter, bebas klaim palsu, dan fokus konversi konsultasi.';
             }
 
+            // Suntikkan sinyal GSC Feedback Loop (Striking Distance pos 8-30 & kueri lokal berkonversi tinggi)
+            $gscInsights = app(GscFeedbackLoopService::class)->getLatestInsights();
+            if (! empty($gscInsights['striking_distance_queries'])) {
+                $lines[] = '- Sinyal Google Search Console (Striking Distance Posisi 8-30 — prioritaskan judul high-CTR & internal link ke kueri ini):';
+                foreach (array_slice($gscInsights['striking_distance_queries'], 0, 4) as $gq) {
+                    $lines[] = "  * \"{$gq['query']}\" (Pos {$gq['position']} | {$gq['impressions']} tayangan | CTR {$gq['ctr']}%)";
+                }
+            }
+
             return implode("\n", $lines);
         } catch (\Throwable $e) {
             return '';

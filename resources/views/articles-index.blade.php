@@ -23,7 +23,7 @@
       robots: $settings['meta_robots'] ?? 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1',
       canonical_url: $settings['canonical_url'],
   )) !!}
-  <meta name="keywords" content="berita teknologi bogor, edukasi website murah, tips seo ranking 1, panduan jaringan lan kantor, maintenance it bogor">
+  <meta name="keywords" content="berita teknologi bogor, edukasi website bisnis, tips seo geo lokal, panduan jaringan lan kantor, maintenance it bogor">
 
   {{-- GEO Tagging --}}
   <meta name="geo.region" content="{{ $settings['geo_region'] ?? 'ID-JB' }}">
@@ -120,7 +120,7 @@
           Wawasan, Berita & <span>Edukasi Teknologi</span>
         </h1>
         <p style="color: #cbd5e1; font-size: 16px; line-height: 1.6; margin: 0 auto 28px; max-width: 640px;">
-          Panduan strategi pembuatan website murah, optimasi SEO ranking 1 Google, instalasi jaringan kabel LAN, pengadaan komputer, dan manajemen IT untuk bisnis Anda.
+          Panduan strategi pembuatan website bisnis, optimasi SEO &amp; GEO halaman pertama Google, instalasi jaringan kabel LAN, pengadaan komputer, dan manajemen IT untuk bisnis Anda.
         </p>
 
         {{-- Search Input Bar --}}
