@@ -15,6 +15,8 @@ class Inquiry extends Model
         'budget_range',
         'message',
         'status',
+        'lead_priority',
+        'ai_reply_draft',
         'ip_address',
         'user_agent',
     ];

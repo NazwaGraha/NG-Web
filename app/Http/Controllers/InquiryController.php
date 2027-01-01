@@ -3,9 +3,12 @@
 namespace App\Http\Controllers;
 
 use App\Models\Inquiry;
+use App\Models\LeadEvent;
 use App\Models\SiteSetting;
+use App\Services\NgpAgent\LeadQualifierService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Str;
 
 class InquiryController extends Controller
 {
@@ -29,10 +32,13 @@ class InquiryController extends Controller
             $cleanWa = '62'.substr($cleanWa, 1);
         }
 
-        // Save to Database
+        // Kualifikasi AI Lead Routing (Hot/Warm/Cold + Draf Balasan WA)
+        $qualification = app(LeadQualifierService::class)->qualify($validated);
+
+        // Save to Database (inquiries / leads) + catat lead_event form_submit
         try {
             if (Schema::hasTable('inquiries')) {
-                Inquiry::create([
+                $inquiryPayload = [
                     'name' => $validated['name'],
                     'whatsapp' => $validated['whatsapp'],
                     'service_name' => $validated['service_name'] ?? 'Konsultasi Umum Website & IT',
@@ -42,6 +48,26 @@ class InquiryController extends Controller
                     'status' => 'baru',
                     'ip_address' => $request->ip(),
                     'user_agent' => $request->userAgent(),
+                ];
+
+                if (Schema::hasColumn('inquiries', 'lead_priority')) {
+                    $inquiryPayload['lead_priority'] = $qualification['priority'];
+                }
+                if (Schema::hasColumn('inquiries', 'ai_reply_draft')) {
+                    $inquiryPayload['ai_reply_draft'] = $qualification['reply_draft'];
+                }
+
+                Inquiry::create($inquiryPayload);
+            }
+
+            if (Schema::hasTable('lead_events')) {
+                LeadEvent::create([
+                    'service_type' => $qualification['service_type'],
+                    'source_url' => Str::limit((string) $request->headers->get('referer', url('/')), 500, ''),
+                    'cta_label' => 'form_submit',
+                    'ip_address' => $request->ip(),
+                    'user_agent' => Str::limit((string) $request->userAgent(), 255, ''),
+                    'created_at' => now(),
                 ]);
             }
         } catch (\Throwable $e) {

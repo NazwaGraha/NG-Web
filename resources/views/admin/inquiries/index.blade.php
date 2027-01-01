@@ -72,7 +72,8 @@
                   if (str_starts_with($waNum, '0')) {
                     $waNum = '62' . substr($waNum, 1);
                   }
-                  $waText = urlencode("Halo Bapak/Ibu {$inq->name}, terima kasih telah menghubungi NazwaGraha terkait layanan {$inq->service_name}. Kami siap membantu!");
+                  $defaultWaReply = "Halo Bapak/Ibu {$inq->name}, terima kasih telah menghubungi PT. Nazwa Graha Pratama terkait layanan {$inq->service_name}. Kami siap membantu!";
+                  $waText = rawurlencode(!empty($inq->ai_reply_draft) ? $inq->ai_reply_draft : $defaultWaReply);
                 @endphp
                 <tr>
                   <td>
@@ -91,6 +92,12 @@
                   </td>
                   <td>
                     <strong style="font-size: 14px; color: #1e293b;">{{ $inq->name }}</strong>
+                    @if(!empty($inq->lead_priority))
+                      @php
+                        $prioClass = $inq->lead_priority === 'Hot' ? 'label-danger' : ($inq->lead_priority === 'Warm' ? 'label-warning' : 'label-default');
+                      @endphp
+                      <span class="label {{ $prioClass }}" style="margin-left:4px; font-size:10.5px;">{{ strtoupper($inq->lead_priority) }}</span>
+                    @endif
                     @if($inq->company_name)
                       <div class="text-muted" style="font-size: 12px;"><i class="fa fa-building-o"></i> {{ $inq->company_name }}</div>
                     @endif

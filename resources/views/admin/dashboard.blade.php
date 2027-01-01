@@ -100,6 +100,46 @@
 </div>
 
 <!-- Action Shortcuts -->
+<div class="row" style="margin-bottom: 20px;">
+  <div class="col-lg-12">
+    <div class="panel panel-default" style="border-radius: 12px; border-left: 4px solid #16a34a;">
+      <div class="panel-heading" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+        <strong><i class="fa fa-whatsapp text-success fa-fw"></i> Statistik Klik WhatsApp &amp; Sumber Lead per Layanan</strong>
+        <div>
+          <span class="label label-success" style="font-size:12px;">7 Hari Terakhir: {{ number_format($weeklyLeadEvents ?? 0) }} Klik/Lead</span>
+          <span class="label label-default" style="font-size:12px; margin-left:4px;">Total: {{ number_format($totalLeadEvents ?? 0) }}</span>
+        </div>
+      </div>
+      <div class="panel-body" style="padding: 0;">
+        <div class="table-responsive">
+          <table class="table table-striped table-hover" style="margin-bottom:0; font-size:13px;">
+            <thead>
+              <tr>
+                <th>Jenis Layanan</th>
+                <th class="text-center">7 Hari Terakhir</th>
+                <th class="text-center">Total Klik / Lead</th>
+              </tr>
+            </thead>
+            <tbody>
+              @forelse($leadEventsByService ?? [] as $le)
+                <tr>
+                  <td><strong>{{ $le->service_type }}</strong></td>
+                  <td class="text-center"><span class="label label-success">{{ (int) $le->weekly_clicks }}</span></td>
+                  <td class="text-center"><strong>{{ (int) $le->total_clicks }}</strong></td>
+                </tr>
+              @empty
+                <tr>
+                  <td colspan="3" class="text-center text-muted" style="padding:14px;">Belum ada data klik WhatsApp / lead terekam. Data tercatat otomatis saat pengunjung klik tombol WA atau kirim formulir.</td>
+                </tr>
+              @endforelse
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
 <div class="row" style="margin-bottom: 25px;">
   <div class="col-lg-12">
     <div class="panel panel-default" style="border-radius: 10px;">

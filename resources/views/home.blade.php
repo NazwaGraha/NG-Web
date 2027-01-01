@@ -305,6 +305,9 @@
       </div>
     </section>
 
+    {{-- Low-Risk Entry Offer: Mini Estimasi Cepat --}}
+    @include('partials.mini-estimator', ['defaultService' => 'Website'])
+
     {{-- Fast Order & Consultation Form (Banjir Orderan Section) --}}
     <section class="order-section" id="order">
       <div class="container">

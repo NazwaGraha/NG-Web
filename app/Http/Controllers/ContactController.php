@@ -22,11 +22,11 @@ class ContactController extends Controller
             'whatsapp' => '081298506111',
             'phone' => '0812 98 506 111',
             'email' => 'nazwagraha@gmail.com',
-            'address' => 'Jl. Banjarwangi 1 Blok A2 no.9 RT.2 RW.2 Banjarwangi Ciawi Bogor, Jawa Barat',
+            'address' => 'Jl. Banjarwangi 1 Blok A2 no.9, RT.2 RW.2, Banjarwangi, Ciawi, Bogor, Jawa Barat',
             'city' => 'Ciawi',
             'province' => 'Bogor, Jawa Barat',
             'postal_code' => '16720',
-            'opening_hours' => 'Senin - Sabtu: 08.00 - 18.00 WIB',
+            'opening_hours' => 'Senin - Sabtu: 08.00 - 21.00 WIB',
             'maps_embed_url' => 'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3962.742749130914!2d106.85809447538949!3d-6.678759265294222!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x2e69c9d0f298daa1%3A0x54b04c9a934c6352!2sNazwaGraha%20-%20Jasa%20Pembuatan%20Website%20Bogor%20%26%20Solusi%20IT!5e0!3m2!1sid!2sid!4v1794401102409!5m2!1sid!2sid',
             'maps_direct_url' => 'https://www.google.com/maps/place/NazwaGraha+-+Jasa+Pembuatan+Website+Bogor+%26+Solusi+IT/@-6.6787593,106.8580945,17z',
         ];
@@ -76,11 +76,12 @@ class ContactController extends Controller
                     'latitude' => -6.678759,
                     'longitude' => 106.858094,
                 ],
+                'openingHours' => 'Mo-Sa 08:00-21:00',
                 'openingHoursSpecification' => [
                     '@type' => 'OpeningHoursSpecification',
                     'dayOfWeek' => ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
                     'opens' => '08:00',
-                    'closes' => '18:00',
+                    'closes' => '21:00',
                 ],
             ],
         ];

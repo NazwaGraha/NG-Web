@@ -13,6 +13,7 @@ use App\Http\Controllers\ArticleController;
 use App\Http\Controllers\ContactController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\InquiryController;
+use App\Http\Controllers\LeadTrackingController;
 use App\Http\Controllers\LlmsTxtController;
 use App\Http\Controllers\SitemapController;
 use Illuminate\Support\Facades\Route;
@@ -76,11 +77,16 @@ Route::get('/layanan/{slug?}', function (?string $slug = null) {
 Route::get('/sitemap.xml', [SitemapController::class, 'index'])->name('sitemap');
 Route::get('/llms.txt', [LlmsTxtController::class, 'index'])->name('llms.txt');
 
-// Order Attribution Tracking: Pelacakan Klik WhatsApp per Artikel (rate-limited, non-blocking)
+// Order Attribution Tracking: Pelacakan Klik WhatsApp per Artikel & Global Lead Attribution (non-blocking)
 Route::post('/api/articles/{article}/track-wa-click', [ArticleController::class, 'trackWaClick'])
     ->withoutMiddleware([\Illuminate\Foundation\Http\Middleware\ValidateCsrfToken::class])
     ->middleware('throttle:60,1')
     ->name('api.articles.track_wa_click');
+
+Route::post('/api/track-lead', [LeadTrackingController::class, 'track'])
+    ->withoutMiddleware([\Illuminate\Foundation\Http\Middleware\ValidateCsrfToken::class])
+    ->middleware('throttle:120,1')
+    ->name('api.track_lead');
 
 // Verifikasi kepemilikan IndexNow: /{INDEXNOW_KEY}.txt
 Route::get('/{indexnowKey}.txt', function (string $indexnowKey) {

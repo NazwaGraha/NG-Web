@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Article;
 use App\Models\Category;
 use App\Models\Inquiry;
+use App\Models\LeadEvent;
 use App\Models\Portfolio;
 use App\Models\Service;
 use Illuminate\Support\Facades\Schema;
@@ -59,6 +60,20 @@ class DashboardController extends Controller
             $recentInquiries = Inquiry::orderByDesc('created_at')->take(5)->get();
         }
 
+        // Lead Attribution Summary (Klik WhatsApp & Form Submit per Layanan)
+        $totalLeadEvents = 0;
+        $weeklyLeadEvents = 0;
+        $leadEventsByService = collect();
+        if (Schema::hasTable('lead_events')) {
+            $totalLeadEvents = LeadEvent::count();
+            $weeklyLeadEvents = LeadEvent::where('created_at', '>=', now()->subDays(7))->count();
+            $leadEventsByService = LeadEvent::query()
+                ->selectRaw('service_type, COUNT(*) as total_clicks, SUM(CASE WHEN created_at >= ? THEN 1 ELSE 0 END) as weekly_clicks', [now()->subDays(7)])
+                ->groupBy('service_type')
+                ->orderByDesc('total_clicks')
+                ->get();
+        }
+
         return view('admin.dashboard', compact(
             'totalArticles',
             'publishedArticles',
@@ -68,7 +83,10 @@ class DashboardController extends Controller
             'totalServices',
             'totalPortfolios',
             'recentArticles',
-            'recentInquiries'
+            'recentInquiries',
+            'totalLeadEvents',
+            'weeklyLeadEvents',
+            'leadEventsByService'
         ));
     }
 }

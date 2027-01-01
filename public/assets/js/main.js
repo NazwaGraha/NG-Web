@@ -87,4 +87,57 @@
   // Auto copyright year
   const year = document.getElementById('year');
   if (year) year.textContent = new Date().getFullYear();
+
+  // Lightweight Non-Blocking WhatsApp Lead Attribution Tracker (navigator.sendBeacon)
+  document.addEventListener('click', (e) => {
+    const link = e.target && e.target.closest ? e.target.closest('a[href*="wa.me/"]') : null;
+    if (!link) return;
+
+    const href = (link.getAttribute('href') || '').toLowerCase();
+    let serviceType = link.getAttribute('data-lead-service') || '';
+    if (!serviceType) {
+      if (href.includes('jaringan') || href.includes('lan') || href.includes('survey') || window.location.pathname.includes('jaringan')) {
+        serviceType = 'Instalasi Jaringan LAN';
+      } else if (href.includes('seo') || href.includes('geo') || window.location.pathname.includes('seo')) {
+        serviceType = 'SEO/GEO';
+      } else if (href.includes('komputer') || href.includes('hardware') || window.location.pathname.includes('pengadaan')) {
+        serviceType = 'Pengadaan Komputer';
+      } else if (href.includes('maintenance') || href.includes('konsultan') || window.location.pathname.includes('maintenance')) {
+        serviceType = 'Maintenance IT';
+      } else if (href.includes('website') || window.location.pathname.includes('website')) {
+        serviceType = 'Website';
+      } else {
+        serviceType = 'General';
+      }
+    }
+
+    let ctaLabel = link.getAttribute('data-lead-cta') || '';
+    if (!ctaLabel) {
+      if (link.classList.contains('floating-wa')) ctaLabel = 'floating_wa';
+      else if (link.classList.contains('nav-cta')) ctaLabel = 'nav_wa';
+      else if (link.classList.contains('btn-service')) ctaLabel = 'card_service_wa';
+      else if (link.closest('.hero, .service-hero')) ctaLabel = 'hero_wa';
+      else ctaLabel = 'page_wa_cta';
+    }
+
+    const payload = JSON.stringify({
+      service_type: serviceType,
+      source_url: window.location.href,
+      cta_label: ctaLabel,
+    });
+
+    try {
+      if (navigator.sendBeacon) {
+        const blob = new Blob([payload], { type: 'application/json' });
+        navigator.sendBeacon('/api/track-lead', blob);
+      } else {
+        fetch('/api/track-lead', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+          body: payload,
+          keepalive: true,
+        }).catch(() => {});
+      }
+    } catch (_) {}
+  }, { passive: true });
 })();

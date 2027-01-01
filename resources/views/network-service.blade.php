@@ -289,6 +289,9 @@
       </div>
     </section>
 
+    {{-- Low-Risk Entry Offer: Mini Estimasi Jaringan LAN --}}
+    @include('partials.mini-estimator', ['defaultService' => 'Jaringan LAN'])
+
     {{-- Section Komparasi: Fakta & Realita (Pasang Kabel Asal vs Standar NazwaGraha) --}}
     <section class="section compare-section">
       <div class="container">

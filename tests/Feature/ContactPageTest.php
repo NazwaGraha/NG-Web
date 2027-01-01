@@ -30,8 +30,8 @@ class ContactPageTest extends TestCase
         // Contact Information Cards
         $response->assertSee('0812 98 506 111');
         $response->assertSee('nazwagraha@gmail.com');
-        $response->assertSee('Jl. Banjarwangi 1 Blok A2 no.9 RT.2 RW.2 Banjarwangi Ciawi Bogor, Jawa Barat');
-        $response->assertSee('Senin - Sabtu: 08.00 - 18.00 WIB');
+        $response->assertSee('Jl. Banjarwangi 1 Blok A2 no.9, RT.2 RW.2, Banjarwangi, Ciawi, Bogor, Jawa Barat');
+        $response->assertSee('Senin - Sabtu: 08.00 - 21.00 WIB');
         $response->assertSee('Kepuasan Klien 4.9 / 5.0');
 
         // Form Fields
