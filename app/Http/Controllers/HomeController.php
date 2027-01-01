@@ -36,7 +36,7 @@ class HomeController extends Controller
             'geo_region' => 'ID-JB',
             'geo_placename' => 'Bogor, Jawa Barat',
             'meta_title' => 'Jasa Pembuatan Website, Instalasi Jaringan & Konsultan IT Bogor | NazwaGraha',
-            'meta_description' => 'Partner IT terpercaya di Ciawi, Bogor & Jabodetabek. Melayani pembuatan website bisnis, instalasi jaringan LAN, dan maintenance IT bergaransi. Gratis konsultasi & survey!',
+            'meta_description' => 'Partner IT terpercaya di Ciawi, Bogor & Jabodetabek: pembuatan website bisnis, instalasi jaringan LAN & maintenance IT bergaransi. Gratis survey!',
             'meta_keywords' => 'jasa pembuatan website bogor, jasa instalasi jaringan bogor, konsultan it bogor, jasa seo geo bogor, maintenance it kantor ciawi, pengadaan komputer kantor',
             'canonical_url' => url('/'),
             'working_hours' => 'Senin - Sabtu: 08.00 - 21.00 WIB (Online Support 24 Jam via WhatsApp)',
@@ -1105,7 +1105,7 @@ class HomeController extends Controller
     {
         $settings = $this->getCommonSettings();
         $settings['meta_title'] = 'Jasa Instalasi Jaringan LAN & Wi-Fi Kantor Bogor Bergaransi | NazwaGraha';
-        $settings['meta_description'] = 'Jasa instalasi jaringan LAN, penarikan kabel UTP/STP rapi, setting Mikrotik/Cisco & rack server di Bogor, Ciawi, Sentul & Jabodetabek. Gratis survey lokasi!';
+        $settings['meta_description'] = 'Jasa instalasi jaringan LAN, kabel UTP/STP rapi, setting Mikrotik/Cisco & rack server di Bogor, Ciawi & Jabodetabek. Gratis survey lokasi!';
         $settings['canonical_url'] = url('/instalasi-jaringan-lan');
 
         $packages = [

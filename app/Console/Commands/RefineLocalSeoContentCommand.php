@@ -5,7 +5,9 @@ namespace App\Console\Commands;
 use App\Models\Article;
 use App\Models\Faq;
 use App\Models\Service;
+use App\Models\ServicePage;
 use App\Models\SiteSetting;
+use App\Services\NgpAgent\GeoSchemaGeneratorService;
 use App\Services\NgpAgent\IntentKeywordStrategistService;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Schema;
@@ -27,8 +29,10 @@ class RefineLocalSeoContentCommand extends Command
         );
 
         $articleChanges = $this->refineLocalArticles($dryRun);
+        $geoBackfill = $this->backfillArticleGeoAndSchema($dryRun);
         $siteChanges = $this->refineSiteSettings($dryRun);
         $serviceChanges = $this->refineServices($dryRun);
+        $servicePageChanges = $this->refineServicePages($dryRun);
         $faqChanges = $this->refineFaqs($dryRun);
 
         $this->newLine();
@@ -37,8 +41,10 @@ class RefineLocalSeoContentCommand extends Command
             ['Modul Database', 'Jumlah Item Diperbarui'],
             [
                 ['Artikel Lokal (Judul & Meta Title, Slug Tetap)', (string) count($articleChanges)],
+                ['Artikel Lama (Backfill Schema JSON-LD & AI TL;DR)', (string) count($geoBackfill)],
                 ['Site Settings (Meta Title/Desc & Hero Lead)', (string) count($siteChanges)],
                 ['Layanan Unggulan (Badge & Harga Seragam)', (string) count($serviceChanges)],
+                ['Halaman Layanan ServicePages (Meta & Anti-Ranking-1)', (string) count($servicePageChanges)],
                 ['FAQ Halaman Utama (Harga & Klaim Kredibel)', (string) count($faqChanges)],
             ]
         );
@@ -242,6 +248,126 @@ class RefineLocalSeoContentCommand extends Command
                 $changed[] = (string) $faq->id;
                 if (! $dryRun) {
                     $faq->update($updates);
+                }
+            }
+        }
+
+        return $changed;
+    }
+
+    /**
+     * Sinkronkan `service_pages` di DB agar tidak menimpa meta high-CTR & tidak mengandung klaim "Ranking 1".
+     */
+    protected function refineServicePages(bool $dryRun): array
+    {
+        if (! Schema::hasTable('service_pages')) {
+            return [];
+        }
+
+        $targets = [
+            'jasa-pembuatan-website-murah' => [
+                'meta_title' => 'Jasa Pembuatan Website Bisnis & UMKM Bogor | NazwaGraha',
+                'meta_description' => 'Pembuatan website bisnis & UMKM Bogor: Landing Page mulai Rp 499rb & Company Profile mulai Rp 799rb. Cepat PageSpeed 95+, gratis domain & SSL. Chat WA!',
+            ],
+            'jasa-seo-murah' => [
+                'eyebrow' => '📈 TARGET HALAMAN 1 GOOGLE & AI SEARCH',
+                'hero_h1' => 'Jasa SEO & GEO Lokal: Tembus Halaman Pertama Google & AI Search',
+                'meta_title' => 'Jasa SEO & GEO AI Lokal Bogor Bergaransi | NazwaGraha',
+                'meta_description' => 'Jasa SEO & GEO lokal Bogor mulai Rp 850rb/bln. Optimasi halaman pertama Google, Google Business Profile & AI Search secara White-Hat. Konsultasi gratis!',
+            ],
+            'instalasi-jaringan-lan' => [
+                'hero_h1' => 'Jasa Instalasi Jaringan LAN & Wi-Fi Kantor di Bogor',
+                'meta_title' => 'Jasa Instalasi Jaringan LAN & Wi-Fi Kantor Bogor Bergaransi | NazwaGraha',
+                'meta_description' => 'Jasa instalasi jaringan LAN, penarikan kabel UTP/STP rapi, setting Mikrotik/Cisco & rack server di Bogor, Ciawi & Jabodetabek. Gratis survey lokasi!',
+            ],
+            'pengadaan-komputer' => [
+                'meta_title' => 'Jasa Pengadaan Komputer & IT Kantor Bogor | NazwaGraha',
+                'meta_description' => 'Pengadaan PC kantor, laptop bisnis, UPS & server NAS di Bogor, Citeureup, Gunung Putri & Cibinong. 100% baru garansi distributor resmi. Minta RAB!',
+            ],
+            'konsultan-it-maintenance' => [
+                'meta_title' => 'Jasa Konsultan IT & Maintenance SLA Bogor | NazwaGraha',
+                'meta_description' => 'Jasa konsultan IT & kontrak SLA maintenance komputer kantor di Bogor, Ciawi, Sentul & Citeureup mulai Rp 350rb. Respon cepat on-site & remote. Chat WA!',
+            ],
+        ];
+
+        $changed = [];
+        foreach (ServicePage::all() as $page) {
+            if (! isset($targets[$page->slug])) {
+                continue;
+            }
+            $updates = [];
+            foreach ($targets[$page->slug] as $field => $desired) {
+                $curr = trim((string) ($page->{$field} ?? ''));
+                if ($curr !== $desired) {
+                    $updates[$field] = $desired;
+                }
+            }
+            if (! empty($updates)) {
+                $changed[] = $page->slug;
+                if (! $dryRun) {
+                    $page->update($updates);
+                }
+            }
+        }
+
+        return $changed;
+    }
+
+    /**
+     * Lengkapi schema_json_ld & ai_tldr_summary untuk artikel terbit lama yang belum memilikinya (GEO Readiness).
+     */
+    protected function backfillArticleGeoAndSchema(bool $dryRun): array
+    {
+        if (! Schema::hasTable('articles') || ! Schema::hasColumn('articles', 'schema_json_ld')) {
+            return [];
+        }
+
+        $geoGenerator = app(GeoSchemaGeneratorService::class);
+        $changed = [];
+
+        $articles = Article::published()
+            ->where(function ($q) {
+                $q->whereNull('schema_json_ld')
+                    ->orWhere('schema_json_ld', '')
+                    ->orWhereNull('ai_tldr_summary')
+                    ->orWhere('ai_tldr_summary', '');
+            })
+            ->get();
+
+        foreach ($articles as $article) {
+            $updates = [];
+            $focusKw = trim((string) ($article->focus_keyword ?: $article->title));
+            $geoTarget = trim((string) ($article->geo_target ?: 'Bogor, Ciawi, Jawa Barat'));
+
+            $tldr = trim((string) ($article->ai_tldr_summary ?? ''));
+            if ($tldr === '') {
+                $tldr = $geoGenerator->buildAiTldrSummary(
+                    (string) $article->title,
+                    $focusKw,
+                    $geoTarget,
+                    (string) ($article->ai_summary ?: $article->excerpt)
+                );
+                $updates['ai_tldr_summary'] = $tldr;
+            }
+
+            if (trim((string) ($article->schema_json_ld ?? '')) === '') {
+                $faqs = is_array($article->faqs) ? $article->faqs : [];
+                $updates['schema_json_ld'] = $geoGenerator->buildArticleSchemaJsonLd([
+                    'title' => (string) $article->title,
+                    'slug' => (string) $article->slug,
+                    'category' => (string) ($article->category ?: 'IT & DIGITAL'),
+                    'focus_keyword' => $focusKw,
+                    'meta_description' => (string) ($article->meta_description ?: $article->excerpt),
+                    'excerpt' => (string) $article->excerpt,
+                    'ai_tldr_summary' => $tldr,
+                    'image' => $article->image,
+                ], $faqs, (string) $article->content);
+            }
+
+            if (! empty($updates)) {
+                $changed[] = (string) $article->id;
+                if (! $dryRun) {
+                    $article->update($updates);
                 }
             }
         }
